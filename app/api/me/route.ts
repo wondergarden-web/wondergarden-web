@@ -1,14 +1,15 @@
-import { auth } from "@/auth";
 import { failure, success } from "@/lib/api-response";
+import { API_ERRORS } from "@/lib/api-error";
+import { requireUser } from "@/lib/auth/require-user";
 
+// 내 정보 조회
 export async function GET() {
-  const session = await auth();
-  if (!session?.user) return failure("UNAUTHORIZED", "로그인이 필요합니다.", 401);
+  const result = await requireUser();
+  if ("error" in result) return result.error;
 
   return success({
-    id: session.user.id ?? null,
-    name: session.user.name ?? null,
-    email: session.user.email ?? null,
-    image: session.user.image ?? null,
+    id: result.user.id,
+    name: result.user.name,
+    email: result.user.email,
   });
 }
