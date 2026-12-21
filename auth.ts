@@ -7,6 +7,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     signIn: "/login",
   },
   callbacks: {
+    async jwt({ token, profile }) {
+      if (profile?.id) token.githubId = String(profile.id);
+      if (profile?.login) token.githubLogin = profile.login;
+      return token;
+    },
+    async session({ session, token }) {
+      if (session.user) {
+        session.user.id = String(token.githubId ?? token.sub ?? "");
+        session.user.githubLogin = String(token.githubLogin ?? "");
+      }
+      return session;
+    },
     async authorized({ auth }) {
       return Boolean(auth?.user);
     },
