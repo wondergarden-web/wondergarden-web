@@ -16,9 +16,7 @@ export default function Home() {
           코딩 테스트 스터디의 문제, 풀이 기록, 재풀이와 성장을 한 곳에서 관리하는 공간입니다.
         </p>
         <div className="mt-10 flex gap-3">
-          <button className="rounded-full bg-emerald-700 px-6 py-3 font-semibold text-white shadow-lg shadow-emerald-900/10">
-            GitHub로 시작하기
-          </button>
+          <GitHubLoginButton />
           <button className="rounded-full border border-emerald-900/15 bg-white px-6 py-3 font-semibold text-emerald-900">
             서비스 둘러보기
           </button>
@@ -35,3 +33,5 @@ export default function Home() {
     </main>
   );
 }
+import { GitHubLoginButton } from "@/components/auth/github-login-button";
+
