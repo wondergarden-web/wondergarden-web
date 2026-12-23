@@ -42,9 +42,13 @@ Node 24를 사용합니다(`.nvmrc`). GitHub OAuth App의 callback URL은 `http:
 | `npm run format` | 프론트 코드 정렬 |
 | `npm run build` | 배포용 빌드 |
 
+## Preview
+
+로그인 없이 화면을 보는 방법은 [docs/preview.md](docs/preview.md)에 있습니다.
+
 ## Design Versions
 
-화면 맨 위 버튼으로 기본(숲 지도), 노트, 풀숲 디자인을 바꿉니다. 고른 버전은 `wg-design` 쿠키에 저장되고, 처음에는 기본이 보입니다(`features/design/design.ts`의 `DEFAULT_DESIGN`).
+오른쪽 아래 버튼을 누르거나 밀어서 기본(숲 지도), 노트, 풀숲 디자인을 바꿉니다. 고른 버전은 `wg-design` 쿠키에 저장되고, 처음에는 기본이 보입니다(`features/design/design.ts`의 `DEFAULT_DESIGN`).
 
 | 무엇 | 어디 |
 | --- | --- |
