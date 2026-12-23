@@ -53,7 +53,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   }
 
   return (
-    <main className="relative -mt-(--switch-height) h-dvh min-h-[720px] overflow-hidden">
+    <main className="relative -mt-(--page-top) -mb-(--switch-height) h-dvh min-h-[720px] overflow-hidden">
       <GardenHero key={design} design={design} />
       <div className="absolute top-16 left-1/2 grid w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 gap-8 rounded-[2rem] p-8 sign [--castle-roof:#e45f62] [--castle-wall:#f6b2ad] lg:top-1/2 lg:left-16 lg:translate-x-0 lg:-translate-y-1/2">
         <LoginIntro>

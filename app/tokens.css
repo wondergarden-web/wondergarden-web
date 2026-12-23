@@ -5,8 +5,8 @@
  */
 @theme {
   /* 바탕 */
-  --color-background: #eef3c2;
-  --color-surface: #fff9ea;
+  --color-background: #f8faec;
+  --color-surface: #fffdf7;
   --color-line: #e6cfae;
 
   /* 글자 */
@@ -16,14 +16,14 @@
   /* 동작·강조 */
   --color-primary: #7a4a33;
   --color-primary-hover: #935c41;
-  --color-on-primary: #fff9ea;
+  --color-on-primary: #fffdf7;
   --color-highlight: #fbe08a;
   --color-progress: #cfe3a0;
   --color-danger: #b8342f;
   --color-outline: #c39a78;
   --color-done: #4f7d3a;
   --color-on-done: #ffffff;
-  --color-soft: #f6e8cb;
+  --color-soft: #f8efde;
 
   /* 글자 */
   --font-sans: "나눔스퀘어라운드", "Pretendard Variable", system-ui, sans-serif;
@@ -31,19 +31,19 @@
   --text-hero--line-height: 1.22;
   --text-hero--letter-spacing: -0.045em;
   --text-hero--font-weight: 800;
-  --text-title: clamp(1.75rem, 3.2vw, 2.75rem);
+  --text-title: clamp(2rem, 3.2vw, 2.75rem);
   --text-title--line-height: 1.28;
   --text-title--letter-spacing: -0.04em;
   --text-title--font-weight: 800;
-  --text-heading: 1.125rem;
+  --text-heading: 1.375rem;
   --text-heading--line-height: 1.4;
   --text-heading--letter-spacing: -0.02em;
   --text-heading--font-weight: 800;
-  --text-body: 1rem;
+  --text-body: 1.125rem;
   --text-body--line-height: 1.6;
-  --text-caption: 0.875rem;
+  --text-caption: 1rem;
   --text-caption--line-height: 1.5;
-  --text-small: 0.75rem;
+  --text-small: 0.9375rem;
   --text-small--line-height: 1.4;
 
   /* 모서리 */
@@ -65,6 +65,7 @@
   --shadow-pick: 0 0 0 4px #fbe08a, 0 6px 16px rgb(122 110 58 / 0.22);
 
   /* 맨 위 디자인 버튼 줄의 높이 */
-  --switch-height: 3rem;
-  --page-height: calc(100dvh - var(--switch-height));
+  --switch-height: 4.25rem;
+  --page-top: 1rem;
+  --page-height: calc(100dvh - var(--page-top) - var(--switch-height));
 }

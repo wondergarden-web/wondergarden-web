@@ -6,6 +6,7 @@
 
 @layer base {
   body {
+    padding-block: var(--page-top) var(--switch-height);
     background: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
@@ -55,78 +56,125 @@
   box-shadow: var(--shadow-pick);
 }
 
-/* 맨 위 디자인 버전 버튼 */
-@utility design-switch {
+/*
+ * 누르거나 밀어서 고르는 버튼 (components/ui/slide-button.tsx). 바깥만 둥글고 칸 사이는 반듯하게 끊깁니다.
+ * 고른 칸의 색을 입힌 같은 글자를 겹쳐 두고, 그 칸만큼만 잘라 보여 줍니다.
+ */
+@utility slide-button {
   position: relative;
-  z-index: 10;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  display: grid;
+  grid-template-columns: repeat(var(--count), 1fr);
+  overflow: hidden;
+  background: var(--color-surface);
+  font-weight: 700;
+  user-select: none;
+  touch-action: pan-y;
+
+  &:has(:focus-visible) {
+    outline: 3px solid var(--color-foreground);
+    outline-offset: 4px;
+  }
+
+  &[data-dragging] * {
+    cursor: grabbing;
+  }
+}
+
+@utility slide-button-cell {
+  display: grid;
+}
+
+@utility slide-button-item {
+  position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 0.25rem;
-  height: var(--switch-height);
-  font-size: var(--text-caption);
-  font-weight: 700;
+  gap: 0.375rem;
+  outline: none;
+  white-space: nowrap;
+  cursor: pointer;
 
-  & label {
-    display: grid;
-    place-items: center;
-    min-height: 2.25rem;
-    padding-inline: 1.125rem;
-    border-radius: var(--radius-button);
-    cursor: pointer;
+  &[aria-disabled] {
+    color: var(--color-muted);
+    cursor: default;
+  }
+}
+
+@utility slide-button-pick {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--count), 1fr);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  pointer-events: none;
+  clip-path: inset(
+    0 calc((var(--count) - 1 - var(--at)) * 100% / var(--count)) 0
+      calc(var(--at) * 100% / var(--count))
+  );
+  transition: clip-path 320ms cubic-bezier(0.3, 0.9, 0.3, 1);
+
+  [data-dragging] > & {
+    transition: none;
   }
 
-  & label:hover {
-    background: color-mix(in srgb, currentColor 10%, transparent);
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
+}
 
-  & label:has(:checked) {
-    background: var(--color-primary);
-    color: var(--color-on-primary);
-  }
-
-  & label:has(:focus-visible) {
-    outline: 2px solid var(--color-foreground);
-    outline-offset: 2px;
-  }
+/* 오른쪽 아래에 고정된 디자인 버전 버튼 */
+@utility design-switch {
+  position: fixed;
+  right: 1rem;
+  bottom: 0.625rem;
+  z-index: 50;
+  width: 15.75rem;
+  height: 3rem;
+  border-radius: 1rem;
+  box-shadow:
+    0 0 0 2px var(--color-outline),
+    0 4px 14px rgb(0 0 0 / 0.16);
+  color: var(--ink);
+  font-size: 1.1875rem;
 }
 
 /* 메뉴 */
 @utility app-nav {
-  width: fit-content;
-  max-width: 100%;
-  overflow-x: auto;
-  padding: 0.25rem;
-  border: 1px solid var(--color-line);
+  width: 100%;
+  height: 3.5rem;
+  font-size: 1.1875rem;
+
+  /* 방장은 칸이 하나 더 있습니다. */
+  &:has(.slide-button-cell:nth-child(4)) {
+    font-size: 1rem;
+  }
+
+  @media (width < 40rem) {
+    font-size: 1rem;
+  }
+}
+
+@utility slide-button-badge {
+  min-width: 1.375rem;
+  padding: 0.3125rem 0.375rem;
   border-radius: 99px;
-  background: var(--color-surface);
-  font-size: var(--text-caption);
+  background: var(--color-highlight);
+  color: var(--ink);
+  font-size: 0.875rem;
+  text-align: center;
 
-  & ul {
-    display: flex;
-    width: max-content;
-  }
+  @apply number-center;
+}
 
-  & li > * {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 2.5rem;
-    padding-inline: 1.125rem;
-    border-radius: 99px;
-    white-space: nowrap;
-  }
-
-  & [aria-current] {
-    background: var(--color-primary);
-    color: var(--color-on-primary);
-    font-weight: 700;
-  }
-
-  & [aria-disabled] {
-    color: var(--color-muted);
-  }
+/* 글꼴의 위아래 여백을 빼서 숫자가 도장이나 동그라미의 정가운데에 오게 합니다. */
+@utility number-center {
+  line-height: 1;
+  font-variant-numeric: proportional-nums;
+  text-box: trim-both cap alphabetic;
 }
 
 /* 달력 도장. 노트에서는 톱니 모양이 됩니다. */
@@ -155,9 +203,25 @@
   gap: 2rem;
   align-items: start;
 
-  @media (width >= 64rem) {
+  @media (width >= 56rem) {
     grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
     gap: 3rem;
+  }
+}
+
+/* 세 개씩 옆으로 넘기는 목록 (paged-list.tsx) */
+@utility paged-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+
+  & > ul {
+    flex: 0 0 100%;
+    min-width: 0;
+    /* 카드 그림자가 잘리지 않을 만큼 비워 둡니다. */
+    padding: 2px 8px 9px 2px;
+    scroll-snap-align: start;
   }
 }
 
@@ -204,4 +268,11 @@
     background: var(--color-primary);
     box-shadow: 0 0 0 2px var(--color-outline);
   }
+}
+
+/* 그림 위에 바로 얹는 글자. 밝은 테두리로 배경과 나눕니다. */
+@utility halo-text {
+  color: var(--ink);
+  -webkit-text-stroke: 5px #fffdf7;
+  paint-order: stroke fill;
 }

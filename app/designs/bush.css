@@ -41,9 +41,13 @@
     background: var(--color-background) url("/designs/bush-decor.svg") center top / cover fixed;
   }
 
+  /* 어두운 바탕에서 제목이 떠 보이도록 테두리와 그림자를 줍니다. */
   & .text-hero,
   & .text-title {
     font-family: var(--font-display);
+    paint-order: stroke fill;
+    -webkit-text-stroke: 0.15em #6a2d1e;
+    filter: drop-shadow(5px 6px 0 #241a1a);
 
     & b {
       font-weight: 400;
@@ -62,7 +66,7 @@
     color: var(--color-done);
   }
 
-  & .design-switch label:has(:checked) {
+  & .slide-button-pick {
     background: var(--lime);
     color: #23330a;
   }
@@ -74,44 +78,29 @@
     min-height: var(--page-height);
     padding: 0.75rem 1rem 1.75rem;
 
-    @media (width >= 64rem) {
+    @media (width >= 56rem) {
       padding-inline: 3.375rem;
     }
 
     & > .app-nav {
       margin-top: auto;
+
+      /* 목록이 길어도 메뉴는 늘 화면 안에 둡니다. */
+      @media (width >= 56rem) {
+        position: sticky;
+        bottom: calc(var(--switch-height) + 1.75rem);
+      }
     }
   }
 
   & .app-nav {
-    padding: 5px;
-    border: 0;
+    max-width: 24rem;
     border-radius: 1.125rem;
-    background: var(--bark);
     box-shadow: 6px 7px 0 #2a1f1f;
-    font-size: 1rem;
     font-weight: 800;
 
-    & li > * {
-      min-height: 2.875rem;
-      border-radius: 0.8125rem;
-    }
-
-    & a:not([aria-current]):hover {
-      background: #705953;
-    }
-
-    & [aria-current] {
-      background: var(--lime);
-      color: #23330a;
-    }
-
-    @media (width < 40rem) {
-      font-size: 0.875rem;
-
-      & li > * {
-        padding-inline: 0.875rem;
-      }
+    & .slide-button {
+      background: var(--bark);
     }
   }
 
@@ -185,6 +174,7 @@
   color: var(--color-surface);
   paint-order: stroke fill;
   -webkit-text-stroke: 12px #6a2d1e;
+  filter: drop-shadow(5px 6px 0 #241a1a);
   transform: rotate(-3deg);
 }
 

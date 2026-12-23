@@ -11,6 +11,8 @@
   --holo: linear-gradient(110deg, #f6a9e6, #d3b6f8 32%, #a9d8fa 66%, #b6f1e6);
 
   --color-background: #e8f0f1;
+  --color-surface: #ffffff;
+  --color-on-primary: #ffffff;
   --color-line: #b9cbe4;
   --color-foreground: var(--ink);
   --color-muted: var(--ink-muted);
@@ -100,47 +102,38 @@
     gap: 1.5rem;
     padding: 0.5rem 1rem 1.75rem 1.75rem;
 
-    @media (width >= 64rem) {
+    @media (width >= 56rem) {
       padding-inline: 3.25rem;
     }
   }
 
   & .app-nav {
-    width: 100%;
-    padding: 0;
+    height: 3.875rem;
     border: 3px solid #fff;
     border-radius: 2rem;
-    background: linear-gradient(#fff, #e9eff5);
     box-shadow:
       0 0 0 2.5px #8ea9c4,
       0 8px 0 2px rgb(70 105 135 / 0.3);
-    font-size: 1.125rem;
+    font-size: 1.25rem;
     font-weight: 800;
 
-    & ul {
-      width: 100%;
+    & .slide-button {
+      background: linear-gradient(#fff, #e9eff5);
     }
 
-    & li {
-      flex: 1 0 auto;
-      border-right: 2.5px solid #9fb6ce;
-
-      &:last-child {
-        border: 0;
-      }
+    & .slide-button-cell + .slide-button-cell {
+      border-left: 2.5px solid #9fb6ce;
     }
 
-    & li > * {
-      min-height: 3.5rem;
-      border-radius: 0;
-    }
-
-    & a:not([aria-current]):hover {
-      background: #dcebf8;
+    &:has(.slide-button-cell:nth-child(4)) {
+      font-size: 1.25rem;
     }
 
     @media (width < 40rem) {
-      font-size: 0.875rem;
+      &,
+      &:has(.slide-button-cell:nth-child(4)) {
+        font-size: 1rem;
+      }
     }
   }
 
@@ -252,7 +245,9 @@
 }
 
 @utility notebook-spread {
-  @media (width >= 64rem) {
+  @media (width >= 56rem) {
+    grid-template-rows: minmax(0, 1fr);
+
     & .notebook-paper {
       padding: 0;
     }
@@ -275,9 +270,14 @@
     & .workspace {
       grid-template-columns: minmax(0, 44.4fr) minmax(0, 55.6fr);
       gap: 0;
+      align-items: stretch;
+      height: 100%;
 
       & > * {
-        padding: 2rem 3.25rem;
+        min-height: 0;
+        align-content: start;
+        overflow-y: auto;
+        padding: 1.5rem 2rem 1.5rem 3.25rem;
       }
     }
   }
@@ -330,22 +330,8 @@
     transition: none;
   }
 
-  @media (width < 64rem) {
+  @media (width < 48rem) {
     width: 8.5rem;
-  }
-}
-
-/* 꽃밭 뒤에 깔리는 큰 글자. 꽃이 번지면서 가려집니다. */
-@utility note-word {
-  color: #a9c4ce;
-  font-size: clamp(5.5rem, 14.3vw, 13rem);
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.05em;
-  padding: 3.5rem 1.25rem 3rem;
-
-  @media (width >= 64rem) {
-    padding: 0 0 7.5rem 30rem;
   }
 }
 
