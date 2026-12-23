@@ -18,17 +18,19 @@ export function MonthCalendar({ calendar }: { calendar: Calendar }) {
           <span key={weekday}>{weekday}</span>
         ))}
       </div>
-      <ol className="mt-1 grid grid-cols-7 justify-items-center gap-y-1 text-caption tabular-nums">
+      <ol className="mt-1 grid grid-cols-7 justify-items-center gap-y-1 text-caption">
         {calendar.days.map(({ day, state }) => (
           <li
             key={day}
-            className={`grid size-9 place-items-center ${STATE[state].className}`}
+            className={`grid size-8 place-items-center sm:size-9 ${STATE[state].className}`}
             style={day === 1 ? { gridColumnStart: calendar.blanks + 1 } : undefined}
           >
             <span className="sr-only">
               {day}일 {STATE[state].label}
             </span>
-            <span aria-hidden>{day}</span>
+            <span aria-hidden className="number-center">
+              {day}
+            </span>
           </li>
         ))}
       </ol>

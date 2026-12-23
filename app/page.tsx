@@ -12,24 +12,24 @@ export default function Home() {
   return (
     <main className="min-h-(--page-height) px-6 py-10 sm:px-10 lg:px-20">
       <section className="mx-auto flex min-h-[70vh] max-w-6xl flex-col justify-center">
-        <p className="mb-4 text-caption font-semibold text-muted">WONDERGARDEN</p>
+        <p className="mb-4 text-body font-semibold text-muted">WONDERGARDEN</p>
         <h1 className="max-w-3xl text-hero">
           매일의 풀이로
           <br />
           <b>나만의 정원</b>을 키워요.
         </h1>
-        <p className="mt-6 max-w-xl text-lg leading-8 text-muted">
+        <p className="mt-6 max-w-xl text-[1.25rem] leading-9 text-muted">
           코딩 테스트 스터디의 문제, 풀이 기록, 재풀이와 성장을 한 곳에서 관리하는 공간입니다.
         </p>
-        <div className="mt-10 flex gap-3">
+        <div className="mt-10 flex flex-wrap gap-3">
           <GitHubLoginButton />
           <Button variant="secondary">서비스 둘러보기</Button>
         </div>
-        <div className="mt-20 grid gap-4 sm:grid-cols-3">
+        <div className="mt-16 grid gap-4 sm:grid-cols-3">
           {features.map(([title, description]) => (
             <Card key={title}>
               <h2 className="text-heading">{title}</h2>
-              <p className="mt-2 text-caption text-muted">{description}</p>
+              <p className="mt-2 text-body text-muted">{description}</p>
             </Card>
           ))}
         </div>
