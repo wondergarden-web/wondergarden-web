@@ -1,10 +1,8 @@
-import { clamp, hexToRgb, mix, smoothstep, type Rgb } from "./color";
+import { clamp, hexToRgb, mix, type Rgb } from "./color";
 import type { GardenMember } from "./flower-field";
 import { createRandom } from "./random";
 
-const CREAM: Rgb = [255, 246, 224];
-const MEADOW: Rgb = [170, 205, 128];
-const MEADOW_DEEP: Rgb = [112, 164, 104];
+const MILK: Rgb = [255, 253, 249];
 const FLOWER: Rgb = [255, 255, 252];
 
 type Seed = {
@@ -12,7 +10,7 @@ type Seed = {
   y: number;
   size: number;
   shape: number;
-  /** 덤불마다 조금씩 다른 색: 옅음 / 제 색 / 풀이 섞임 */
+  /** 덤불마다 조금씩 다른 색: 옅음 / 제 색 / 짙음 / 이웃 색 */
   tint: number;
   order: number;
   hasFlower: boolean;
@@ -34,7 +32,7 @@ export type Puff = {
  */
 export class PuffField {
   private readonly seeds: Seed[] = [];
-  private readonly colors: { color: Rgb; deep: Rgb }[];
+  private readonly colors: { color: Rgb; deep: Rgb; mate: Rgb }[];
 
   constructor(
     width: number,
@@ -43,9 +41,10 @@ export class PuffField {
     private readonly unit: number,
     shapeCount: number,
   ) {
-    this.colors = members.map(({ color, deep }) => ({
+    this.colors = members.map(({ color, deep, mate }) => ({
       color: hexToRgb(color),
       deep: hexToRgb(deep),
+      mate: hexToRgb(mate ?? color),
     }));
     const random = createRandom(12);
     const gapX = unit * 1.08;
@@ -70,43 +69,43 @@ export class PuffField {
     const result: Puff[] = [];
     for (const seed of this.seeds) {
       let depth = 0;
-      let total = 0;
-      const color: Rgb = [0, 0, 0];
-      const deep: Rgb = [0, 0, 0];
+      let owner = -1;
+      let best = -Infinity;
       for (let i = 0; i < this.members.length; i++) {
         const member = this.members[i];
         const distance = Math.hypot(seed.x - member.x, (seed.y - member.y) * 1.22);
-        const inside = 1 - distance / radii[i];
+        const angle = Math.atan2(seed.y - member.y, seed.x - member.x);
+        // 동그랗지 않고 들쭉날쭉한 숲이 되도록 방향마다 반지름을 조금 바꿉니다.
+        const ragged = 1 + Math.sin(angle * 3 + i * 2.1) * 0.08 + Math.sin(angle * 5 - i) * 0.05;
+        const inside = 1 - distance / (radii[i] * ragged);
         if (inside <= 0) continue;
         depth = Math.max(depth, inside);
-        const weight = Math.pow(inside, 1.7) + 0.002;
-        total += weight;
-        for (let c = 0; c < 3; c++) {
-          color[c] += this.colors[i].color[c] * weight;
-          deep[c] += this.colors[i].deep[c] * weight;
+        // 두 숲이 만나는 곳에서는 양쪽 덤불이 서로 섞여 자랍니다.
+        const luck = (seed.order * (i + 2) * 7.13 + seed.tint * 3.7) % 1;
+        const score = inside + luck * 0.34;
+        if (score > best) {
+          best = score;
+          owner = i;
         }
       }
-      if (total === 0) continue;
+      if (owner < 0) continue;
       const grown = clamp((depth - seed.order * 0.1) / 0.12);
       if (grown <= 0.05) continue;
 
-      for (let c = 0; c < 3; c++) {
-        color[c] /= total;
-        deep[c] /= total;
-      }
-      // 가장자리일수록 들판의 풀색이 섞입니다.
-      const wild = (1 - smoothstep(0, 0.42, depth)) * 0.62 * seed.order;
-      const pale = seed.tint < 0.28 ? 0.55 : seed.tint < 0.45 ? 0.24 : 0;
-      const grassy = seed.tint > 0.78 ? 0.34 : 0;
-      // 보라나 분홍에 풀색을 많이 섞으면 탁한 회색이 되므로 덜 섞습니다.
-      const clash = clamp((Math.min(color[0], color[2]) - color[1]) / 24);
-      const green = Math.max(wild, grassy) * (1 - 0.75 * clash);
+      const { color: main, deep: dark, mate } = this.colors[owner];
+      const { tint } = seed;
+      const isMate = tint > 0.76;
+      const base = isMate ? mate : main;
+      const shade = isMate ? mix(mate, dark, 0.45) : dark;
+      const color =
+        tint < 0.3 ? mix(base, MILK, 0.5) : tint > 0.6 && !isMate ? mix(base, dark, 0.3) : base;
+      const deep = tint < 0.3 ? mix(shade, main, 0.55) : shade;
       result.push({
         x: seed.x,
         y: seed.y,
         radius: this.unit * seed.size * (1 - Math.pow(1 - grown, 3)),
-        color: mix(mix(color, CREAM, pale), MEADOW, green),
-        deep: mix(mix(deep, color, pale), MEADOW_DEEP, green),
+        color,
+        deep,
         flower: seed.hasFlower ? FLOWER : null,
         shape: seed.shape,
       });

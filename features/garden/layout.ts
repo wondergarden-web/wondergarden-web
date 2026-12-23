@@ -76,33 +76,42 @@ type Area = {
   bottom: number;
   left?: number;
   right?: number;
-  /** 네 명일 때 네 귀퉁이에 반듯하게 놓습니다. */
+  /** 네 명일 때 두 명씩 두 줄로, 숲이 서로 겹칠 만큼 가까이 놓습니다. */
   isGrid?: boolean;
 };
-
-const SQUARE: [number, number][] = [
-  [0.25, 0.36],
-  [0.75, 0.36],
-  [0.25, 0.8],
-  [0.75, 0.8],
-];
 
 /** 멤버의 자리를 화면 좌표로 바꿉니다. 세로로 긴 화면에서는 가로와 세로를 바꿔 놓습니다. */
 export function placeMembers(
   count: number,
   { width, height, top, bottom, left = 0, right = 0, isGrid = false }: Area,
 ): Point[] {
-  const spots = isGrid && count === 4 ? SQUARE : (SPOTS[count] ?? gridSpots(count));
-  if (width >= height) {
+  if (isGrid && count === 4) {
+    const span = Math.sqrt(width * height);
+    const usable = height - top - bottom;
+    const centerX = left + (width - left - right) / 2;
+    const centerY = top + usable * 0.53;
+    const dx = Math.min((width - left - right) * 0.25, span * 0.215);
+    const dy = Math.min(usable * 0.24, span * 0.17);
+    return [
+      { x: centerX - dx, y: centerY - dy },
+      { x: centerX + dx, y: centerY - dy },
+      { x: centerX - dx, y: centerY + dy },
+      { x: centerX + dx, y: centerY + dy },
+    ];
+  }
+  const spots = SPOTS[count] ?? gridSpots(count);
+  // 노트나 판이 가린 폭을 뺀 나머지가 가로로 긴지 세로로 긴지 봅니다.
+  const open = width - left - right;
+  if (open >= height - top - bottom) {
     const start = Math.max(height * 0.16, top * 0.55);
     return spots.map(([x, y]) => ({
-      x: left + x * (width - left - right),
+      x: left + x * open,
       y: start + y * (height - start - bottom),
     }));
   }
   const start = top + 24;
   return spots.map(([x, y]) => ({
-    x: (0.16 + clampRatio((y - 0.33) / 0.49) * 0.66) * width,
+    x: left + (0.22 + clampRatio((y - 0.33) / 0.49) * 0.56) * open,
     y: start + (0.06 + x * 0.88) * (height - start - bottom),
   }));
 }

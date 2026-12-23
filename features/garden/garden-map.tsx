@@ -61,6 +61,7 @@ export function GardenMap({
         ...point,
         color: members[i].color,
         deep: members[i].deep,
+        mate: members[i].mate,
         castle: members[i].castle,
         blossom: members[i].blossom,
       })),
