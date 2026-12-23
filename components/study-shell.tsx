@@ -9,8 +9,8 @@ type StudyShellProps = AppNavProps & { design: Design; children: ReactNode };
 export function StudyShell({ design, children, ...nav }: StudyShellProps) {
   if (design === "note") {
     return (
-      <main className="study-page">
-        <Notebook isSpread className="min-h-[calc(var(--page-height)-9.5rem)]">
+      <main className="study-page min-[56rem]:h-(--page-height) min-[56rem]:min-h-[640px]">
+        <Notebook isSpread className="min-[56rem]:min-h-0 min-[56rem]:flex-1">
           {children}
         </Notebook>
         <AppNav {...nav} />

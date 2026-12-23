@@ -4,17 +4,17 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Tag } from "@/components/ui/tag";
+import { PagedList } from "./paged-list";
 import { MonthCalendar } from "./month-calendar";
 import type { MonthCalendar as Calendar, RetryGroup, RetryItem } from "./my-progress";
 import { RecordForm } from "./record-form";
 import { levelLabel } from "./study-level";
 import { toWebUrl } from "./url";
 
-const GROUPS: { id: RetryGroup; title: string }[] = [
-  { id: "late", title: "밀린 문제" },
-  { id: "today", title: "오늘" },
-  { id: "upcoming", title: "예정" },
-  { id: "anytime", title: "골라서 다시 풀기" },
+const SECTIONS: { title: string; groups: RetryGroup[] }[] = [
+  { title: "밀린 문제", groups: ["late"] },
+  { title: "오늘·예정", groups: ["today", "upcoming"] },
+  { title: "골라서 다시 풀기", groups: ["anytime"] },
 ];
 
 type RetryProblemsProps = { studyId: string; calendar: Calendar; retries: RetryItem[] };
@@ -62,18 +62,15 @@ export function RetryProblems({ studyId, calendar, retries }: RetryProblemsProps
             아직 다시 풀 문제가 없어요. 문제를 기록하면 여기에 모여요.
           </p>
         )}
-        {GROUPS.map(({ id, title }) => {
-          const group = items.filter((item) => item.group === id);
-          if (group.length === 0) return null;
+        {SECTIONS.map(({ title, groups }) => {
+          const rows = items.filter((item) => groups.includes(item.group));
+          if (rows.length === 0) return null;
           return (
-            <section key={id}>
-              <h2 className="mb-2.5 text-heading">{title}</h2>
-              <ul className="grid gap-3">
-                {group.map((item) => (
-                  <RetryRow key={item.problem.id} item={item} onStart={() => setSelected(item)} />
-                ))}
-              </ul>
-            </section>
+            <PagedList key={title} title={title}>
+              {rows.map((item) => (
+                <RetryRow key={item.problem.id} item={item} onStart={() => setSelected(item)} />
+              ))}
+            </PagedList>
           );
         })}
       </div>
@@ -100,16 +97,20 @@ function RetryRow({ item, onStart }: { item: RetryItem; onStart: () => void }) {
 
   return (
     <li
-      className={`flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card border-(length:--outline-width) border-outline surface px-5 py-4 ${group === "late" ? "shadow-pick" : ""}`}
+      className={`flex items-center gap-x-4 gap-y-3 rounded-card border-(length:--outline-width) border-outline surface px-5 py-3 max-sm:flex-wrap ${group === "late" ? "shadow-pick" : ""}`}
     >
-      <div className="min-w-48 flex-1">
-        <h3 className="font-bold break-words">{problem.title}</h3>
-        <p className="mt-0.5 text-caption text-muted">{levelLabel(studyLevel)}</p>
+      <div className="min-w-48 flex-1 sm:min-w-0">
+        <h3 className="font-bold break-words sm:truncate" title={problem.title}>
+          {problem.title}
+        </h3>
+        <p className="mt-0.5 text-caption text-muted sm:truncate">{levelLabel(studyLevel)}</p>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {problem.algorithmTypes.map((type) => (
-          <Tag key={type}>{type}</Tag>
-        ))}
+      <div className="flex shrink-0 flex-wrap items-center gap-2 max-sm:shrink">
+        <span className="contents sm:max-lg:hidden">
+          {problem.algorithmTypes.map((type) => (
+            <Tag key={type}>{type}</Tag>
+          ))}
+        </span>
         {group !== "anytime" && (
           <Tag tone={group === "late" ? "highlight" : "neutral"}>{dueLabel(item)}</Tag>
         )}
