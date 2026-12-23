@@ -1,0 +1,194 @@
+/*
+ * 풀숲 디자인: 어두운 갈색 바탕에 풀숲이 자랍니다.
+ * Figma "7. 풀숲 디자인 시스템"과 같은 값입니다.
+ */
+[data-design="bush"] {
+  --ink: #43340f;
+  --ink-strong: #9c2f1c;
+  --ink-muted: #6d6340;
+  --outline-width: 3px;
+  --bark: #5c4844;
+  --lime: #8ef04a;
+
+  --color-background: #3f3130;
+  --color-surface: #fffbe0;
+  --color-line: #d9cf8e;
+  --color-foreground: #fffbe0;
+  --color-muted: #f1e7a4;
+  --color-primary: #9c2f1c;
+  --color-primary-hover: #b83a24;
+  --color-on-primary: #fffbe0;
+  --color-highlight: #ffd257;
+  --color-progress: #69b32c;
+  --color-danger: #9c2f1c;
+  --color-outline: #69b32c;
+  --color-done: #437c13;
+  --color-soft: #f1e7a4;
+
+  --font-display: "Black Han Sans", "나눔스퀘어라운드", sans-serif;
+  --text-hero--font-weight: 400;
+  --text-title--font-weight: 400;
+  --text-hero--letter-spacing: 0;
+  --text-title--letter-spacing: 0;
+  --radius-card: 1rem;
+  --radius-control: 0.875rem;
+  --radius-button: 0.875rem;
+  --radius-tag: 0.5625rem;
+  --shadow-float: 5px 6px 0 #2a1f1f;
+  --shadow-pick: 6px 6px 0 #ffd257;
+
+  & body {
+    background: var(--color-background) url("/designs/bush-decor.svg") center top / cover fixed;
+  }
+
+  & .text-hero,
+  & .text-title {
+    font-family: var(--font-display);
+
+    & b {
+      font-weight: 400;
+    }
+  }
+
+  & .card {
+    border: 3px solid var(--color-outline);
+  }
+
+  & .check-mark {
+    border-width: 3px;
+    border-color: var(--color-done);
+    border-radius: 0.5rem;
+    background: #fff;
+    color: var(--color-done);
+  }
+
+  & .design-switch label:has(:checked) {
+    background: var(--lime);
+    color: #23330a;
+  }
+
+  & .study-page {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    min-height: var(--page-height);
+    padding: 0.75rem 1rem 1.75rem;
+
+    @media (width >= 64rem) {
+      padding-inline: 3.375rem;
+    }
+
+    & > .app-nav {
+      margin-top: auto;
+    }
+  }
+
+  & .app-nav {
+    padding: 5px;
+    border: 0;
+    border-radius: 1.125rem;
+    background: var(--bark);
+    box-shadow: 6px 7px 0 #2a1f1f;
+    font-size: 1rem;
+    font-weight: 800;
+
+    & li > * {
+      min-height: 2.875rem;
+      border-radius: 0.8125rem;
+    }
+
+    & a:not([aria-current]):hover {
+      background: #705953;
+    }
+
+    & [aria-current] {
+      background: var(--lime);
+      color: #23330a;
+    }
+
+    @media (width < 40rem) {
+      font-size: 0.875rem;
+
+      & li > * {
+        padding-inline: 0.875rem;
+      }
+    }
+  }
+
+  & .workspace-sheet {
+    border: 16px solid var(--color-outline);
+    border-radius: 1.625rem;
+    box-shadow: 9px 11px 0 #2a1f1f;
+  }
+
+  & .login-castle {
+    border: 0;
+    border-radius: 1rem;
+    background: var(--color-soft);
+  }
+
+  & .calendar-sheet {
+    --color-foreground: var(--ink);
+    --color-muted: var(--ink-muted);
+    padding: 1rem 1.25rem;
+    border: 14px solid var(--color-outline);
+    border-radius: 1.625rem;
+    background: var(--color-surface);
+    box-shadow: 9px 11px 0 #2a1f1f;
+    color: var(--ink);
+  }
+
+  & .season-range {
+    &::-webkit-slider-runnable-track {
+      height: 12px;
+      background: var(--color-outline);
+    }
+
+    &::-moz-range-track {
+      height: 12px;
+      background: var(--color-outline);
+    }
+
+    &::-webkit-slider-thumb {
+      width: 24px;
+      height: 26px;
+      margin-top: -7px;
+      border: 4px solid var(--ink);
+      border-radius: 8px;
+      background: var(--color-highlight);
+      box-shadow: none;
+    }
+
+    &::-moz-range-thumb {
+      border: 4px solid var(--ink);
+      border-radius: 8px;
+      background: var(--color-highlight);
+      box-shadow: none;
+    }
+  }
+}
+
+/* 초록 판 */
+@utility bush-panel {
+  padding: 1rem;
+  border-radius: 1.625rem;
+  background: var(--color-outline);
+  box-shadow: 9px 11px 0 #2a1f1f;
+}
+
+/* 갈색 테두리를 두른 큰 제목 */
+@utility bush-title {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 6vw, 5.25rem);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--color-surface);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 12px #6a2d1e;
+  transform: rotate(-3deg);
+}
+
+/* 이름을 적는 리본 */
+@utility bush-ribbon {
+  clip-path: polygon(0 0, 97% 3%, 100% 52%, 96% 100%, 0 97%);
+}

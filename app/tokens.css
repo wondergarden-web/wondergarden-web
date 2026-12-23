@@ -1,0 +1,70 @@
+/*
+ * 디자인 토큰. 여기 값은 "기본"(숲 지도) 디자인이고, 노트와 풀숲은 app/designs/*.css에서 같은 이름의 값을 바꿉니다.
+ * Figma "1. 화면", "2. 디자인 시스템"과 같은 값입니다.
+ * 멤버별 색은 features/garden/palette.ts에서 관리합니다.
+ */
+@theme {
+  /* 바탕 */
+  --color-background: #eef3c2;
+  --color-surface: #fff9ea;
+  --color-line: #e6cfae;
+
+  /* 글자 */
+  --color-foreground: #5b3423;
+  --color-muted: #7d5a47;
+
+  /* 동작·강조 */
+  --color-primary: #7a4a33;
+  --color-primary-hover: #935c41;
+  --color-on-primary: #fff9ea;
+  --color-highlight: #fbe08a;
+  --color-progress: #cfe3a0;
+  --color-danger: #b8342f;
+  --color-outline: #c39a78;
+  --color-done: #4f7d3a;
+  --color-on-done: #ffffff;
+  --color-soft: #f6e8cb;
+
+  /* 글자 */
+  --font-sans: "나눔스퀘어라운드", "Pretendard Variable", system-ui, sans-serif;
+  --text-hero: clamp(2.75rem, 5.6vw, 4.5rem);
+  --text-hero--line-height: 1.22;
+  --text-hero--letter-spacing: -0.045em;
+  --text-hero--font-weight: 800;
+  --text-title: clamp(1.75rem, 3.2vw, 2.75rem);
+  --text-title--line-height: 1.28;
+  --text-title--letter-spacing: -0.04em;
+  --text-title--font-weight: 800;
+  --text-heading: 1.125rem;
+  --text-heading--line-height: 1.4;
+  --text-heading--letter-spacing: -0.02em;
+  --text-heading--font-weight: 800;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-caption: 0.875rem;
+  --text-caption--line-height: 1.5;
+  --text-small: 0.75rem;
+  --text-small--line-height: 1.4;
+
+  /* 모서리 */
+  --radius-card: 1.5rem;
+  --radius-control: 1rem;
+  --radius-button: 1.125rem;
+  --radius-tag: 0.625rem;
+}
+
+:root {
+  /* 카드 위의 글자색. 풀숲은 바탕이 어두워서 카드 안과 밖의 글자색이 다릅니다. */
+  --ink: #5b3423;
+  --ink-muted: #7d5a47;
+  --outline-width: 2.5px;
+
+  /* 그림자. globals.css의 shadow-float, shadow-button, shadow-pick에서 씁니다. */
+  --shadow-float: 0 3px 0 rgb(122 84 58 / 0.22), 0 8px 20px rgb(122 110 58 / 0.16);
+  --shadow-button: inset 0 -4px 0 rgb(60 28 16 / 0.28);
+  --shadow-pick: 0 0 0 4px #fbe08a, 0 6px 16px rgb(122 110 58 / 0.22);
+
+  /* 맨 위 디자인 버튼 줄의 높이 */
+  --switch-height: 3rem;
+  --page-height: calc(100dvh - var(--switch-height));
+}

@@ -1,9 +1,207 @@
 @import "tailwindcss";
+@import "./tokens.css";
+@import "./designs/forest.css";
+@import "./designs/note.css";
+@import "./designs/bush.css";
 
-:root {
-  --background: #f5f7f2;
-  --foreground: #173126;
+@layer base {
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-weight: 700;
+  }
+
+  h1,
+  h2,
+  p {
+    word-break: keep-all;
+  }
+
+  b,
+  strong,
+  .font-bold {
+    font-weight: 800;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
 }
 
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--background); color: var(--foreground); }
+/* 카드처럼 밝은 판. 안쪽 글자색을 카드용으로 되돌립니다. */
+@utility surface {
+  --color-foreground: var(--ink);
+  --color-muted: var(--ink-muted);
+  background-color: var(--color-surface);
+  color: var(--ink);
+}
+
+/* 디자인마다 값이 바뀌어야 해서 Tailwind 기본 그림자 대신 변수를 그대로 씁니다. */
+@utility shadow-float {
+  box-shadow: var(--shadow-float);
+}
+
+@utility shadow-button {
+  box-shadow: var(--shadow-button);
+}
+
+@utility shadow-pick {
+  box-shadow: var(--shadow-pick);
+}
+
+/* 맨 위 디자인 버전 버튼 */
+@utility design-switch {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.25rem;
+  height: var(--switch-height);
+  font-size: var(--text-caption);
+  font-weight: 700;
+
+  & label {
+    display: grid;
+    place-items: center;
+    min-height: 2.25rem;
+    padding-inline: 1.125rem;
+    border-radius: var(--radius-button);
+    cursor: pointer;
+  }
+
+  & label:hover {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  & label:has(:checked) {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  & label:has(:focus-visible) {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 2px;
+  }
+}
+
+/* 메뉴 */
+@utility app-nav {
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 0.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: 99px;
+  background: var(--color-surface);
+  font-size: var(--text-caption);
+
+  & ul {
+    display: flex;
+    width: max-content;
+  }
+
+  & li > * {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding-inline: 1.125rem;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+
+  & [aria-current] {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-weight: 700;
+  }
+
+  & [aria-disabled] {
+    color: var(--color-muted);
+  }
+}
+
+/* 달력 도장. 노트에서는 톱니 모양이 됩니다. */
+@utility stamp {
+  border-radius: min(var(--radius-button), 50%);
+}
+
+/* 이해한 정도를 고르는 카드 */
+@utility choice {
+  &:hover {
+    background: var(--color-soft);
+  }
+
+  &:has(:checked) {
+    --color-muted: color-mix(in srgb, var(--color-on-done) 85%, transparent);
+    border-color: var(--color-done);
+    background: var(--color-done);
+    color: var(--color-on-done);
+    box-shadow: var(--shadow-pick);
+  }
+}
+
+/* 왼쪽 목록과 오른쪽 판으로 나뉜 작업 화면 */
+@utility workspace {
+  display: grid;
+  gap: 2rem;
+  align-items: start;
+
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+    gap: 3rem;
+  }
+}
+
+/* 시즌 날짜 막대 */
+@utility season-range {
+  flex: 1;
+  min-width: 0;
+  height: 2.75rem;
+  border-radius: 99px;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+
+  &::-webkit-slider-runnable-track {
+    height: 12px;
+    border-radius: 9px;
+    background: linear-gradient(90deg, #cfe3a0, #8fbf6a);
+    border: 2px solid var(--color-outline);
+  }
+
+  &::-moz-range-track {
+    height: 12px;
+    border-radius: 9px;
+    background: linear-gradient(90deg, #cfe3a0, #8fbf6a);
+    border: 2px solid var(--color-outline);
+  }
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    margin-top: -8px;
+    border: 3px solid var(--color-surface);
+    border-radius: 50%;
+    background: var(--color-primary);
+    box-shadow: 0 0 0 2px var(--color-outline);
+  }
+
+  &::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 3px solid var(--color-surface);
+    border-radius: 50%;
+    background: var(--color-primary);
+    box-shadow: 0 0 0 2px var(--color-outline);
+  }
+}

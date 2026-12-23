@@ -1,0 +1,98 @@
+/*
+ * 기본(숲 지도) 디자인: 수채화 들판 위에 크림색 나무 팻말을 올립니다.
+ * 색과 모서리 값은 app/tokens.css에 있습니다.
+ */
+[data-design="base"] {
+  & body {
+    background: var(--color-background) url("/designs/meadow.webp") center / cover fixed;
+  }
+
+  & .card {
+    border: 2.5px solid var(--color-outline);
+    box-shadow: var(--shadow-float);
+  }
+
+  & .design-switch {
+    color: var(--ink);
+  }
+
+  & .design-switch label {
+    background: rgb(255 249 234 / 0.8);
+
+    &:has(:checked) {
+      background: var(--color-primary);
+    }
+  }
+
+  & .study-page {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    min-height: var(--page-height);
+    padding: 0.75rem 1rem 1.75rem;
+
+    @media (width >= 64rem) {
+      padding-inline: 3.375rem;
+    }
+
+    & > .app-nav {
+      margin-top: auto;
+    }
+  }
+
+  & .app-nav {
+    padding: 0.3125rem;
+    border: 2.5px solid var(--color-outline);
+    border-radius: 1.375rem;
+    box-shadow: var(--shadow-float);
+    color: var(--ink);
+    font-size: 1rem;
+
+    & li > * {
+      min-height: 2.75rem;
+      border-radius: 1rem;
+    }
+
+    & a:not([aria-current]):hover {
+      background: var(--color-soft);
+    }
+
+    @media (width < 40rem) {
+      font-size: 0.875rem;
+
+      & li > * {
+        padding-inline: 0.875rem;
+      }
+    }
+  }
+
+  & .workspace-sheet,
+  & .calendar-sheet {
+    border: 2.5px solid var(--color-outline);
+    border-radius: 1.75rem;
+  }
+
+  & .calendar-sheet {
+    padding: 1rem 1.25rem 1.25rem;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-float);
+  }
+
+  /* 들판 위에 바로 놓인 제목이 묻히지 않게 밝은 테를 두릅니다. */
+  & .workspace-side > h1,
+  & .text-hero {
+    paint-order: stroke fill;
+    -webkit-text-stroke: 7px rgb(255 251 232 / 0.85);
+  }
+}
+
+/* 지도 위의 나무 팻말 */
+@utility sign {
+  border: 2.5px solid var(--color-outline);
+  background: linear-gradient(#fffbf0, #fdf1da);
+  box-shadow:
+    inset 0 0 0 3px rgb(255 255 255 / 0.65),
+    0 3px 0 rgb(122 84 58 / 0.22);
+  color: var(--ink);
+  font-weight: 800;
+}
