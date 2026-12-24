@@ -1,0 +1,31 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { PREVIEW_COOKIE } from "@/features/preview/preview-cookie";
+import { isPreviewAllowed } from "@/features/preview/preview-store";
+
+// 주소 뒤에 붙이는 이름과 열리는 화면
+const VIEWS: Record<string, { path: string; role?: "admin" }> = {
+  "": { path: "/study" },
+  admin: { path: "/study", role: "admin" },
+  problems: { path: "/study/problems/today" },
+  retry: { path: "/study/recommendations" },
+};
+
+/**
+ * 로그인과 데이터 저장소 없이 예시 데이터로 화면을 엽니다. 개발 서버에서만 됩니다.
+ * /preview/off 로 들어가면 미리보기를 끕니다.
+ */
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ view?: string[] }> },
+) {
+  const name = (await params).view?.join("/") ?? "";
+  const view = VIEWS[name];
+  if (!isPreviewAllowed() || (!view && name !== "off")) {
+    return new NextResponse("없는 주소입니다.", { status: 404 });
+  }
+
+  const response = NextResponse.redirect(new URL(view?.path ?? "/", request.nextUrl));
+  if (view) response.cookies.set(PREVIEW_COOKIE, view.role ?? "member", { sameSite: "lax" });
+  else response.cookies.delete(PREVIEW_COOKIE);
+  return response;
+}

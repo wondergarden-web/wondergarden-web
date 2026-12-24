@@ -1,0 +1,122 @@
+import { cookies } from "next/headers";
+import { createRandom } from "@/features/garden/random";
+import { addDays, toKstDate } from "@/features/study/date";
+import type { Member, Problem, Study, StudyRecord } from "@/types/study";
+import { PREVIEW_COOKIE } from "./preview-cookie";
+
+type PreviewStore = {
+  study: Study;
+  members: Member[];
+  problems: Problem[];
+  records: StudyRecord[];
+};
+
+/** 미리보기는 개발 서버(npm run dev)에서만 켤 수 있습니다. */
+export function isPreviewAllowed() {
+  return process.env.NODE_ENV === "development";
+}
+
+/** 미리보기 중이면 예시 멤버의 id, 아니면 null입니다. */
+export async function getPreviewUserId() {
+  if (!isPreviewAllowed()) return null;
+  const role = (await cookies()).get(PREVIEW_COOKIE)?.value;
+  if (!role) return null;
+  return role === "admin" ? ADMIN_ID : MEMBER_ID;
+}
+
+const STUDY_ID = "preview";
+const ADMIN_ID = "1";
+const MEMBER_ID = "3";
+const MEMBERS = [
+  { id: ADMIN_ID, name: "지원", color: undefined, diligence: 0.95 },
+  { id: "2", name: "윤지", color: "#D8C4F1", diligence: 0.8 },
+  { id: MEMBER_ID, name: "서연", color: "#BFD7F2", diligence: 0.65 },
+  { id: "4", name: "현우", color: "#FFE5A5", diligence: 0.4 },
+];
+const TITLES = [
+  ["미로 탐색", "BFS"],
+  ["가장 긴 증가하는 부분 수열", "DP"],
+  ["토마토", "BFS"],
+  ["연속합", "DP"],
+  ["회의실 배정", "그리디"],
+  ["숨바꼭질", "BFS"],
+  ["단지번호붙이기", "DFS"],
+  ["수 찾기", "이분 탐색"],
+  ["스택 수열", "구현"],
+  ["N-Queen", "백트래킹"],
+];
+const LEVELS: StudyRecord["studyLevel"][] = [
+  "MASTERED",
+  "LOW_CONFIDENCE",
+  "AI_HELP",
+  "MASTERED",
+  "NEED_MORE_PRACTICE",
+];
+
+function createStore(): PreviewStore {
+  const random = createRandom(7);
+  const today = toKstDate(new Date());
+  const firstDay = `${today.slice(0, 8)}01`;
+  const problems: Problem[] = [];
+  const records: StudyRecord[] = [];
+
+  for (let date = firstDay, i = 0; date <= today; date = addDays(date, 1)) {
+    for (let order = 0; order < 2; order++, i++) {
+      const [title, type] = TITLES[i % TITLES.length];
+      const url = `https://www.acmicpc.net/problem/${1000 + i}`;
+      const id = `p${i}`;
+      problems.push({
+        id,
+        title,
+        url,
+        normalizedUrl: url,
+        algorithmTypes: [type],
+        isCommon: true,
+        createdBy: ADMIN_ID,
+        date,
+      });
+      for (const member of MEMBERS) {
+        // 오늘은 서연이 한 문제만 푼 상태로 두어 직접 기록해 볼 수 있게 합니다.
+        const isSolved = date === today ? order === 0 : random() < member.diligence;
+        if (!isSolved) continue;
+        records.push({
+          id: `r${records.length}`,
+          memberId: member.id,
+          problemId: id,
+          studyLevel: LEVELS[Math.floor(random() * LEVELS.length)],
+          recordedAt: `${date}T03:00:00.000Z`,
+          isRetry: false,
+        });
+      }
+    }
+  }
+
+  return {
+    study: {
+      id: STUDY_ID,
+      name: "코딩의 숲",
+      dailyProblemCount: 2,
+      weeklyProblemCount: 10,
+      status: "ACTIVE",
+    },
+    members: MEMBERS.map(({ id, name, color }) => ({
+      githubId: id,
+      githubLogin: `preview-${id}`,
+      studyId: STUDY_ID,
+      displayName: name,
+      role: id === ADMIN_ID ? "ADMIN" : "MEMBER",
+      status: "ACTIVE",
+      color,
+      joinedAt: `${firstDay}T00:00:00.000Z`,
+    })),
+    problems,
+    records,
+  };
+}
+
+// 개발 서버가 파일을 다시 읽어도 기록이 남도록 전역에 둡니다. 서버를 끄면 처음으로 돌아갑니다.
+const holder = globalThis as typeof globalThis & { previewStore?: PreviewStore };
+
+export function getPreviewStore(): PreviewStore {
+  return (holder.previewStore ??= createStore());
+}
