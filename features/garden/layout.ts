@@ -90,8 +90,8 @@ export function placeMembers(
     const usable = height - top - bottom;
     const centerX = left + (width - left - right) / 2;
     const centerY = top + usable * 0.53;
-    const dx = Math.min((width - left - right) * 0.25, span * 0.215);
-    const dy = Math.min(usable * 0.24, span * 0.17);
+    const dx = Math.min((width - left - right) * 0.25, span * 0.195);
+    const dy = Math.min(usable * 0.24, span * 0.155);
     return [
       { x: centerX - dx, y: centerY - dy },
       { x: centerX + dx, y: centerY - dy },

@@ -1,9 +1,13 @@
-import { clamp, hexToRgb, mix, type Rgb } from "./color";
+import { clamp, hexToRgb, mix, mixHue, smoothstep, type Rgb } from "./color";
 import type { GardenMember } from "./flower-field";
 import { createRandom } from "./random";
 
 const MILK: Rgb = [255, 253, 249];
 const FLOWER: Rgb = [255, 255, 252];
+/** 숲을 가로로 조금 납작하게 만드는 비율 */
+const FLAT = 1.22;
+/** 색이 이어지는 폭. 클수록 숲 안쪽까지 천천히 섞입니다. */
+const BLEND_WIDTH = 0.8;
 
 type Seed = {
   x: number;
@@ -65,34 +69,50 @@ export class PuffField {
     this.seeds.sort((a, b) => a.y - b.y);
   }
 
+  /** 두 숲이 얼마나 맞닿았는지 (0: 떨어짐, 1: 겹침) */
+  private touch(a: number, b: number, radii: number[]) {
+    const [p, q] = [this.members[a], this.members[b]];
+    const distance = Math.hypot(p.x - q.x, (p.y - q.y) * FLAT);
+    return smoothstep(0.92, 1.12, (radii[a] + radii[b]) / distance);
+  }
+
   puffs(radii: number[]): Puff[] {
     const result: Puff[] = [];
     for (const seed of this.seeds) {
-      let depth = 0;
+      // 이 자리에 가장 가까운 숲(owner)과 그다음 숲(next)을 찾습니다.
       let owner = -1;
-      let best = -Infinity;
-      for (let i = 0; i < this.members.length; i++) {
-        const member = this.members[i];
-        const distance = Math.hypot(seed.x - member.x, (seed.y - member.y) * 1.22);
+      let next = -1;
+      const insides = this.members.map((member, i) => {
+        const distance = Math.hypot(seed.x - member.x, (seed.y - member.y) * FLAT);
         const angle = Math.atan2(seed.y - member.y, seed.x - member.x);
         // 동그랗지 않고 들쭉날쭉한 숲이 되도록 방향마다 반지름을 조금 바꿉니다.
         const ragged = 1 + Math.sin(angle * 3 + i * 2.1) * 0.08 + Math.sin(angle * 5 - i) * 0.05;
-        const inside = 1 - distance / (radii[i] * ragged);
-        if (inside <= 0) continue;
-        depth = Math.max(depth, inside);
-        // 두 숲이 만나는 곳에서는 양쪽 덤불이 서로 섞여 자랍니다.
-        const luck = (seed.order * (i + 2) * 7.13 + seed.tint * 3.7) % 1;
-        const score = inside + luck * 0.34;
-        if (score > best) {
-          best = score;
+        return 1 - distance / (radii[i] * ragged);
+      });
+      for (let i = 0; i < insides.length; i++) {
+        if (owner < 0 || insides[i] > insides[owner]) {
+          next = owner;
           owner = i;
+        } else if (next < 0 || insides[i] > insides[next]) {
+          next = i;
         }
       }
-      if (owner < 0) continue;
+      const depth = owner < 0 ? 0 : insides[owner];
+      if (depth <= 0) continue;
       const grown = clamp((depth - seed.order * 0.1) / 0.12);
       if (grown <= 0.05) continue;
 
-      const { color: main, deep: dark, mate } = this.colors[owner];
+      const own = this.colors[owner];
+      let { color: main, deep: dark, mate } = own;
+      if (next >= 0) {
+        // 맞닿은 숲끼리는 경계에서 반반, 안쪽으로 갈수록 제 색이 되도록 이어 줍니다.
+        const gap = depth - insides[next] + (seed.order - 0.5) * 0.16;
+        const blend = 0.5 * (1 - smoothstep(0, BLEND_WIDTH, gap)) * this.touch(owner, next, radii);
+        const other = this.colors[next];
+        main = mixHue(own.color, other.color, blend);
+        dark = mixHue(own.deep, other.deep, blend);
+        mate = mixHue(own.mate, other.mate, blend);
+      }
       const { tint } = seed;
       const isMate = tint > 0.76;
       const base = isMate ? mate : main;
