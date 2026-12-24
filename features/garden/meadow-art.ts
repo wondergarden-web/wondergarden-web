@@ -6,9 +6,8 @@ type Random = () => number;
 
 const CREAM: Rgb = [255, 251, 236];
 const MILK: Rgb = [255, 254, 251];
-const BROWN: Rgb = [122, 74, 58];
-const LEAF_GREEN: Rgb = [158, 203, 142];
-const PINE_GREEN: Rgb = [134, 190, 158];
+const LEAF_GREEN: Rgb = [194, 211, 124];
+const PINE_GREEN: Rgb = [164, 197, 124];
 
 /** 가장자리가 몽글몽글한 덩어리 하나를 지금 경로에 더합니다. */
 export function addPuff(
@@ -131,11 +130,6 @@ export function drawPuff(
   context.globalAlpha = 0.9;
   context.fillStyle = "#fffbe6";
   context.fill(shape.pollen);
-
-  context.globalAlpha = 0.5;
-  context.lineWidth = 1.2 / radius;
-  context.strokeStyle = toCss(mix(deep, BROWN, 0.1));
-  context.stroke(shape.body);
   context.restore();
 
   if (flower) drawBlossom(context, x + radius * 0.04, y - radius * 0.02, radius * 0.17, flower);
@@ -161,8 +155,8 @@ export function drawBlossom(context: Context, x: number, y: number, radius: numb
 
 function groundShadow(context: Context, x: number, y: number, width: number) {
   const gradient = context.createRadialGradient(0, 0, 0, 0, 0, 1);
-  gradient.addColorStop(0, "rgba(150,176,120,.3)");
-  gradient.addColorStop(1, "rgba(150,176,120,0)");
+  gradient.addColorStop(0, "rgba(166,172,92,.3)");
+  gradient.addColorStop(1, "rgba(166,172,92,0)");
   context.save();
   context.translate(x, y);
   context.scale(width, width * 0.26);
@@ -173,7 +167,7 @@ function groundShadow(context: Context, x: number, y: number, width: number) {
 
 function drawTree(context: Context, x: number, y: number, size: number, random: Random) {
   const green = mix(LEAF_GREEN, PINE_GREEN, random());
-  const deep = mix(green, [92, 154, 128], 0.6);
+  const deep = mix(green, [122, 162, 88], 0.6);
   groundShadow(context, x + size * 0.12, y, size * 0.85);
 
   context.beginPath();
@@ -187,19 +181,12 @@ function drawTree(context: Context, x: number, y: number, size: number, random: 
   bark.addColorStop(1, "#8f6048");
   context.fillStyle = bark;
   context.fill();
-  context.strokeStyle = "rgba(112,70,54,.75)";
-  context.lineWidth = 1.6;
-  context.stroke();
 
-  // 아래 넓은 잎, 위 둥근 잎을 한 윤곽으로 묶습니다.
+  // 아래 넓은 잎 둘과 위 둥근 잎
   const crown = new Path2D();
   addPuff(crown, x - size * 0.3, y - size * 0.72, size * 0.42, size * 0.34, 11, random);
   addPuff(crown, x + size * 0.3, y - size * 0.72, size * 0.42, size * 0.34, 11, random);
   addPuff(crown, x, y - size * 1.05, size * 0.5, size * 0.52, 13, random);
-  context.strokeStyle = toCss(mix(deep, [74, 124, 108], 0.35));
-  context.lineWidth = 3.6;
-  context.lineJoin = "round";
-  context.stroke(crown);
   const leaf = context.createLinearGradient(x - size * 0.3, y - size * 1.5, x + size * 0.2, y);
   leaf.addColorStop(0, toCss(mix(green, CREAM, 0.42)));
   leaf.addColorStop(0.5, toCss(green));
@@ -210,16 +197,13 @@ function drawTree(context: Context, x: number, y: number, size: number, random: 
 }
 
 function drawShrub(context: Context, x: number, y: number, size: number, random: Random) {
-  const green = mix(LEAF_GREEN, [190, 216, 156], random());
-  const deep = mix(green, [108, 168, 128], 0.6);
+  const green = mix(LEAF_GREEN, [220, 224, 146], random());
+  const deep = mix(green, [140, 176, 96], 0.6);
   groundShadow(context, x, y + size * 0.1, size * 1.25);
   const shape = new Path2D();
   addPuff(shape, x - size * 0.42, y - size * 0.22, size * 0.42, size * 0.32, 9, random);
   addPuff(shape, x + size * 0.42, y - size * 0.22, size * 0.42, size * 0.32, 9, random);
   addPuff(shape, x, y - size * 0.42, size * 0.55, size * 0.48, 11, random);
-  context.strokeStyle = toCss(mix(deep, [84, 136, 112], 0.4));
-  context.lineWidth = 3;
-  context.stroke(shape);
   const leaf = context.createLinearGradient(x, y - size, x, y);
   leaf.addColorStop(0, toCss(mix(green, CREAM, 0.42)));
   leaf.addColorStop(1, toCss(mix(green, deep, 0.7)));
@@ -291,13 +275,10 @@ function drawRock(context: Context, x: number, y: number, size: number) {
   stone.addColorStop(1, "#bdb9bd");
   context.fillStyle = stone;
   context.fill();
-  context.strokeStyle = "rgba(140,128,134,.8)";
-  context.lineWidth = 2;
-  context.stroke();
 }
 
 function drawSprout(context: Context, x: number, y: number, size: number, color: Rgb | null) {
-  context.fillStyle = "rgba(166,204,132,.9)";
+  context.fillStyle = "rgba(184,206,112,.9)";
   context.beginPath();
   for (const [dx, tilt] of [
     [-0.45, -0.5],
@@ -350,15 +331,15 @@ export function drawMeadow(context: Context, size: Size) {
   const { width, height } = size;
   const random = createRandom(21);
   const ground = context.createLinearGradient(0, 0, 0, height);
-  ground.addColorStop(0, "#fffdf6");
-  ground.addColorStop(0.16, "#fafaea");
-  ground.addColorStop(0.55, "#f4f7e0");
-  ground.addColorStop(0.9, "#f6f8e6");
-  ground.addColorStop(1, "#fffcf2");
+  ground.addColorStop(0, "#fffcea");
+  ground.addColorStop(0.16, "#fcf9d9");
+  ground.addColorStop(0.55, "#f7f5c6");
+  ground.addColorStop(0.9, "#f9f6ce");
+  ground.addColorStop(1, "#fffbe4");
   context.fillStyle = ground;
   context.fillRect(0, 0, width, height);
 
-  const washes = ["226,238,186", "255,254,244", "222,238,214", "250,246,212", "255,255,252"];
+  const washes = ["232,236,164", "255,252,230", "230,238,188", "253,240,184", "255,254,242"];
   for (let i = 0; i < 70; i++) {
     const x = random() * width;
     const y = random() * height;
@@ -378,7 +359,7 @@ export function drawMeadow(context: Context, size: Size) {
 
   // 붓끝으로 찍은 풀
   const count = Math.round((width * height) / 2600);
-  for (const color of ["rgba(190,214,146,.32)", "rgba(255,255,248,.7)"]) {
+  for (const color of ["rgba(204,212,122,.34)", "rgba(255,254,236,.7)"]) {
     context.fillStyle = color;
     context.beginPath();
     for (let i = 0; i < count; i++) {
