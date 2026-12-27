@@ -7,6 +7,7 @@ import { GardenMap } from "@/features/garden/garden-map";
 import { SeasonBar } from "@/features/garden/season-bar";
 import { useSeason } from "@/features/garden/use-season";
 import { MonthCalendar } from "../month-calendar";
+import { RankingLink } from "../ranking-link";
 import { TodoList } from "../todo-list";
 import { recordHref, type GardenProps } from "./garden-props";
 
@@ -77,7 +78,10 @@ export function BushGarden({ month, today, members, me, progress }: GardenProps)
             </Link>
           </section>
           <section className="rounded-card surface px-4.5 pt-3 pb-3">
-            <h2 className="mb-1 text-[1.25rem] font-bold text-primary">{month}월 인증</h2>
+            <div className="mb-1 flex items-center justify-between gap-3">
+              <h2 className="text-[1.25rem] font-bold text-primary">{month}월 인증</h2>
+              <RankingLink />
+            </div>
             <MonthCalendar calendar={progress.calendar} />
           </section>
         </div>

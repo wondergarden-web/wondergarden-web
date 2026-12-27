@@ -1,5 +1,7 @@
 import type { Problem, Study, StudyRecord } from "@/types/study";
-import { addDays, daysInMonth, toKstDate, weekOf } from "./date";
+import { addDays, daysBetween, daysInMonth, solvedOn, weekOf } from "./date";
+import { retryDaysOf } from "./grove";
+import { getPeriods, isOpenCommon } from "./period";
 
 export type TodayProblem = { id: string; title: string; isDone: boolean };
 
@@ -30,10 +32,8 @@ type ProgressInput = {
   today: string;
 };
 
-const RETRY_AFTER_DAYS = 3;
-const DAY_MS = 24 * 60 * 60 * 1000;
-
 export function buildMyProgress({ study, problems, records, today }: ProgressInput) {
+  const periods = getPeriods(study, today);
   const solved = new Set(records.map((record) => record.problemId));
   const commonOn = (date: string) => problems.filter((p) => p.isCommon && p.date === date);
   const doneOn = (date: string) => commonOn(date).filter((p) => solved.has(p.id)).length;
@@ -56,13 +56,11 @@ export function buildMyProgress({ study, problems, records, today }: ProgressInp
     }),
   };
 
-  const todayProblems: TodayProblem[] = commonOn(today).map((problem) => ({
-    id: problem.id,
-    title: problem.title,
-    isDone: solved.has(problem.id),
-  }));
+  const todayProblems: TodayProblem[] = problems
+    .filter((problem) => isOpenCommon(problem, periods, today))
+    .map(({ id, title }) => ({ id, title, isDone: solved.has(id) }));
 
-  const retries = findRetries(problems, records, today);
+  const retries = findRetries(problems, records, today, retryDaysOf(study));
   return {
     calendar,
     todayProblems,
@@ -70,6 +68,7 @@ export function buildMyProgress({ study, problems, records, today }: ProgressInp
     dailyGoal: study.dailyProblemCount,
     remaining: todayProblems.filter((problem) => !problem.isDone).length,
     weekDoneDays: weekOf(today).filter(isDone).length,
+    lastWeekDoneDays: weekOf(addDays(today, -7)).filter(isDone).length,
     retries,
     /** 오늘까지 다시 풀어야 하는 문제 수 */
     retryCount: retries.filter(({ group }) => group === "late" || group === "today").length,
@@ -77,7 +76,13 @@ export function buildMyProgress({ study, problems, records, today }: ProgressInp
 }
 
 // 문제마다 마지막 기록을 보고 다시 풀 문제를 고릅니다.
-function findRetries(problems: Problem[], records: StudyRecord[], today: string): RetryItem[] {
+function findRetries(
+  problems: Problem[],
+  records: StudyRecord[],
+  today: string,
+  retryAfterDays: number | null,
+): RetryItem[] {
+  if (retryAfterDays === null) return [];
   const latest = new Map<string, StudyRecord>();
   for (const record of records) {
     const previous = latest.get(record.problemId);
@@ -90,8 +95,8 @@ function findRetries(problems: Problem[], records: StudyRecord[], today: string)
     .flatMap((problem): RetryItem[] => {
       const record = latest.get(problem.id);
       if (!record || record.studyLevel === "MASTERED") return [];
-      const dueDate = addDays(toKstDate(record.recordedAt), RETRY_AFTER_DAYS);
-      const daysLeft = Math.round((Date.parse(dueDate) - Date.parse(today)) / DAY_MS);
+      const dueDate = addDays(solvedOn(record), retryAfterDays);
+      const daysLeft = daysBetween(today, dueDate);
       const group =
         record.studyLevel === "LOW_CONFIDENCE"
           ? "anytime"

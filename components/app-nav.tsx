@@ -6,19 +6,32 @@ import { useRouter } from "next/navigation";
 import type { Route } from "next";
 import { SlideButton } from "@/components/ui/slide-button";
 
-type NavItem = { id: string; label: string; href: Route | null; adminOnly?: boolean };
+type NavItem = {
+  id: string;
+  label: string;
+  href: Route | null;
+  adminOnly?: boolean;
+  weight?: number;
+};
 
+// weight는 글자 길이에 맞춘 칸 너비입니다. 칸 너비가 같으면 짧은 "정원" 옆이 더 벌어져 보입니다.
 // href가 null인 메뉴는 아직 화면이 없습니다. 화면을 만들면 경로를 넣어 주세요.
 const ITEMS: NavItem[] = [
-  { id: "garden", label: "정원", href: "/study" },
+  { id: "garden", label: "정원", href: "/study", weight: 0.7 },
   { id: "today", label: "문제 인증", href: "/study/problems/today" },
-  { id: "retry", label: "다시 풀기", href: "/study/recommendations" },
-  { id: "settings", label: "방 설정", href: null, adminOnly: true },
+  { id: "retry", label: "다시 풀기", href: "/study/recommendations", weight: 1.25 },
+  { id: "settings", label: "방 설정", href: null, adminOnly: true, weight: 0.85 },
 ];
 
-export type AppNavProps = { current: string; isAdmin: boolean; retryCount: number };
+export type AppNavProps = {
+  current: string;
+  /** 순위나 알림처럼 메뉴에 없는 화면. current를 눌러 돌아갈 수 있습니다. */
+  isSubpage?: boolean;
+  isAdmin: boolean;
+  retryCount: number;
+};
 
-export function AppNav({ current, isAdmin, retryCount }: AppNavProps) {
+export function AppNav({ current, isSubpage = false, isAdmin, retryCount }: AppNavProps) {
   const router = useRouter();
   const [, startTransition] = useTransition();
   const items = ITEMS.filter((item) => isAdmin || !item.adminOnly).map((item) => ({
@@ -40,7 +53,7 @@ export function AppNav({ current, isAdmin, retryCount }: AppNavProps) {
     // 새 탭으로 열기 같은 동작은 브라우저에 맡깁니다.
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (next !== index) go(next);
+    if (next !== index || isSubpage) go(next);
   }
 
   return (
@@ -57,7 +70,7 @@ export function AppNav({ current, isAdmin, retryCount }: AppNavProps) {
             <Link
               href={href}
               draggable={false}
-              aria-current={label === current ? "page" : undefined}
+              aria-current={label === current && !isSubpage ? "page" : undefined}
               onClick={(event) => handleClick(event, i)}
               className="slide-button-item"
             >

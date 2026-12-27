@@ -9,6 +9,7 @@ import { GardenMap } from "@/features/garden/garden-map";
 import { SeasonBar } from "@/features/garden/season-bar";
 import { useSeason } from "@/features/garden/use-season";
 import { MonthCalendar } from "../month-calendar";
+import { RankingLink } from "../ranking-link";
 import { TodoList } from "../todo-list";
 import { recordHref, type GardenProps } from "./garden-props";
 
@@ -72,7 +73,10 @@ export function BaseGarden({ studyName, month, today, members, me, progress }: G
           </Link>
         </Card>
         <Card>
-          <h2 className="mb-3 text-heading">{month}월 인증</h2>
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 className="text-heading">{month}월 인증</h2>
+            <RankingLink />
+          </div>
           <MonthCalendar calendar={progress.calendar} />
         </Card>
       </aside>
