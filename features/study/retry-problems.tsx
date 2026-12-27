@@ -1,30 +1,66 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Tag } from "@/components/ui/tag";
 import { PagedList } from "./paged-list";
 import { MonthCalendar } from "./month-calendar";
+import { dayLabel } from "./date";
+import type { RecordSettings } from "./grove";
 import type { MonthCalendar as Calendar, RetryGroup, RetryItem } from "./my-progress";
 import { RecordForm } from "./record-form";
+import { LevelMark } from "./level-mark";
 import { levelLabel } from "./study-level";
 import { toWebUrl } from "./url";
 
-const SECTIONS: { title: string; groups: RetryGroup[] }[] = [
-  { title: "밀린 문제", groups: ["late"] },
-  { title: "오늘·예정", groups: ["today", "upcoming"] },
-  { title: "골라서 다시 풀기", groups: ["anytime"] },
+type Section = { title: string; groups: RetryGroup[]; widePageSize?: number };
+
+// 넓은 화면에서는 날짜가 정해진 문제를 왼쪽에, 골라서 푸는 문제를 오른쪽에 둡니다.
+const COLUMNS: Section[][] = [
+  [
+    { title: "밀린 문제", groups: ["late"] },
+    { title: "오늘·예정", groups: ["today", "upcoming"] },
+  ],
+  // 왼쪽 두 묶음과 높이가 비슷하도록 여섯 개씩 보여 줍니다.
+  [{ title: "골라서 다시 풀기", groups: ["anytime"], widePageSize: 6 }],
 ];
 
-type RetryProblemsProps = { studyId: string; calendar: Calendar; retries: RetryItem[] };
+/** 목록 자리가 두 줄로 나뉠 만큼 넓은지 확인합니다. 아래 @3xl(48rem)과 같은 기준입니다. */
+function useIsWide(ref: RefObject<HTMLElement | null>) {
+  const [isWide, setIsWide] = useState(false);
+  useEffect(() => {
+    if (!ref.current) return;
+    const observer = new ResizeObserver(([entry]) => setIsWide(entry.contentRect.width >= 768));
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [ref]);
+  return isWide;
+}
 
-export function RetryProblems({ studyId, calendar, retries }: RetryProblemsProps) {
+type RetryProblemsProps = {
+  studyId: string;
+  calendar: Calendar;
+  retries: RetryItem[];
+  settings: RecordSettings;
+};
+
+export function RetryProblems({ studyId, calendar, retries, settings }: RetryProblemsProps) {
   const router = useRouter();
+  const listRef = useRef<HTMLDivElement>(null);
+  const isWide = useIsWide(listRef);
   const [selected, setSelected] = useState<RetryItem | null>(null);
   const [doneIds, setDoneIds] = useState<string[]>([]);
   // 저장 직후 서버 데이터가 아직 갱신되지 않았어도 방금 푼 문제는 목록에서 뺍니다.
   const items = retries.filter((item) => !doneIds.includes(item.problem.id));
+  const columns = COLUMNS.map((sections) =>
+    sections
+      .map((section) => ({
+        ...section,
+        rows: items.filter((item) => section.groups.includes(item.group)),
+      }))
+      .filter(({ rows }) => rows.length > 0),
+  ).filter((sections) => sections.length > 0);
   const dueCount = items.filter(({ group }) => group === "late" || group === "today").length;
 
   return (
@@ -46,9 +82,15 @@ export function RetryProblems({ studyId, calendar, retries }: RetryProblemsProps
           )}
         </h1>
         <p className="mt-4 text-muted">
-          도움을 받았거나 더 풀어볼 문제는
-          <br />
-          3일 뒤 여기에 올라와요.
+          {settings.retryAfterDays === null ? (
+            "이 스터디는 다시 풀기 추천을 쓰지 않아요."
+          ) : (
+            <>
+              도움을 받았거나 더 풀어볼 문제는
+              <br />
+              {settings.retryAfterDays}일 뒤 여기에 올라와요.
+            </>
+          )}
         </p>
         <section className="calendar-sheet mt-8 max-w-md">
           <h2 className="mb-2 text-heading">{calendar.month}월 인증</h2>
@@ -56,29 +98,32 @@ export function RetryProblems({ studyId, calendar, retries }: RetryProblemsProps
         </section>
       </div>
 
-      <div className="grid gap-6">
+      <div ref={listRef} className="@container grid gap-6">
         {items.length === 0 && (
           <p className="rounded-card surface p-8 text-center text-muted">
             아직 다시 풀 문제가 없어요. 문제를 기록하면 여기에 모여요.
           </p>
         )}
-        {SECTIONS.map(({ title, groups }) => {
-          const rows = items.filter((item) => groups.includes(item.group));
-          if (rows.length === 0) return null;
-          return (
-            <PagedList key={title} title={title}>
-              {rows.map((item) => (
-                <RetryRow key={item.problem.id} item={item} onStart={() => setSelected(item)} />
+        <div className={`grid gap-6 ${columns.length > 1 ? "@3xl:grid-cols-2" : ""}`}>
+          {columns.map((sections) => (
+            <div key={sections[0].title} className="grid min-w-0 content-start gap-6">
+              {sections.map(({ title, rows, widePageSize }) => (
+                <PagedList key={title} title={title} pageSize={isWide ? widePageSize : undefined}>
+                  {rows.map((item) => (
+                    <RetryRow key={item.problem.id} item={item} onStart={() => setSelected(item)} />
+                  ))}
+                </PagedList>
               ))}
-            </PagedList>
-          );
-        })}
+            </div>
+          ))}
+        </div>
       </div>
 
       {selected && (
         <RetryDialog
           studyId={studyId}
           item={selected}
+          settings={settings}
           onClose={() => setSelected(null)}
           onSaved={() => {
             setDoneIds((prev) => [...prev, selected.problem.id]);
@@ -97,27 +142,34 @@ function RetryRow({ item, onStart }: { item: RetryItem; onStart: () => void }) {
 
   return (
     <li
-      className={`flex items-center gap-x-4 gap-y-3 rounded-card border-(length:--outline-width) border-outline surface px-5 py-3 max-sm:flex-wrap ${group === "late" ? "shadow-pick" : ""}`}
+      className={`flex items-center gap-4 rounded-card border-(length:--outline-width) border-outline surface px-5 py-3 ${group === "late" ? "shadow-(--shadow-late)" : ""}`}
     >
-      <div className="min-w-48 flex-1 sm:min-w-0">
-        <h3 className="font-bold break-words sm:truncate" title={problem.title}>
-          {problem.title}
-        </h3>
-        <p className="mt-0.5 text-caption text-muted sm:truncate">{levelLabel(studyLevel)}</p>
-      </div>
-      <div className="flex shrink-0 flex-wrap items-center gap-2 max-sm:shrink">
-        <span className="contents sm:max-lg:hidden">
+      {/* 자리가 좁으면 태그가 글자 아래로 내려갑니다. */}
+      <div className="flex min-w-0 flex-1 flex-col gap-2 @xl:flex-row @xl:items-center @xl:gap-4">
+        <div className="min-w-0 flex-1">
+          <h3
+            className="text-[1.25rem] leading-snug font-bold break-words @xl:truncate"
+            title={problem.title}
+          >
+            {problem.title}
+          </h3>
+          <p className="mt-0.5 flex items-center gap-1.5 text-small break-keep text-muted">
+            <LevelMark level={studyLevel} size={20} />
+            <span className="min-w-0 @xl:truncate">{levelLabel(studyLevel)}</span>
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 @xl:shrink-0">
           {problem.algorithmTypes.map((type) => (
             <Tag key={type}>{type}</Tag>
           ))}
-        </span>
-        {group !== "anytime" && (
-          <Tag tone={group === "late" ? "highlight" : "neutral"}>{dueLabel(item)}</Tag>
-        )}
-        <Button variant={isDue ? "primary" : "secondary"} onClick={onStart} className="ml-1">
-          {group === "upcoming" ? "미리 풀기" : "다시 풀기"}
-        </Button>
+          {group !== "anytime" && (
+            <Tag tone={group === "late" ? "highlight" : "neutral"}>{dueLabel(item)}</Tag>
+          )}
+        </div>
       </div>
+      <Button variant={isDue ? "primary" : "secondary"} onClick={onStart} className="shrink-0">
+        {group === "upcoming" ? "미리 풀기" : "다시 풀기"}
+      </Button>
     </li>
   );
 }
@@ -125,17 +177,18 @@ function RetryRow({ item, onStart }: { item: RetryItem; onStart: () => void }) {
 function dueLabel({ group, daysLeft, dueDate }: RetryItem) {
   if (group === "late") return `${-daysLeft}일 지남`;
   if (group === "today") return "오늘";
-  return `${Number(dueDate.slice(5, 7))}월 ${Number(dueDate.slice(8))}일`;
+  return dayLabel(dueDate);
 }
 
 type RetryDialogProps = {
   studyId: string;
   item: RetryItem;
+  settings: RecordSettings;
   onClose: () => void;
   onSaved: () => void;
 };
 
-function RetryDialog({ studyId, item, onClose, onSaved }: RetryDialogProps) {
+function RetryDialog({ studyId, item, settings, onClose, onSaved }: RetryDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const url = toWebUrl(item.problem.url);
 
@@ -176,7 +229,13 @@ function RetryDialog({ studyId, item, onClose, onSaved }: RetryDialogProps) {
           닫기
         </button>
       </div>
-      <RecordForm studyId={studyId} problem={item.problem} isRetry onSaved={onSaved} />
+      <RecordForm
+        studyId={studyId}
+        problem={item.problem}
+        settings={settings}
+        isRetry
+        onSaved={onSaved}
+      />
     </dialog>
   );
 }

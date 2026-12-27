@@ -2,14 +2,19 @@
 
 import { useRef, useState, type ReactNode } from "react";
 
-const PAGE_SIZE = 3;
+type PagedListProps = {
+  title: string;
+  /** 한 쪽에 보여 줄 개수 */
+  pageSize?: number;
+  children: ReactNode[];
+};
 
-/** 세 개씩 보여 주고, 더 있으면 옆으로 넘겨 보는 목록입니다. 손가락으로 밀어도 넘어갑니다. */
-export function PagedList({ title, children }: { title: string; children: ReactNode[] }) {
+/** 몇 개씩 보여 주고, 더 있으면 옆으로 넘겨 보는 목록입니다. 손가락으로 밀어도 넘어갑니다. */
+export function PagedList({ title, pageSize = 3, children }: PagedListProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [scrolled, setPage] = useState(0);
-  const pages = Array.from({ length: Math.ceil(children.length / PAGE_SIZE) }, (_, i) =>
-    children.slice(i * PAGE_SIZE, (i + 1) * PAGE_SIZE),
+  const pages = Array.from({ length: Math.ceil(children.length / pageSize) }, (_, i) =>
+    children.slice(i * pageSize, (i + 1) * pageSize),
   );
   const page = Math.min(scrolled, pages.length - 1);
 
@@ -19,29 +24,13 @@ export function PagedList({ title, children }: { title: string; children: ReactN
   }
 
   return (
-    <section className="min-w-0">
+    <section className="@container min-w-0">
       <div className="mb-1 flex min-h-10 items-center justify-between gap-3">
         <h2 className="text-heading">
           {title} <span className="text-caption text-muted">{children.length}</span>
         </h2>
         {pages.length > 1 && (
-          <div className="flex items-center gap-1">
-            <PageButton
-              label={`${title} 이전`}
-              path="M10 3 5 8l5 5"
-              disabled={page === 0}
-              onClick={() => moveTo(page - 1)}
-            />
-            <span aria-live="polite" className="min-w-10 text-center text-caption tabular-nums">
-              {page + 1}/{pages.length}
-            </span>
-            <PageButton
-              label={`${title} 다음`}
-              path="m6 3 5 5-5 5"
-              disabled={page === pages.length - 1}
-              onClick={() => moveTo(page + 1)}
-            />
-          </div>
+          <PageTurner label={title} page={page} count={pages.length} onTurn={moveTo} />
         )}
       </div>
       <div
@@ -58,6 +47,36 @@ export function PagedList({ title, children }: { title: string; children: ReactN
         ))}
       </div>
     </section>
+  );
+}
+
+type PageTurnerProps = {
+  label: string;
+  page: number;
+  count: number;
+  onTurn: (page: number) => void;
+};
+
+/** 앞뒤로 넘기는 버튼과 지금 쪽 번호입니다. */
+export function PageTurner({ label, page, count, onTurn }: PageTurnerProps) {
+  return (
+    <div className="flex items-center gap-1">
+      <PageButton
+        label={`${label} 이전`}
+        path="M10 3 5 8l5 5"
+        disabled={page === 0}
+        onClick={() => onTurn(page - 1)}
+      />
+      <span aria-live="polite" className="min-w-10 text-center text-caption tabular-nums">
+        {page + 1}/{count}
+      </span>
+      <PageButton
+        label={`${label} 다음`}
+        path="m6 3 5 5-5 5"
+        disabled={page === count - 1}
+        onClick={() => onTurn(page + 1)}
+      />
+    </div>
   );
 }
 
