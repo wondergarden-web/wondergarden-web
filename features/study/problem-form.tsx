@@ -2,68 +2,52 @@
 
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/field";
+import { SlideButton } from "@/components/ui/slide-button";
 import type { Problem } from "@/types/study";
 import { postJson } from "./post-json";
-import { toWebUrl } from "./url";
+import { checkProblem, EMPTY_PROBLEM, ProblemFields } from "./problem-fields";
+import { normalizeUrl } from "./url";
 
-const ALGORITHM_TYPES = [
-  "구현",
-  "문자열",
-  "정렬",
-  "그리디",
-  "DP",
-  "BFS",
-  "DFS",
-  "그래프",
-  "이분 탐색",
-  "투 포인터",
-  "백트래킹",
-  "수학",
+const MODES = [
+  { id: "todo", label: "풀 문제" },
+  { id: "solved", label: "이미 푼 문제" },
 ];
 
 type ProblemFormProps = {
   studyId: string;
-  /** 공통 문제는 관리자만 등록합니다. */
-  canAddCommon: boolean;
-  defaultCommon: boolean;
+  /** 스터디에 이미 등록된 문제 */
+  registered: Problem[];
   onSaved: (problem: Problem) => void;
   onCancel: () => void;
 };
 
-export function ProblemForm({
-  studyId,
-  canAddCommon,
-  defaultCommon,
-  onSaved,
-  onCancel,
-}: ProblemFormProps) {
-  const [title, setTitle] = useState("");
-  const [url, setUrl] = useState("");
-  const [types, setTypes] = useState<string[]>([]);
-  const [isCommon, setIsCommon] = useState(canAddCommon && defaultCommon);
+/** 개인 문제를 추가합니다. 이미 푼 문제는 저장한 뒤 풀이 기록으로 이어집니다. */
+export function ProblemForm({ studyId, registered, onSaved, onCancel }: ProblemFormProps) {
+  const [mode, setMode] = useState(0);
+  const [draft, setDraft] = useState(EMPTY_PROBLEM);
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-
-  function toggleType(type: string) {
-    setTypes((prev) =>
-      prev.includes(type) ? prev.filter((item) => item !== type) : [...prev, type],
-    );
-  }
+  const isSolved = mode === 1;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (isSaving) return;
-    const link = toWebUrl(url);
-    if (!title.trim()) return setError("문제 이름을 입력해 주세요.");
-    if (!link) return setError("문제 링크는 http:// 또는 https://로 시작해야 해요.");
+    const invalid = checkProblem(draft);
+    if (invalid) return setError(invalid);
+
+    const url = normalizeUrl(draft.url);
+    const same = registered.find((problem) => problem.normalizedUrl === url);
+    if (same && !isSolved) return setError(`이미 등록된 문제예요: ${same.title}`);
+    // 다른 사람이 먼저 등록한 문제를 풀었으면 그 문제에 내 기록을 남깁니다.
+    if (same) return onSaved(same);
+
     setError("");
     setIsSaving(true);
     const result = await postJson<Problem>(`/api/studies/${studyId}/problems`, {
-      title: title.trim(),
-      url: link,
-      algorithmTypes: types,
-      isCommon: canAddCommon && isCommon,
+      ...draft,
+      title: draft.title.trim(),
+      url,
+      isCommon: false,
     });
     setIsSaving(false);
     if (result.error !== null) return setError(result.error);
@@ -73,76 +57,36 @@ export function ProblemForm({
   return (
     <form onSubmit={submit} className="grid gap-6">
       <h2 className="text-heading">문제 추가</h2>
-      <label className="text-caption font-bold">
-        문제 이름
-        <Input
-          required
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          className="mt-2 font-normal"
-        />
-      </label>
-      <label className="text-caption font-bold">
-        문제 링크
-        <Input
-          required
-          type="url"
-          value={url}
-          onChange={(event) => setUrl(event.target.value)}
-          placeholder="https://"
-          className="mt-2 font-normal"
-        />
-        <span className="mt-2 block font-normal text-muted">
-          같은 링크의 문제는 한 번만 등록할 수 있어요.
-        </span>
-      </label>
-
-      <fieldset>
-        <legend className="text-caption font-bold">알고리즘 유형 (선택)</legend>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {ALGORITHM_TYPES.map((type) => (
-            <label
-              key={type}
-              className="flex min-h-10 cursor-pointer items-center rounded-full border-(length:--outline-width) border-outline px-4 text-caption transition-colors hover:bg-soft has-checked:border-primary has-checked:bg-primary has-checked:text-on-primary has-checked:hover:bg-primary-hover has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
+      <div className="segment">
+        <SlideButton
+          name="problem-mode"
+          items={MODES}
+          index={mode}
+          onPick={setMode}
+          renderItem={(_, i, content) => (
+            <button
+              type="button"
+              aria-pressed={i === mode}
+              onClick={() => setMode(i)}
+              className="slide-button-item"
             >
-              <input
-                type="checkbox"
-                checked={types.includes(type)}
-                onChange={() => toggleType(type)}
-                className="sr-only"
-              />
-              {type}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      {canAddCommon && (
-        <label className="flex min-h-11 cursor-pointer items-center gap-3">
-          <input
-            type="checkbox"
-            checked={isCommon}
-            onChange={(event) => setIsCommon(event.target.checked)}
-            className="size-5 accent-primary"
-          />
-          <span>
-            오늘의 공통 문제로 등록
-            <span className="block text-caption text-muted">모든 스터디원에게 보여요.</span>
-          </span>
-        </label>
-      )}
-
+              {content}
+            </button>
+          )}
+        />
+      </div>
+      <ProblemFields value={draft} onChange={setDraft} />
       {error && (
         <p role="alert" className="text-caption text-danger">
           {error}
         </p>
       )}
-      <div className="flex gap-3">
+      <div className="grid grid-cols-[1fr_2fr] gap-3">
         <Button variant="secondary" onClick={onCancel}>
           취소
         </Button>
-        <Button type="submit" disabled={isSaving} className="flex-1">
-          {isSaving ? "저장하는 중" : "문제 추가하기"}
+        <Button type="submit" variant="wide" disabled={isSaving}>
+          {isSaving ? "저장하는 중" : isSolved ? "다음: 풀이 기록하기" : "문제 추가하기"}
         </Button>
       </div>
     </form>

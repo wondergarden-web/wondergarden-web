@@ -1,5 +1,6 @@
 import { Tag } from "@/components/ui/tag";
 import type { Problem } from "@/types/study";
+import { dayLabel } from "./date";
 import { toWebUrl } from "./url";
 
 type ProblemCardProps = {
@@ -16,7 +17,7 @@ export function ProblemCard({ problem, isDone, isSelected, solvers, onSelect }: 
 
   return (
     <li
-      className={`relative rounded-card border-(length:--outline-width) border-outline surface p-5 transition-shadow ${isSelected ? "shadow-pick" : ""}`}
+      className={`relative rounded-card border-(length:--outline-width) surface p-5 transition-shadow ${isSelected ? "border-pick shadow-pick" : "border-outline"}`}
     >
       <div className="flex items-start gap-3">
         <h3 className="min-w-0 flex-1 text-heading break-words">
@@ -54,13 +55,17 @@ export function ProblemCard({ problem, isDone, isSelected, solvers, onSelect }: 
         {problem.algorithmTypes.map((type) => (
           <Tag key={type}>{type}</Tag>
         ))}
+        {problem.level && <Tag>난이도 {problem.level}</Tag>}
+        {problem.dueDate && <Tag>{dayLabel(problem.dueDate)}까지</Tag>}
         <Tag tone={isDone ? "done" : "highlight"}>{isDone ? "기록 완료" : "기록 전"}</Tag>
       </div>
-      <p className="mt-3 text-caption text-muted">
-        {solvers.length > 0
-          ? `${solvers.map((name) => `${name}님`).join(", ")}이 기록했어요`
-          : "아직 아무도 기록하지 않았어요"}
-      </p>
+      <p className="mt-3 text-caption text-muted">{solversLabel(solvers)}</p>
     </li>
   );
+}
+
+/** 예: "지원님이 기록했어요", "지원님 외 3명이 기록했어요" */
+function solversLabel([first, ...others]: string[]) {
+  if (!first) return "아직 아무도 기록하지 않았어요";
+  return `${first}님${others.length > 0 ? ` 외 ${others.length}명` : ""}이 기록했어요`;
 }
