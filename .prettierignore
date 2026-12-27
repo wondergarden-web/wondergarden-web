@@ -1,0 +1,13 @@
+.next/
+out/
+coverage/
+node_modules/
+package-lock.json
+next-env.d.ts
+*.md
+
+# 백엔드 영역: 담당자가 포맷을 적용할 때 아래 줄을 지웁니다.
+app/api/
+lib/
+types/
+auth.ts
