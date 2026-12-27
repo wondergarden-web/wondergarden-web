@@ -70,7 +70,7 @@ function createStore(): PreviewStore {
         title,
         url,
         normalizedUrl: url,
-        algorithmTypes: [type],
+        algorithmTypes: [type as Problem["algorithmTypes"][number]],
         isCommon: true,
         createdBy: ADMIN_ID,
         date,

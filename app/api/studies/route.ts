@@ -1,19 +1,15 @@
-import { auth } from "@/auth";
-import { readJson, writeJson } from "@/lib/github/data-repository";
+import { cookies } from "next/headers";
+import { requireUser } from "@/lib/auth/require-user";
 import { failure, success } from "@/lib/api-response";
-import type { Member, Study } from "@/types/study";
 import { API_ERRORS } from "@/lib/api-error";
+import { studyRepository } from "@/lib/repositories/study-repository";
 
 export async function POST(request: Request) {
-  const session = await auth();
-  if (!session?.user?.id) return failure(API_ERRORS.UNAUTHORIZED);
-  const members = await readJson<Member[]>("members.json", []);
-  if (members.some((member) => member.githubId === session.user.id && member.status === "ACTIVE")) return failure(API_ERRORS.ALREADY_REGISTERED, "이미 스터디에 가입되어 있습니다.");
-  const body = await request.json() as { name?: string; dailyProblemCount?: number; weeklyProblemCount?: number };
+  const result = await requireUser();
+  if ("error" in result) return result.error;
+  const body = await request.json() as { name?: string; dailyProblemCount?: number; weeklyProblemCount?: number; rules?: string; startDate?: string; finalGoalDate?: string; milestones?: unknown; maxMembers?: number; retryIntervalDays?: number };
   if (!body.name || !body.dailyProblemCount) return failure(API_ERRORS.INVALID_INPUT, "팀 이름과 하루 공통 문제 수는 필수입니다.");
-  const study: Study = { id: crypto.randomUUID(), name: body.name, dailyProblemCount: body.dailyProblemCount, weeklyProblemCount: body.weeklyProblemCount ?? 0, status: "ACTIVE" };
-  await writeJson(`studies/${study.id}.json`, study, `feat: create study ${study.name}`);
-  const admin: Member = { githubId: session.user.id, githubLogin: session.user.githubLogin, studyId: study.id, displayName: session.user.name ?? session.user.githubLogin, role: "ADMIN", status: "ACTIVE", joinedAt: new Date().toISOString() };
-  await writeJson("members.json", [...members, admin], `feat: add study admin ${admin.githubLogin}`);
+  const displayName = (await cookies()).get("wg-display-name")?.value ?? result.user.name ?? result.user.githubLogin;
+  const study = await studyRepository.createWithAdmin({ studyId: crypto.randomUUID(), name: body.name, dailyProblemCount: body.dailyProblemCount, weeklyProblemCount: body.weeklyProblemCount ?? 0, rules: body.rules, startDate: body.startDate, finalGoalDate: body.finalGoalDate, milestones: body.milestones, maxMembers: body.maxMembers, retryIntervalDays: body.retryIntervalDays ?? 3, user: { ...result.user, githubId: result.user.id }, displayName });
   return success(study, { status: 201 });
 }

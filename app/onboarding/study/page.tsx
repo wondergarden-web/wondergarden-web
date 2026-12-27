@@ -22,7 +22,7 @@ export default function StudyOnboardingPage() {
     });
     const result = await response.json();
     if (!response.ok) return setError(result.error?.message ?? "팀 생성에 실패했습니다.");
-    router.push(`/onboarding/repository?studyId=${result.data.id}`);
+    router.push(`/study?studyId=${result.data.id}`);
   }
 
   return (
@@ -53,7 +53,7 @@ export default function StudyOnboardingPage() {
           </label>
           {error && <p className="mt-4 text-caption text-danger">{error}</p>}
           <Button type="submit" className="mt-8 w-full">
-            다음: Repository 연결
+            스터디 시작하기
           </Button>
         </form>
       </Card>

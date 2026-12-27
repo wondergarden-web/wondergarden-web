@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/field";
 import type { Problem } from "@/types/study";
 import { postJson } from "./post-json";
 import { toWebUrl } from "./url";
+import { DIFFICULTIES } from "@/lib/problems/difficulty";
 
 const ALGORITHM_TYPES = [
   "구현",
@@ -21,6 +22,13 @@ const ALGORITHM_TYPES = [
   "백트래킹",
   "수학",
 ];
+const DIFFICULTY_GUIDE = [
+  ["Lv.0 ~ Lv.1", "브론즈 ~ 실버 하", "Easy", "입문·구현·기초 자료구조"],
+  ["Lv.2", "실버 상 ~ 골드 하", "Easy ~ Medium", "BFS/DFS, DP 기초, 시뮬레이션"],
+  ["Lv.3", "골드 중 ~ 골드 상", "Medium", "그래프·DP 응용, 국내 코테 주력 구간"],
+  ["Lv.4", "플래티넘 하 ~ 중", "Medium ~ Hard", "까다로운 최적화·고난도 알고리즘"],
+  ["Lv.5", "플래티넘 상 ~ 다이아 이상", "Hard", "대회급·극상위 난이도"],
+] as const;
 
 type ProblemFormProps = {
   studyId: string;
@@ -41,6 +49,9 @@ export function ProblemForm({
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
   const [types, setTypes] = useState<string[]>([]);
+  const [platform, setPlatform] = useState<"PROGRAMMERS" | "BAEKJOON" | "LEETCODE">("PROGRAMMERS");
+  const [difficulty, setDifficulty] = useState(DIFFICULTIES.PROGRAMMERS[0]);
+  const [showDifficultyGuide, setShowDifficultyGuide] = useState(false);
   const [isCommon, setIsCommon] = useState(canAddCommon && defaultCommon);
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -63,12 +74,16 @@ export function ProblemForm({
       title: title.trim(),
       url: link,
       algorithmTypes: types,
+      platform,
+      difficulty,
       isCommon: canAddCommon && isCommon,
     });
     setIsSaving(false);
     if (result.error !== null) return setError(result.error);
     onSaved(result.data);
   }
+
+  const difficultyLabel = (value: string) => value.replace("_", " ").replace("LV ", "Lv.");
 
   return (
     <form onSubmit={submit} className="grid gap-6">
@@ -116,6 +131,31 @@ export function ProblemForm({
           ))}
         </div>
       </fieldset>
+
+      <div className="grid gap-3">
+        <div className="flex items-center gap-2 text-caption font-bold">
+          문제 난이도
+          <button type="button" className="text-primary underline" onClick={() => setShowDifficultyGuide((open) => !open)}>
+            난이도 기준이 뭔가요?
+          </button>
+        </div>
+        {showDifficultyGuide && (
+          <div role="dialog" className="rounded-control border-(length:--outline-width) border-outline bg-soft p-3 text-caption">
+            <div className="grid grid-cols-[auto_auto_auto_1fr] gap-x-3 gap-y-2">
+              <span className="font-bold">프로그래머스</span><span className="font-bold">백준 (solved.ac)</span><span className="font-bold">리트코드</span><span className="font-bold">체감 포지션</span>
+              {DIFFICULTY_GUIDE.map((row) => row.map((cell, index) => <span key={`${row[0]}-${index}`}>{cell}</span>))}
+            </div>
+          </div>
+        )}
+        <select value={platform} onChange={(event) => { const next = event.target.value as typeof platform; setPlatform(next); setDifficulty(DIFFICULTIES[next][0]); }} className="min-h-11 rounded-control border-(length:--outline-width) border-outline bg-surface px-3 text-caption">
+          <option value="PROGRAMMERS">프로그래머스</option>
+          <option value="BAEKJOON">백준 (solved.ac)</option>
+          <option value="LEETCODE">리트코드</option>
+        </select>
+        <select required value={difficulty} onChange={(event) => setDifficulty(event.target.value)} className="min-h-11 rounded-control border-(length:--outline-width) border-outline bg-surface px-3 text-caption">
+          {DIFFICULTIES[platform].map((value) => <option key={value} value={value}>{difficultyLabel(value)}</option>)}
+        </select>
+      </div>
 
       {canAddCommon && (
         <label className="flex min-h-11 cursor-pointer items-center gap-3">

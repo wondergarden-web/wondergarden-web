@@ -1,4 +1,5 @@
 import { Tag } from "@/components/ui/tag";
+import Link from "next/link";
 import type { Problem } from "@/types/study";
 import { toWebUrl } from "./url";
 
@@ -61,6 +62,12 @@ export function ProblemCard({ problem, isDone, isSelected, solvers, onSelect }: 
           ? `${solvers.map((name) => `${name}님`).join(", ")}이 기록했어요`
           : "아직 아무도 기록하지 않았어요"}
       </p>
+      <Link
+        href={`/study/problems/${problem.id}`}
+        className="relative z-10 mt-3 inline-block text-caption underline underline-offset-4"
+      >
+        문제 상세 보기
+      </Link>
     </li>
   );
 }
