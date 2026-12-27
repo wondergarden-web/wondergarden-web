@@ -1,7 +1,7 @@
 export const DESIGNS = [
   { id: "base", label: "기본" },
   { id: "note", label: "노트" },
-  { id: "bush", label: "풀숲" },
+  { id: "bush", label: "산타" },
 ] as const;
 
 export type Design = (typeof DESIGNS)[number]["id"];

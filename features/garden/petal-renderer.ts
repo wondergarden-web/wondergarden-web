@@ -5,7 +5,7 @@ import { castleBaseline, GardenRenderer, type Canvas, type GardenScene } from ".
 
 const SEED_RADIUS = 17;
 
-/** 꽃잎을 한 장씩 쌓아 그립니다. 노트와 풀숲 디자인에서 씁니다. */
+/** 꽃잎을 한 장씩 쌓아 그립니다. 노트와 산타 디자인에서 씁니다. */
 export class PetalRenderer extends GardenRenderer {
   private field!: FlowerField;
   private theme!: PetalTheme;

@@ -10,6 +10,7 @@
   --pink: #f29be2;
   --holo: linear-gradient(110deg, #f6a9e6, #d3b6f8 32%, #a9d8fa 66%, #b6f1e6);
 
+  --grove-image: linear-gradient(150deg, #fbd3f3, #fdf6fe 24%, #fcfdff 58%, #c3e9f9);
   --color-background: #e8f0f1;
   --color-surface: #ffffff;
   --color-on-primary: #ffffff;
@@ -24,6 +25,11 @@
   --color-outline: #1d3c73;
   --color-done: #1d3c73;
   --color-soft: #e3eefb;
+  --color-wide: #e3eefb;
+  --color-wide-line: #1d3c73;
+  --color-field: #1d3c73;
+  --color-button-line: #1d3c73;
+  --color-pick: #1d3c73;
 
   --radius-card: 1.375rem;
   --radius-control: 1.25rem;
@@ -32,6 +38,7 @@
   --shadow-float: 0 5px 0 rgb(70 105 135 / 0.35);
   --shadow-button: 0 5px 0 var(--ink-strong);
   --shadow-pick: 6px 6px 0 var(--pink);
+  --shadow-late: var(--shadow-pick);
 
   & body {
     background: linear-gradient(115deg, #b9d3da, #e8f0f1 38%, #dfeaec 62%, #b7d2d9) fixed
