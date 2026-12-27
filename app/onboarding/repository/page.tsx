@@ -67,7 +67,7 @@ function RepositoryOnboarding() {
             </option>
           ))}
         </Select>
-        <Button onClick={connect} className="mt-5 w-full">
+        <Button variant="wide" onClick={connect} className="mt-5 w-full">
           연결하고 시작하기
         </Button>
       </Card>

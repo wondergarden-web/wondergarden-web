@@ -1,0 +1,71 @@
+import type { Problem, Study, StudyPeriod } from "@/types/study";
+import { addDays, daysBetween, weekOf } from "./date";
+
+export const PERIOD_DAYS = 7;
+
+/** 시작날짜부터 최종 목표일까지를 나눈 기간 하나 */
+export type PeriodRange = {
+  /** 1주기, 2주기 */
+  name: string;
+  startDate: string;
+  endDate: string;
+  commonCount: number;
+};
+
+/** 7일씩 나눈 주기의 마지막 날들. 나누어떨어지지 않으면 마지막 주기는 남은 날만큼입니다. */
+export function splitPeriodEnds(startDate: string, endDate: string): string[] {
+  const count = Math.ceil((daysBetween(startDate, endDate) + 1) / PERIOD_DAYS);
+  return Array.from({ length: count }, (_, i) =>
+    i === count - 1 ? endDate : addDays(startDate, (i + 1) * PERIOD_DAYS - 1),
+  );
+}
+
+/** 주기마다 시작날짜를 붙입니다. 첫 주기는 스터디 시작날짜, 다음부터는 앞 주기 다음 날입니다. */
+export function periodStarts(startDate: string, periods: Pick<StudyPeriod, "endDate">[]): string[] {
+  return periods.map((_, i) => (i === 0 ? startDate : addDays(periods[i - 1].endDate, 1)));
+}
+
+/** 스터디의 주기 목록. 주기를 정하지 않은 예전 스터디는 이번 주와 다음 주로 봅니다. */
+export function getPeriods(study: Study, today: string): PeriodRange[] {
+  const { startDate, periods } = study;
+  if (startDate && periods?.length) {
+    const starts = periodStarts(startDate, periods);
+    return periods.map((period, i) => ({
+      name: `${i + 1}주기`,
+      startDate: starts[i],
+      endDate: period.endDate,
+      commonCount: period.commonCount,
+    }));
+  }
+  const week = weekOf(today);
+  const commonCount = study.dailyProblemCount * PERIOD_DAYS;
+  return [
+    { name: "이번 주", startDate: week[0], endDate: week[6], commonCount },
+    { name: "다음 주", startDate: addDays(week[0], 7), endDate: addDays(week[6], 7), commonCount },
+  ];
+}
+
+const includes = (period: PeriodRange, date: string) =>
+  period.startDate <= date && date <= period.endDate;
+
+/** 이번 주기와 다음 주기. 시작 전이면 1주기부터, 다 끝났으면 빈 목록입니다. */
+export function openPeriods(periods: PeriodRange[], today: string): PeriodRange[] {
+  const index = periods.findIndex((period) => today <= period.endDate);
+  return index < 0 ? [] : periods.slice(index, index + 2);
+}
+
+/** 그 주기에 등록된 공통 문제 수 */
+export function countCommon(problems: Problem[], period: PeriodRange): number {
+  return problems.filter(
+    (problem) => problem.isCommon && includes(period, problem.dueDate ?? problem.date),
+  ).length;
+}
+
+/** 오늘 보여 줄 공통 문제인지. 목표일이 있으면 그 주기 내내, 없으면 등록한 날에만 보여 줍니다. */
+export function isOpenCommon(problem: Problem, periods: PeriodRange[], today: string): boolean {
+  if (!problem.isCommon) return false;
+  const { dueDate } = problem;
+  if (!dueDate) return problem.date === today;
+  const period = periods.find((item) => includes(item, dueDate));
+  return period ? includes(period, today) : problem.date === today;
+}
