@@ -16,6 +16,7 @@ model User {
   members     StudyMember[]
   records     StudyRecord[]
   studies     Study[]        @relation("StudyAdmin")
+  recommendationDeferrals RecommendationDeferral[]
 }
 
 model Study {
@@ -39,6 +40,7 @@ model Study {
   invitations        Invitation[]
   problems           Problem[]
   records            StudyRecord[]
+  recommendationDeferrals RecommendationDeferral[]
 }
 
 model StudyMember {
@@ -79,6 +81,7 @@ model Problem {
   date           String
   study          Study          @relation(fields: [studyId], references: [id], onDelete: Cascade)
   records        StudyRecord[]
+  recommendationDeferrals RecommendationDeferral[]
   @@index([studyId, date])
 }
 
@@ -98,6 +101,20 @@ model StudyRecord {
   problem     Problem     @relation(fields: [problemId], references: [id], onDelete: Cascade)
   @@index([studyId, memberId])
   @@index([problemId])
+}
+
+model RecommendationDeferral {
+  id            String   @id
+  studyId       String
+  memberId      String
+  problemId     String
+  deferredUntil String
+  createdAt     DateTime @default(now())
+  study         Study    @relation(fields: [studyId], references: [id], onDelete: Cascade)
+  member        User     @relation(fields: [memberId], references: [githubId], onDelete: Cascade)
+  problem       Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  @@unique([studyId, memberId, problemId])
+  @@index([studyId, memberId, deferredUntil])
 }
 
 enum StudyStatus {
