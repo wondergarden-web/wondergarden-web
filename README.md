@@ -48,12 +48,12 @@ Node 24를 사용합니다(`.nvmrc`). GitHub OAuth App의 callback URL은 `http:
 
 ## Design Versions
 
-오른쪽 아래 버튼을 누르거나 밀어서 기본(숲 지도), 노트, 풀숲 디자인을 바꿉니다. 고른 버전은 `wg-design` 쿠키에 저장되고, 처음에는 기본이 보입니다(`features/design/design.ts`의 `DEFAULT_DESIGN`).
+오른쪽 아래(폰은 오른쪽 위) 메뉴 버튼을 눌러 기본(숲 지도), 노트, 산타 디자인을 바꿉니다. 고른 버전은 `wg-design` 쿠키에 저장되고, 처음에는 기본이 보입니다(`features/design/design.ts`의 `DEFAULT_DESIGN`).
 
 | 무엇 | 어디 |
 | --- | --- |
 | 기본 색·글자 크기 | `app/tokens.css`, `app/designs/forest.css` |
-| 노트·풀숲에서 달라지는 값 | `app/designs/note.css`, `app/designs/bush.css` |
+| 노트·산타에서 달라지는 값 | `app/designs/note.css`, `app/designs/bush.css` |
 | 꽃밭 색과 그리는 방식 | `features/garden/palette.ts`, `features/garden/garden-theme.ts` |
 | 버전별 메인 화면 | `features/study/gardens/` |
 

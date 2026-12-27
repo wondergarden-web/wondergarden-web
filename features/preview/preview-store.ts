@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { createRandom } from "@/features/garden/random";
-import { addDays, toKstDate } from "@/features/study/date";
+import { fillRules, createDraft, splitWeekly } from "@/features/onboarding/room-draft";
+import { addDays, daysInMonth, toKstDate } from "@/features/study/date";
 import type { Member, Problem, Study, StudyRecord } from "@/types/study";
 import { PREVIEW_COOKIE } from "./preview-cookie";
 
@@ -57,6 +58,14 @@ function createStore(): PreviewStore {
   const random = createRandom(7);
   const today = toKstDate(new Date());
   const firstDay = `${today.slice(0, 8)}01`;
+  const lastDay = `${today.slice(0, 8)}${daysInMonth(today)}`;
+  const name = "코딩의 숲";
+  // 예시 문제가 하루에 두 개씩이라 공통 문제 목표도 그만큼으로 둡니다.
+  const periods = splitWeekly(firstDay, lastDay).map((period) => ({
+    ...period,
+    targetCount: period.commonCount * 3,
+    commonCount: period.commonCount * 2,
+  }));
   const problems: Problem[] = [];
   const records: StudyRecord[] = [];
 
@@ -94,7 +103,19 @@ function createStore(): PreviewStore {
   return {
     study: {
       id: STUDY_ID,
-      name: "코딩의 숲",
+      name,
+      rules: fillRules({
+        ...createDraft(firstDay),
+        name,
+        startDate: firstDay,
+        endDate: lastDay,
+        periods,
+      }),
+      startDate: firstDay,
+      endDate: lastDay,
+      periods,
+      maxMembers: 5,
+      retryAfterDays: 3,
       dailyProblemCount: 2,
       weeklyProblemCount: 10,
       status: "ACTIVE",
