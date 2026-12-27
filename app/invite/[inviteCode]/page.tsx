@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { AcceptInvitationButton } from "@/components/onboarding/accept-invitation-button";
 import { cookies } from "next/headers";
-import { invitationRepository } from "@/lib/repositories/invitation-repository";
+import { findPendingInvitation } from "@/lib/services/auth-flow-service";
 
 export default async function InvitePage({ params }: { params: Promise<{ inviteCode: string }> }) {
   const session = await auth();
@@ -15,7 +15,7 @@ export default async function InvitePage({ params }: { params: Promise<{ inviteC
   if (!(await cookies()).get("wg-display-name")) {
     redirect(`/onboarding/profile?next=${encodeURIComponent(`/invite/${inviteCode}`)}`);
   }
-  const invitation = await invitationRepository.findPendingByCode(inviteCode);
+  const invitation = await findPendingInvitation(inviteCode);
   if (!invitation || invitation.expiresAt < new Date()) return <main className="p-10">유효하지 않거나 만료된 초대입니다.</main>;
   return (
     <main className="flex min-h-(--page-height) items-center justify-center px-6">
