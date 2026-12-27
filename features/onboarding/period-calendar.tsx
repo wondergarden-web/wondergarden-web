@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { addDays, dayLabel, daysInMonth } from "@/features/study/date";
-import { periodStarts } from "@/features/study/period";
-import type { StudyPeriod } from "@/types/study";
+import { periodStarts, type StudyPeriod } from "@/features/study/period";
 import { endRangeOf } from "./room-draft";
 
 const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"];

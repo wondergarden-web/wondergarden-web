@@ -2,13 +2,23 @@ import { Card } from "@/components/ui/card";
 import { CastleIcon } from "@/components/ui/castle-icon";
 import { AcceptInvitationButton } from "@/components/onboarding/accept-invitation-button";
 import { dayLabel, daysBetween } from "@/features/study/date";
+import { toPeriods } from "@/features/study/period";
 import type { Study } from "@/types/study";
 
-type JoinCardProps = { code: string; study: Study; adminName: string; memberCount: number };
+type JoinCardProps = {
+  code: string;
+  study: Pick<
+    Study,
+    "name" | "rules" | "startDate" | "finalGoalDate" | "milestones" | "maxMembers"
+  >;
+  adminName: string;
+  memberCount: number;
+};
 
 /** 초대받은 사람이 방장이 정한 목표와 규칙을 읽고 참여하는 화면입니다. */
 export function JoinCard({ code, study, adminName, memberCount }: JoinCardProps) {
-  const { name, rules, startDate, endDate, periods = [], maxMembers } = study;
+  const { name, rules, startDate, finalGoalDate: endDate, maxMembers } = study;
+  const periods = toPeriods(study.milestones);
   const isFull = maxMembers !== undefined && memberCount >= maxMembers;
   const sum = (key: "targetCount" | "commonCount") =>
     periods.reduce((total, period) => total + period[key], 0);

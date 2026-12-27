@@ -1,7 +1,26 @@
-import type { Problem, Study, StudyPeriod } from "@/types/study";
+import type { Problem, Study } from "@/types/study";
 import { addDays, daysBetween, weekOf } from "./date";
 
 export const PERIOD_DAYS = 7;
+
+/** 화면에서 쓰는 주기 하나. 서버의 milestones와는 이름만 다릅니다. */
+export type StudyPeriod = { endDate: string; targetCount: number; commonCount: number };
+
+export function toPeriods(milestones: Study["milestones"] = []): StudyPeriod[] {
+  return milestones.map(({ endDate, problemCount, commonProblemCount }) => ({
+    endDate,
+    targetCount: problemCount,
+    commonCount: commonProblemCount,
+  }));
+}
+
+export function toMilestones(periods: StudyPeriod[]): NonNullable<Study["milestones"]> {
+  return periods.map(({ endDate, targetCount, commonCount }) => ({
+    endDate,
+    problemCount: targetCount,
+    commonProblemCount: commonCount,
+  }));
+}
 
 /** 시작날짜부터 최종 목표일까지를 나눈 기간 하나 */
 export type PeriodRange = {
@@ -27,8 +46,9 @@ export function periodStarts(startDate: string, periods: Pick<StudyPeriod, "endD
 
 /** 스터디의 주기 목록. 주기를 정하지 않은 예전 스터디는 이번 주와 다음 주로 봅니다. */
 export function getPeriods(study: Study, today: string): PeriodRange[] {
-  const { startDate, periods } = study;
-  if (startDate && periods?.length) {
+  const { startDate } = study;
+  const periods = toPeriods(study.milestones);
+  if (startDate && periods.length > 0) {
     const starts = periodStarts(startDate, periods);
     return periods.map((period, i) => ({
       name: `${i + 1}주기`,

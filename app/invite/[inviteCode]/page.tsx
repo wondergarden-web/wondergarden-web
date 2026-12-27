@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { Card } from "@/components/ui/card";
 import { JoinCard } from "@/features/onboarding/join-card";
 import { getPreviewStore, getPreviewUserId } from "@/features/preview/preview-store";
-import { readJson } from "@/lib/github/data-repository";
-import type { Invitation, Member, Study } from "@/types/study";
+import { studyMemberRepository } from "@/lib/repositories/study-member-repository";
+import { studyRepository } from "@/lib/repositories/study-repository";
+import { findPendingInvitation } from "@/lib/services/auth-flow-service";
+import type { Study } from "@/types/study";
 
 export const metadata: Metadata = { title: "스터디 초대 | WonderGarden" };
 
@@ -43,17 +46,25 @@ async function loadInvite(code: string) {
   const session = await auth();
   if (!session?.user) redirect(`/login?callbackUrl=${encodeURIComponent(`/invite/${code}`)}`);
 
-  const invitations = await readJson<Invitation[]>("invitations.json", []);
-  const invitation = invitations.find((item) => item.code === code && item.status === "PENDING");
-  if (!invitation || new Date(invitation.expiresAt) < new Date()) return null;
+  // 스터디에서 쓸 이름을 먼저 정합니다.
+  if (!(await cookies()).get("wg-display-name")) {
+    redirect(`/onboarding/profile?next=${encodeURIComponent(`/invite/${code}`)}`);
+  }
 
-  const [study, allMembers] = await Promise.all([
-    readJson<Study | null>(`studies/${invitation.studyId}.json`, null),
-    readJson<Member[]>("members.json", []),
+  const invitation = await findPendingInvitation(code);
+  if (!invitation) return null;
+  const [row, members] = await Promise.all([
+    studyRepository.findById(invitation.studyId),
+    studyMemberRepository.findActiveMembersAsDomain(invitation.studyId),
   ]);
-  if (!study) return null;
-  const members = allMembers.filter(
-    (member) => member.studyId === study.id && member.status === "ACTIVE",
-  );
+  if (!row) return null;
+  const study = {
+    name: row.name,
+    rules: row.rules ?? undefined,
+    startDate: row.startDate ?? undefined,
+    finalGoalDate: row.finalGoalDate ?? undefined,
+    milestones: (row.milestones as Study["milestones"]) ?? undefined,
+    maxMembers: row.maxMembers ?? undefined,
+  };
   return { study, members };
 }

@@ -38,7 +38,7 @@ export function buildRanking({ month, today, ...input }: RankingInput): RankRow[
       name: member.name,
       color: member,
       rank: totals.filter((total) => total > totals[i]).length + 1,
-      bushes: totals[i],
+      bushes: Math.round(totals[i]),
       percent: Math.round((member.shares.at(-1) ?? 0) * 100),
     }))
     .sort((a, b) => a.rank - b.rank);

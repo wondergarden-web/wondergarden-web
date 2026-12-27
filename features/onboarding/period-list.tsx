@@ -3,8 +3,7 @@ import { Input } from "@/components/ui/field";
 import { PlusIcon } from "@/components/ui/plus-icon";
 import { dayLabel } from "@/features/study/date";
 import { PageTurner } from "@/features/study/paged-list";
-import { periodStarts } from "@/features/study/period";
-import type { StudyPeriod } from "@/types/study";
+import { periodStarts, type StudyPeriod } from "@/features/study/period";
 import { endRangeOf } from "./room-draft";
 
 /** 추가 버튼까지 한 쪽에 다섯 칸입니다. */

@@ -19,6 +19,7 @@ const RULES = [
   ["개인 문제 기록", SCORE.PERSONAL_PROBLEM],
   ["거의 정복했을 때", SCORE.MASTERED],
   ["다시 풀어서 정복했을 때", SCORE.RETRY_SUCCESS],
+  ["문제가 어려울수록", "최대 6"],
 ] as const;
 
 /** 한 달 동안 땅을 많이 넓힌 순서를 보여 줍니다. */

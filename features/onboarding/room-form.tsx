@@ -72,9 +72,9 @@ export function RoomForm({ today }: { today: string }) {
       return setError(study.error);
     }
     const { id } = study.data;
-    // 지금 서버는 레포를 따로 연결합니다. 실패하면 레포만 다시 고르는 화면으로 보냅니다.
-    const connected = await postJson(`/api/studies/${id}/repository`, request.repository);
-    router.push(connected.error === null ? "/study" : `/onboarding/repository?studyId=${id}`);
+    // 레포 연결은 아직 새 데이터베이스와 이어지지 않아, 실패해도 스터디로 들어갑니다.
+    await postJson(`/api/studies/${id}/repository`, request.repository);
+    router.push("/study");
   }
 
   return (

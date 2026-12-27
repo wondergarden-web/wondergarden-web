@@ -12,7 +12,7 @@ export function AcceptInvitationButton({ code, label }: { code: string; label: s
 
   async function accept() {
     setIsSaving(true);
-    const result = await postJson(`/api/invitations/${code}`, {});
+    const result = await postJson(`/api/invitations/${encodeURIComponent(code)}`, {});
     if (result.error === null) return router.push("/study");
     setIsSaving(false);
     setError(result.error);

@@ -1,6 +1,9 @@
+import Link from "next/link";
 import { Tag } from "@/components/ui/tag";
 import type { Problem } from "@/types/study";
+import { ALGORITHM_LABELS } from "./algorithm-type";
 import { dayLabel } from "./date";
+import { difficultyLabel } from "./platform";
 import { toWebUrl } from "./url";
 
 type ProblemCardProps = {
@@ -53,13 +56,19 @@ export function ProblemCard({ problem, isDone, isSelected, solvers, onSelect }: 
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         {problem.algorithmTypes.map((type) => (
-          <Tag key={type}>{type}</Tag>
+          <Tag key={type}>{ALGORITHM_LABELS[type]}</Tag>
         ))}
-        {problem.level && <Tag>난이도 {problem.level}</Tag>}
+        {problem.difficulty && <Tag>{difficultyLabel(problem.difficulty)}</Tag>}
         {problem.dueDate && <Tag>{dayLabel(problem.dueDate)}까지</Tag>}
         <Tag tone={isDone ? "done" : "highlight"}>{isDone ? "기록 완료" : "기록 전"}</Tag>
       </div>
       <p className="mt-3 text-caption text-muted">{solversLabel(solvers)}</p>
+      <Link
+        href={`/study/problems/${problem.id}`}
+        className="relative z-10 mt-3 inline-block text-caption underline underline-offset-4"
+      >
+        문제 상세 보기
+      </Link>
     </li>
   );
 }

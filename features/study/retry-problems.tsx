@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Tag } from "@/components/ui/tag";
+import { ALGORITHM_LABELS } from "./algorithm-type";
 import { PagedList } from "./paged-list";
 import { MonthCalendar } from "./month-calendar";
 import { dayLabel } from "./date";
@@ -160,7 +161,7 @@ function RetryRow({ item, onStart }: { item: RetryItem; onStart: () => void }) {
         </div>
         <div className="flex flex-wrap items-center gap-2 @xl:shrink-0">
           {problem.algorithmTypes.map((type) => (
-            <Tag key={type}>{type}</Tag>
+            <Tag key={type}>{ALGORITHM_LABELS[type]}</Tag>
           ))}
           {group !== "anytime" && (
             <Tag tone={group === "late" ? "highlight" : "neutral"}>{dueLabel(item)}</Tag>

@@ -46,9 +46,9 @@ export function RecordSummary({ problem, record, settings, isNew }: RecordSummar
             <LinkOrText value={record.solutionUrl} />
           </Row>
         )}
-        {record.proof && (
+        {record.proofMemo && (
           <Row label="증명 자료">
-            <TextWithLinks value={record.proof} />
+            <TextWithLinks value={record.proofMemo} />
           </Row>
         )}
       </dl>

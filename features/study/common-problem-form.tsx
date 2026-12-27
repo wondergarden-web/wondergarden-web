@@ -4,8 +4,10 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import type { Problem } from "@/types/study";
+import { ALGORITHM_LABELS } from "./algorithm-type";
 import { dayLabel } from "./date";
 import { countCommon, type PeriodRange } from "./period";
+import { difficultyLabel } from "./platform";
 import { postJson } from "./post-json";
 import { checkProblem, EMPTY_PROBLEM, ProblemFields } from "./problem-fields";
 import { normalizeUrl } from "./url";
@@ -74,8 +76,10 @@ export function CommonProblemForm(props: CommonProblemFormProps) {
           </Row>
           <Row label="문제 이름">{draft.title}</Row>
           <Row label="문제 링크">{normalizeUrl(draft.url)}</Row>
-          <Row label="알고리즘 유형">{draft.algorithmTypes.join(", ") || "고르지 않음"}</Row>
-          <Row label="문제 난이도">{draft.level ?? "고르지 않음"}</Row>
+          <Row label="알고리즘 유형">
+            {draft.algorithmTypes.map((type) => ALGORITHM_LABELS[type]).join(", ") || "고르지 않음"}
+          </Row>
+          <Row label="문제 난이도">{difficultyLabel(draft.difficulty)}</Row>
         </dl>
         <CommonCount name={period.name} count={count} goal={period.commonCount} />
         {alert}

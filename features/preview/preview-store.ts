@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { createRandom } from "@/features/garden/random";
 import { fillRules, createDraft, splitWeekly } from "@/features/onboarding/room-draft";
 import { addDays, daysInMonth, toKstDate } from "@/features/study/date";
+import { toMilestones } from "@/features/study/period";
 import type { Member, Problem, Study, StudyRecord } from "@/types/study";
 import { PREVIEW_COOKIE } from "./preview-cookie";
 
@@ -39,12 +40,12 @@ const TITLES = [
   ["가장 긴 증가하는 부분 수열", "DP"],
   ["토마토", "BFS"],
   ["연속합", "DP"],
-  ["회의실 배정", "그리디"],
+  ["회의실 배정", "GREEDY"],
   ["숨바꼭질", "BFS"],
   ["단지번호붙이기", "DFS"],
-  ["수 찾기", "이분 탐색"],
-  ["스택 수열", "구현"],
-  ["N-Queen", "백트래킹"],
+  ["수 찾기", "BINARY_SEARCH"],
+  ["스택 수열", "IMPLEMENTATION"],
+  ["N-Queen", "BACKTRACKING"],
 ];
 const LEVELS: StudyRecord["studyLevel"][] = [
   "MASTERED",
@@ -79,7 +80,7 @@ function createStore(): PreviewStore {
         title,
         url,
         normalizedUrl: url,
-        algorithmTypes: [type],
+        algorithmTypes: [type as Problem["algorithmTypes"][number]],
         isCommon: true,
         createdBy: ADMIN_ID,
         date,
@@ -112,10 +113,10 @@ function createStore(): PreviewStore {
         periods,
       }),
       startDate: firstDay,
-      endDate: lastDay,
-      periods,
+      finalGoalDate: lastDay,
+      milestones: toMilestones(periods),
       maxMembers: 5,
-      retryAfterDays: 3,
+      retryIntervalDays: 3,
       dailyProblemCount: 2,
       weeklyProblemCount: 10,
       status: "ACTIVE",

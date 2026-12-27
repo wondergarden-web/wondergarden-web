@@ -49,7 +49,7 @@ export function RecordForm(props: RecordFormProps) {
       solvedDate: solvedDate || today,
       codePath: codePath.trim() || undefined,
       solutionUrl: solutionUrl.trim() || undefined,
-      proof: proof.trim() || undefined,
+      proofMemo: proof.trim() || undefined,
     });
     setIsSaving(false);
     if (result.error !== null) return setError(result.error);

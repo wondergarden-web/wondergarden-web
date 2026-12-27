@@ -7,9 +7,9 @@ import type { StudyLevel } from "./study-level";
 
 const DEFAULT_RETRY_DAYS = 3;
 
-/** 다시 풀기까지 며칠을 둘지. null이면 추천하지 않습니다. */
+/** 다시 풀기까지 며칠을 둘지. 0일로 정했으면 null이고, 추천하지 않습니다. */
 export function retryDaysOf(study: Study): number | null {
-  return study.retryAfterDays === undefined ? DEFAULT_RETRY_DAYS : study.retryAfterDays;
+  return (study.retryIntervalDays ?? DEFAULT_RETRY_DAYS) || null;
 }
 
 /** 풀이 기록 화면에 필요한 값 */
@@ -46,5 +46,5 @@ export function buildRecordSettings(input: SettingsInput): RecordSettings {
 
 /** 이 단계로 기록하면 새로 자랄 덤불 수. 서버의 점수 규칙을 그대로 씁니다. */
 export function growthOf(problem: Problem, studyLevel: StudyLevel, isRetry: boolean): number {
-  return calculateRecordScore({ studyLevel, isRetry } as StudyRecord, problem);
+  return Math.round(calculateRecordScore({ studyLevel, isRetry } as StudyRecord, problem));
 }

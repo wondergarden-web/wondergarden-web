@@ -1,6 +1,10 @@
 import { addDays, daysBetween } from "@/features/study/date";
-import { periodStarts, splitPeriodEnds } from "@/features/study/period";
-import type { StudyPeriod } from "@/types/study";
+import {
+  periodStarts,
+  splitPeriodEnds,
+  toMilestones,
+  type StudyPeriod,
+} from "@/features/study/period";
 
 /** 규칙 템플릿. {방 이름}과 {목표}는 저장할 때 실제 값으로 바꿉니다. */
 export const RULES_TEMPLATE = `🌱 {방 이름}의 규칙
@@ -168,12 +172,13 @@ export function toStudyRequest(draft: RoomDraft) {
     name: draft.name.trim(),
     rules: fillRules(draft),
     startDate,
-    endDate,
-    periods,
+    finalGoalDate: endDate,
+    milestones: toMilestones(periods),
     maxMembers,
     repository: toRepository(draft.repository),
-    retryAfterDays: draft.usesRetry ? draft.retryAfterDays : null,
-    // 지금 서버는 하루 공통 문제 수가 꼭 있어야 합니다. 서버가 periods를 쓰면 지웁니다.
+    // 0이면 다시 풀기를 추천하지 않습니다.
+    retryIntervalDays: draft.usesRetry ? draft.retryAfterDays : 0,
+    // 서버는 하루 공통 문제 수가 꼭 있어야 합니다.
     dailyProblemCount: Math.max(1, Math.round(commonTotal / days)),
   };
 }
