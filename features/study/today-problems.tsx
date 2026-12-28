@@ -36,6 +36,7 @@ export function TodayProblems(props: TodayProblemsProps) {
   const [addedRecords, setAddedRecords] = useState<StudyRecord[]>([]);
   const [selectedId, setSelectedId] = useState(props.initialProblemId);
   const [isAdding, setIsAdding] = useState(false);
+  const [addingCommon, setAddingCommon] = useState(false);
   const [notice, setNotice] = useState("");
   const panelRef = useRef<HTMLElement>(null);
 
@@ -145,13 +146,15 @@ export function TodayProblems(props: TodayProblemsProps) {
         <Button
           variant="secondary"
           onClick={() => {
+            setAddingCommon(isAdmin);
             setIsAdding(true);
             revealPanel();
           }}
           className="mt-4 w-full"
         >
-          {isAdmin ? "문제 추가" : "개인 문제 추가"}
+          {isAdmin ? "공통 문제 등록" : "개인 문제 등록"}
         </Button>
+        {isAdmin && <Button variant="secondary" onClick={() => { setAddingCommon(false); setIsAdding(true); revealPanel(); }} className="mt-2 w-full">개인 문제 등록</Button>}
       </div>
 
       <section
@@ -163,7 +166,7 @@ export function TodayProblems(props: TodayProblemsProps) {
           <ProblemForm
             studyId={studyId}
             canAddCommon={isAdmin}
-            defaultCommon={common.length < dailyGoal}
+            defaultCommon={addingCommon && common.length < dailyGoal}
             onSaved={saveProblem}
             onCancel={() => setIsAdding(false)}
           />

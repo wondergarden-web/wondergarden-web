@@ -87,7 +87,7 @@ export function ProblemForm({
 
   return (
     <form onSubmit={submit} className="grid gap-6">
-      <h2 className="text-heading">문제 추가</h2>
+      <h2 className="text-heading">{isCommon ? "공통 문제 등록" : "개인 문제 등록"}</h2>
       <label className="text-caption font-bold">
         문제 이름
         <Input
