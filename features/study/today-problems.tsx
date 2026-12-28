@@ -2,10 +2,8 @@
 
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import type { Problem, StudyRecord } from "@/types/study";
 import { ProblemCard } from "./problem-card";
-import { ProblemForm } from "./problem-form";
 import { RecordForm } from "./record-form";
 import { RecordSummary } from "./record-summary";
 
@@ -32,12 +30,8 @@ function mergeById<T extends { id: string }>(saved: T[], added: T[]) {
 export function TodayProblems(props: TodayProblemsProps) {
   const { studyId, myId, isAdmin, today, dailyGoal, names } = props;
   const router = useRouter();
-  const [addedProblems, setAddedProblems] = useState<Problem[]>([]);
   const [addedRecords, setAddedRecords] = useState<StudyRecord[]>([]);
   const [selectedId, setSelectedId] = useState(props.initialProblemId);
-  const [isAdding, setIsAdding] = useState(false);
-  const [addingCommon, setAddingCommon] = useState(false);
-  const [notice, setNotice] = useState("");
   const panelRef = useRef<HTMLElement>(null);
 
   // 좁은 화면에서는 입력 칸이 목록 아래에 있어서, 고르면 그 자리로 옮겨 줍니다.
@@ -47,8 +41,8 @@ export function TodayProblems(props: TodayProblemsProps) {
   }
 
   const problems = useMemo(
-    () => mergeById(props.problems, addedProblems),
-    [props.problems, addedProblems],
+    () => props.problems,
+    [props.problems],
   );
   const records = useMemo(
     () => mergeById(props.records, addedRecords),
@@ -67,20 +61,6 @@ export function TodayProblems(props: TodayProblemsProps) {
     problems[0];
   const selectedRecord = selected && myRecords.get(selected.id);
 
-  function saveProblem(problem: Problem) {
-    setIsAdding(false);
-    setAddedProblems((prev) => [...prev, problem]);
-    setSelectedId(problem.id);
-    revealPanel();
-    // 서버가 날짜를 UTC로 저장해서, 한국 시간 오전 9시 전에 등록하면 어제 문제가 됩니다.
-    setNotice(
-      problem.date === today
-        ? ""
-        : "오전 9시 전에 등록해서 어제 날짜로 저장됐어요. 새로고침하면 이 목록에서 사라질 수 있어요.",
-    );
-    router.refresh();
-  }
-
   function saveRecord(record: StudyRecord) {
     setAddedRecords((prev) => [...prev, record]);
     setSelectedId(record.problemId);
@@ -95,7 +75,7 @@ export function TodayProblems(props: TodayProblemsProps) {
           key={problem.id}
           problem={problem}
           isDone={myRecords.has(problem.id)}
-          isSelected={!isAdding && problem.id === selected?.id}
+          isSelected={problem.id === selected?.id}
           solvers={[
             ...new Set(
               records
@@ -105,7 +85,6 @@ export function TodayProblems(props: TodayProblemsProps) {
           ]}
           onSelect={() => {
             setSelectedId(problem.id);
-            setIsAdding(false);
             revealPanel();
           }}
         />
@@ -138,39 +117,15 @@ export function TodayProblems(props: TodayProblemsProps) {
           </section>
         )}
 
-        {notice && (
-          <p role="status" className="mt-4 text-caption text-danger">
-            {notice}
-          </p>
-        )}
-        <Button
-          variant="secondary"
-          onClick={() => {
-            setAddingCommon(isAdmin);
-            setIsAdding(true);
-            revealPanel();
-          }}
-          className="mt-4 w-full"
-        >
-          {isAdmin ? "공통 문제 등록" : "개인 문제 등록"}
-        </Button>
-        {isAdmin && <Button variant="secondary" onClick={() => { setAddingCommon(false); setIsAdding(true); revealPanel(); }} className="mt-2 w-full">개인 문제 등록</Button>}
+        {/* TODO: 문제 등록은 문제 인증 화면과 분리된 전용 화면에서 연결합니다. */}
       </div>
 
       <section
         ref={panelRef}
-        aria-label={isAdding ? "문제 추가" : "풀이 기록"}
+        aria-label="풀이 기록"
         className="workspace-sheet scroll-mt-4 rounded-card surface p-6 shadow-float sm:p-8"
       >
-        {isAdding ? (
-          <ProblemForm
-            studyId={studyId}
-            canAddCommon={isAdmin}
-            defaultCommon={addingCommon && common.length < dailyGoal}
-            onSaved={saveProblem}
-            onCancel={() => setIsAdding(false)}
-          />
-        ) : !selected ? (
+        {!selected ? (
           <p className="py-16 text-center text-muted">
             기록할 문제가 아직 없어요.
             <br />
