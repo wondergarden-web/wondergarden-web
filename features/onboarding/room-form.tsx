@@ -140,7 +140,7 @@ function StepMark({ number, isDone, isCurrent }: StepMarkProps) {
   return (
     <span className={`grid size-8 shrink-0 place-items-center stamp number-center ${color}`}>
       {isDone ? (
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden>
+        <svg width="1.125rem" height="1.125rem" viewBox="0 0 18 18" fill="none" aria-hidden>
           <path
             d="M4 9.5l3.5 3.5L14 5.5"
             stroke="currentColor"
@@ -294,7 +294,7 @@ export function GoalStep({ draft, onChange, lockedBefore }: GoalStepProps) {
                 checked={usesCommon}
                 onChange={(next) => onChange({ usesCommon: next })}
                 label="공통 문제 사용"
-                hint="방장이 고른 문제를 모두 함께 풀어요."
+                hint="멤버들이 등록한 문제를 모두 함께 풀어요."
               />
             </div>
             <PeriodList

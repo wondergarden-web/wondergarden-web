@@ -20,7 +20,7 @@ type CommonProblemFormProps = {
   onCancel: () => void;
 };
 
-/** 방장이 공통 문제를 등록합니다. 입력한 내용을 한 번 확인한 뒤에 저장합니다. */
+/** 공통 문제를 등록합니다. 멤버 누구나 할 수 있습니다. 입력한 내용을 한 번 확인한 뒤에 저장합니다. */
 export function CommonProblemForm(props: CommonProblemFormProps) {
   const { studyId, periods, registered, onSaved, onCancel } = props;
   const [draft, setDraft] = useState(EMPTY_PROBLEM);

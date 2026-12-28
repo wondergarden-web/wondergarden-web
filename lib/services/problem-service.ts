@@ -19,7 +19,6 @@ export class ProblemServiceError extends Error {
 export async function registerProblem(input: {
   studyId: string;
   userId: string;
-  userRole: "ADMIN" | "MEMBER";
   title?: string;
   url?: string;
   platform?: ProblemPlatform;
@@ -38,7 +37,6 @@ export async function registerProblem(input: {
   const date = input.date ?? today;
 
   if (!title || !url) throw new ProblemServiceError(API_ERRORS.INVALID_INPUT, "문제명과 링크는 필수입니다.");
-  if (isCommon && input.userRole !== "ADMIN") throw new ProblemServiceError(API_ERRORS.FORBIDDEN, "공통 문제는 방장만 등록할 수 있습니다.");
   if (title.length > 100) throw new ProblemServiceError(API_ERRORS.INVALID_INPUT, "문제 이름은 100자까지 쓸 수 있습니다.");
   if (input.platform && !PLATFORMS.includes(input.platform)) throw new ProblemServiceError(API_ERRORS.INVALID_INPUT, "지원하지 않는 문제 플랫폼입니다.");
   if (input.difficulty && (!input.platform || !isDifficultyForPlatform(input.platform, input.difficulty))) throw new ProblemServiceError(API_ERRORS.INVALID_INPUT, "플랫폼에 맞는 난이도를 선택해야 합니다.");

@@ -94,7 +94,7 @@ function TurnButton({ label, path, disabled, onClick }: TurnButtonProps) {
       onClick={onClick}
       className="grid size-11 place-items-center rounded-full hover:bg-soft disabled:opacity-30"
     >
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <svg width="1.5rem" height="1.5rem" viewBox="0 0 24 24" fill="none" aria-hidden>
         <path
           d={path}
           stroke="currentColor"

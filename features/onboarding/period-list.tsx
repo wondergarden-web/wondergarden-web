@@ -121,7 +121,7 @@ export function PeriodList(props: PeriodListProps) {
                     onClick={() => onMerge(i)}
                     className="grid size-11 place-items-center rounded-full border-(length:--outline-width) border-button-line transition-colors hover:bg-soft disabled:opacity-40"
                   >
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
+                    <svg width="1.5rem" height="1.5rem" viewBox="0 0 24 24" fill="none" aria-hidden>
                       <path
                         d="M6 12h12"
                         stroke="currentColor"

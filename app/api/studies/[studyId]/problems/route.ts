@@ -8,7 +8,7 @@ import { ProblemServiceError, registerProblem } from "@/lib/services/problem-ser
 async function activeMember(studyId: string) {
   const result = await requireStudyMember(studyId);
   if ("error" in result) return result;
-  return { user: result.user, member: result.member };
+  return { user: result.user };
 }
 
 export async function GET(request: Request, { params }: { params: Promise<{ studyId: string }> }) {
@@ -26,7 +26,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ stu
   if ("error" in result) return result.error;
   try {
     const body = await request.json() as Partial<Problem> & { level?: number };
-    const problem = await registerProblem({ ...body, studyId, userId: result.user.id, userRole: result.member.role });
+    const problem = await registerProblem({ ...body, studyId, userId: result.user.id });
     return success(problem, { status: 201 });
   } catch (error) {
     if (error instanceof ProblemServiceError) return failure(error.apiError, error.message);
