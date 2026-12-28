@@ -13,6 +13,8 @@ const VIEWS: Record<string, { path: string; role?: "admin" }> = {
   retry: { path: "/study/recommendations" },
   new: { path: "/onboarding/study", role: "admin" },
   invite: { path: "/invite/preview" },
+  name: { path: "/onboarding/profile" },
+  "login-failed": { path: "/login?error=preview" },
 };
 
 /**

@@ -1,6 +1,6 @@
 # WonderGarden Web
 
-GitHub를 데이터 저장소로 활용하는 코딩 테스트 스터디 관리 웹사이트입니다.
+함께 문제를 풀고 숲을 키우는 코딩 테스트 스터디 관리 웹사이트입니다.
 
 ## Tech Stack
 
@@ -8,7 +8,8 @@ GitHub를 데이터 저장소로 활용하는 코딩 테스트 스터디 관리 
 - TypeScript
 - Tailwind CSS
 - Auth.js + GitHub OAuth
-- Octokit + GitHub Repository JSON data
+- Supabase(PostgreSQL) + Prisma
+- Octokit
 - Vercel
 
 ## Project Structure

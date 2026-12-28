@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { createRandom } from "@/features/garden/random";
-import { fillRules, createDraft, splitWeekly } from "@/features/onboarding/room-draft";
+import { fillRules, createDraft } from "@/features/onboarding/room-draft";
 import { addDays, daysInMonth, toKstDate } from "@/features/study/date";
 import { toMilestones } from "@/features/study/period";
 import type { Member, Problem, Study, StudyRecord } from "@/types/study";
@@ -61,16 +61,17 @@ function createStore(): PreviewStore {
   const firstDay = `${today.slice(0, 8)}01`;
   const lastDay = `${today.slice(0, 8)}${daysInMonth(today)}`;
   const name = "코딩의 숲";
-  // 예시 문제가 하루에 두 개씩이라 공통 문제 목표도 그만큼으로 둡니다.
-  const periods = splitWeekly(firstDay, lastDay).map((period) => ({
-    ...period,
-    targetCount: period.commonCount * 3,
-    commonCount: period.commonCount * 2,
+  // 예시 문제가 하루에 두 개씩이라 공통 문제 목표를 그보다 조금 많게 둡니다.
+  const month = firstDay.slice(0, 8);
+  const periods = [`${month}10`, `${month}20`, lastDay].map((endDate) => ({
+    endDate,
+    targetCount: 40,
+    commonCount: 24,
   }));
   const problems: Problem[] = [];
   const records: StudyRecord[] = [];
 
-  for (let date = firstDay, i = 0; date <= today; date = addDays(date, 1)) {
+  for (let date = firstDay, i = 0; date <= lastDay; date = addDays(date, 1)) {
     for (let order = 0; order < 2; order++, i++) {
       const [title, type] = TITLES[i % TITLES.length];
       const url = `https://www.acmicpc.net/problem/${1000 + i}`;
@@ -87,7 +88,8 @@ function createStore(): PreviewStore {
       });
       for (const member of MEMBERS) {
         // 오늘은 서연이 한 문제만 푼 상태로 두어 직접 기록해 볼 수 있게 합니다.
-        const isSolved = date === today ? order === 0 : random() < member.diligence;
+        const isSolved =
+          date > today ? false : date === today ? order === 0 : random() < member.diligence;
         if (!isSolved) continue;
         records.push({
           id: `r${records.length}`,
