@@ -14,6 +14,10 @@ export const studyMemberRepository = {
   findActiveByGithubId(githubId: string) {
     return prisma.studyMember.findFirst({ where: { githubId, status: "ACTIVE" }, include: { user: true } });
   },
+  /** 지금 들어가 있는 스터디의 id만 빠르게 찾습니다. */
+  findStudyId(githubId: string) {
+    return prisma.studyMember.findFirst({ where: { githubId, status: "ACTIVE" }, select: { studyId: true } });
+  },
   findActiveMembership(githubId: string, studyId: string) {
     return prisma.studyMember.findUnique({ where: { githubId_studyId: { githubId, studyId } }, include: { user: true } }).then((member) => member?.status === "ACTIVE" ? member : null);
   },

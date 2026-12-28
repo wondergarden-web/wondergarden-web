@@ -6,7 +6,7 @@ import { studyRepository } from "@/lib/repositories/study-repository";
 import type { Member, Study, StudyRecord } from "@/types/study";
 
 export async function findStudyView(githubId: string) {
-  const meRow = await studyMemberRepository.findActiveByGithubId(githubId);
+  const meRow = await studyMemberRepository.findStudyId(githubId);
   if (!meRow) return null;
   const [studyRow, memberRows, problems, records, deferrals] = await Promise.all([
     studyRepository.findById(meRow.studyId),

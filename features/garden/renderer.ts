@@ -37,6 +37,10 @@ export abstract class GardenRenderer {
   private isReady = false;
   private frame = 0;
   private lastTime = 0;
+  /** 다음 장면은 자라는 과정 없이 바로 그립니다. */
+  private isInstant = false;
+  /** 한 장을 그리는 데 걸린 시간. 오래 걸리면 그만큼 쉬어 다른 일을 막지 않습니다. */
+  private cost = 0;
 
   constructor(
     private readonly canvas: Canvas,
@@ -61,18 +65,13 @@ export abstract class GardenRenderer {
     this.prepare(scene);
     this.isReady = true;
     this.radii = grown.map((share) => this.radiusOf(share));
-    this.repaint();
     this.start();
   }
 
   /** 멤버별 점유율(0~1)을 바꿉니다. instant면 자라는 과정 없이 바로 보여 줍니다. */
   setShares(shares: number[], instant: boolean) {
     this.shares = shares;
-    if (instant && this.isReady) {
-      this.radii = this.targets();
-      this.repaint();
-      return;
-    }
+    this.isInstant = instant;
     this.start();
   }
 
@@ -132,13 +131,16 @@ export abstract class GardenRenderer {
   // 자랄 때만 그리고, 다 자라면 멈춥니다.
   private start() {
     if (this.frame || !this.isReady) return;
-    this.lastTime = performance.now();
     this.frame = requestAnimationFrame(this.tick);
   }
 
   private readonly tick = (time: number) => {
     this.frame = 0;
     if (!this.isReady) return;
+    if (time - this.lastTime < this.cost * 1.5) {
+      this.frame = requestAnimationFrame(this.tick);
+      return;
+    }
     const elapsed = clamp(time - this.lastTime, 0, 80);
     this.lastTime = time;
 
@@ -146,11 +148,13 @@ export abstract class GardenRenderer {
     const targets = this.targets();
     this.radii = this.radii.map((radius, i) => {
       const gap = targets[i] - radius;
-      if (Math.abs(gap) < 0.4) return targets[i];
+      if (this.isInstant || Math.abs(gap) < 0.4) return targets[i];
       moving = true;
       return radius + gap * (1 - Math.exp(-elapsed / 200));
     });
+    const startedAt = performance.now();
     this.repaint();
+    this.cost = performance.now() - startedAt;
     if (moving) this.frame = requestAnimationFrame(this.tick);
   };
 }

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "@kfonts/nanum-square-round/index.css";
 import "@fontsource/black-han-sans/index.css";
 import "./globals.css";
