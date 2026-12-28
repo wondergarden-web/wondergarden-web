@@ -78,11 +78,11 @@ export function BushGarden({ month, today, marks, members, me, progress }: Garde
             </Link>
           </section>
           <section className="rounded-card surface px-4.5 pt-3 pb-3">
-            <div className="mb-1 flex items-center justify-between gap-3">
-              <h2 className="text-[1.25rem] font-bold text-primary">{month}월 인증</h2>
-              <RankingLink />
-            </div>
-            <MonthCalendar calendar={progress.calendar} />
+            <MonthCalendar
+              calendar={progress.calendar}
+              titleClass="text-[1.25rem] font-bold text-primary"
+              action={<RankingLink />}
+            />
           </section>
         </div>
       </aside>

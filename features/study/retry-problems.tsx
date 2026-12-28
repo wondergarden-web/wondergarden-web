@@ -7,10 +7,15 @@ import { Tag } from "@/components/ui/tag";
 import { ALGORITHM_LABELS } from "./algorithm-type";
 import { PagedList } from "./paged-list";
 import { MonthCalendar } from "./month-calendar";
-import { dayLabel } from "./date";
+import { addDays, dayLabel } from "./date";
+import type { DayPlan } from "./day-plan";
 import type { RecordSettings } from "./grove";
-import type { MonthCalendar as Calendar, RetryGroup, RetryItem } from "./my-progress";
+import type { Calendar, RetryGroup, RetryItem } from "./my-progress";
+import { MoveToast } from "./move-toast";
+import { DateDialog, object, SwapDialog } from "./move-dialogs";
+import { ProblemMenu, type ProblemAction } from "./problem-menu";
 import { RecordForm } from "./record-form";
+import { saveDates } from "./save-dates";
 import { LevelMark } from "./level-mark";
 import { levelLabel } from "./study-level";
 import { toWebUrl } from "./url";
@@ -43,14 +48,20 @@ type RetryProblemsProps = {
   studyId: string;
   calendar: Calendar;
   retries: RetryItem[];
+  /** 내가 전에 옮긴 날짜 */
+  plan: DayPlan;
   settings: RecordSettings;
 };
 
-export function RetryProblems({ studyId, calendar, retries, settings }: RetryProblemsProps) {
+export function RetryProblems({ studyId, calendar, retries, plan, settings }: RetryProblemsProps) {
   const router = useRouter();
   const listRef = useRef<HTMLDivElement>(null);
   const isWide = useIsWide(listRef);
   const [selected, setSelected] = useState<RetryItem | null>(null);
+  const [moving, setMoving] = useState<{ kind: "swap" | "date"; item: RetryItem } | null>(null);
+  const [moved, setMoved] = useState<{ text: string; undo?: Record<string, string | null> } | null>(
+    null,
+  );
   const [doneIds, setDoneIds] = useState<string[]>([]);
   // 저장 직후 서버 데이터가 아직 갱신되지 않았어도 방금 푼 문제는 목록에서 뺍니다.
   const items = retries.filter((item) => !doneIds.includes(item.problem.id));
@@ -63,6 +74,49 @@ export function RetryProblems({ studyId, calendar, retries, settings }: RetryPro
       .filter(({ rows }) => rows.length > 0),
   ).filter((sections) => sections.length > 0);
   const dueCount = items.filter(({ group }) => group === "late" || group === "today").length;
+
+  const { today } = settings;
+  const tomorrow = addDays(today, 1);
+  /** 오늘부터 2주 */
+  const openDates = Array.from({ length: 14 }, (_, i) => addDays(today, i));
+
+  async function move(dates: Record<string, string | null>, text: string, isUndo = false) {
+    setMoving(null);
+    const undo = Object.fromEntries(Object.keys(dates).map((id) => [id, plan[id] ?? null]));
+    const error = await saveDates(studyId, dates);
+    setMoved(error ? { text: error } : isUndo ? null : { text, undo });
+    router.refresh();
+  }
+
+  function actionsOf(item: RetryItem): ProblemAction[] {
+    const { id, title } = item.problem;
+    const actions: ProblemAction[] = [
+      {
+        label: "날짜 고르기",
+        path: "M4.5 6.5h15v13h-15zM4.5 11h15M8.5 4v4M15.5 4v4",
+        onPick: () => setMoving({ kind: "date", item }),
+      },
+    ];
+    if (item.group === "late" || item.group === "today") {
+      actions.unshift(
+        {
+          label: "내일로 미루기",
+          path: "M4 12h16M14 6l6 6-6 6",
+          onPick: () => void move({ [id]: tomorrow }, `${title}${object(title)} 내일로 미뤘어요`),
+        },
+        {
+          label: "다른 문제로 바꾸기",
+          path: "M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4",
+          onPick: () => setMoving({ kind: "swap", item }),
+        },
+      );
+    }
+    return actions;
+  }
+
+  /** 바꾼 문제 대신 지금 문제를 풀 날 */
+  const swapDate = ({ group, dueDate }: RetryItem) =>
+    group === "upcoming" && dueDate > today ? dueDate : tomorrow;
 
   return (
     <div className="workspace">
@@ -92,7 +146,6 @@ export function RetryProblems({ studyId, calendar, retries, settings }: RetryPro
           )}
         </p>
         <section className="calendar-sheet mt-8 max-w-md">
-          <h2 className="mb-2 text-heading">{calendar.month}월 인증</h2>
           <MonthCalendar calendar={calendar} />
         </section>
       </div>
@@ -109,7 +162,12 @@ export function RetryProblems({ studyId, calendar, retries, settings }: RetryPro
               {sections.map(({ title, rows, widePageSize }) => (
                 <PagedList key={title} title={title} pageSize={isWide ? widePageSize : undefined}>
                   {rows.map((item) => (
-                    <RetryRow key={item.problem.id} item={item} onStart={() => setSelected(item)} />
+                    <RetryRow
+                      key={item.problem.id}
+                      item={item}
+                      actions={actionsOf(item)}
+                      onStart={() => setSelected(item)}
+                    />
                   ))}
                 </PagedList>
               ))}
@@ -118,6 +176,48 @@ export function RetryProblems({ studyId, calendar, retries, settings }: RetryPro
         </div>
       </div>
 
+      {moving?.kind === "swap" && (
+        <SwapDialog
+          problem={moving.item.problem}
+          candidates={items
+            .filter(
+              ({ group, solvedDate }) =>
+                (group === "upcoming" || group === "anytime") && solvedDate < today,
+            )
+            .map((item) => ({ ...item.problem, date: swapDate(item) }))}
+          onPick={(other) =>
+            void move(
+              { [moving.item.problem.id]: other.date, [other.id]: today },
+              `${other.title}${object(other.title)} 오늘 풀기로 바꿨어요`,
+            )
+          }
+          onClose={() => setMoving(null)}
+        />
+      )}
+      {moving?.kind === "date" && (
+        <DateDialog
+          problem={moving.item.problem}
+          note="앞으로 2주 안에서 고를 수 있어요."
+          dates={openDates.filter(
+            (day) => day > moving.item.solvedDate && day !== moving.item.dueDate,
+          )}
+          totalOf={(day) =>
+            items.filter(({ group, dueDate }) => group !== "anytime" && dueDate === day).length
+          }
+          onPick={(day) => {
+            const { id, title } = moving.item.problem;
+            void move({ [id]: day }, `${title}${object(title)} ${dayLabel(day)}로 옮겼어요`);
+          }}
+          onClose={() => setMoving(null)}
+        />
+      )}
+      {moved && (
+        <MoveToast
+          text={moved.text}
+          onUndo={moved.undo && (() => void move(moved.undo!, "", true))}
+          onClose={() => setMoved(null)}
+        />
+      )}
       {selected && (
         <RetryDialog
           studyId={studyId}
@@ -135,7 +235,9 @@ export function RetryProblems({ studyId, calendar, retries, settings }: RetryPro
   );
 }
 
-function RetryRow({ item, onStart }: { item: RetryItem; onStart: () => void }) {
+type RetryRowProps = { item: RetryItem; actions: ProblemAction[]; onStart: () => void };
+
+function RetryRow({ item, actions, onStart }: RetryRowProps) {
   const { problem, studyLevel, group } = item;
   const isDue = group === "late" || group === "today";
 
@@ -169,6 +271,7 @@ function RetryRow({ item, onStart }: { item: RetryItem; onStart: () => void }) {
       <Button variant={isDue ? "primary" : "secondary"} onClick={onStart} className="shrink-0">
         {group === "upcoming" ? "미리 풀기" : "다시 풀기"}
       </Button>
+      <ProblemMenu title={problem.title} problemId={problem.id} actions={actions} />
     </li>
   );
 }

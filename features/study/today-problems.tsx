@@ -6,20 +6,20 @@ import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/ui/plus-icon";
 import type { Problem, StudyRecord } from "@/types/study";
 import { addDays, dayLabel, weekdayOf } from "./date";
-import { datesOf, DAY_PLAN_COOKIE, formatDayPlan, parseDayPlan, type DayPlan } from "./day-plan";
+import { datesOf, type DayPlan } from "./day-plan";
 import { DayStrip } from "./day-strip";
 import { CommonProblemForm } from "./common-problem-form";
 import type { RecordSettings } from "./grove";
 import type { PeriodRange } from "./period";
+import { MoveToast } from "./move-toast";
 import { DateDialog, object, SwapDialog } from "./move-dialogs";
 import { ProblemCard, type Solver } from "./problem-card";
 import type { ProblemAction } from "./problem-menu";
 import { ProblemForm } from "./problem-form";
+import { saveDates } from "./save-dates";
 import { RecordForm } from "./record-form";
 import { RecordSummary } from "./record-summary";
 
-/** 옮긴 날짜를 기억하는 기간(초) */
-const PLAN_AGE = 60 * 60 * 24 * 60;
 const ADD_BUTTON = "flex flex-1 items-center justify-center gap-1.5 px-3";
 
 type TodayProblemsProps = {
@@ -27,6 +27,11 @@ type TodayProblemsProps = {
   myId: string;
   isAdmin: boolean;
   today: string;
+  /** 처음에 보여 줄 날과, 그날이 들어 있는 주기 */
+  initialDate: string;
+  period?: PeriodRange;
+  /** 내가 전에 옮긴 날짜 */
+  plan: DayPlan;
   /** 이번 주기와 다음 주기 */
   periods: PeriodRange[];
   settings: RecordSettings;
@@ -45,17 +50,21 @@ function mergeById<T extends { id: string }>(saved: T[], added: T[]) {
 }
 
 export function TodayProblems(props: TodayProblemsProps) {
-  const { studyId, myId, isAdmin, today, periods, settings, solvers } = props;
+  const { studyId, myId, isAdmin, today, period, periods, settings, solvers } = props;
   const router = useRouter();
   const [addedProblems, setAddedProblems] = useState<Problem[]>([]);
   const [addedRecords, setAddedRecords] = useState<StudyRecord[]>([]);
   const [selectedId, setSelectedId] = useState(props.initialProblemId);
   const [adding, setAdding] = useState<"common" | "personal" | null>(null);
   const [notice, setNotice] = useState("");
-  const [date, setDate] = useState(today);
+  const [date, setDate] = useState(props.initialDate);
+  /** 방금 옮긴 날짜. 저장하는 동안에도 화면에 바로 보입니다. */
   const [plan, setPlan] = useState<DayPlan>({});
   const [moving, setMoving] = useState<{ kind: "swap" | "date"; problem: Problem } | null>(null);
-  const [moved, setMoved] = useState<{ text: string; undo: DayPlan } | null>(null);
+  const [moved, setMoved] = useState<{
+    text: string;
+    undo: { dates: DayPlan; saved: Record<string, string | null> };
+  } | null>(null);
   const panelRef = useRef<HTMLElement>(null);
 
   // 좁은 화면에서는 입력 칸이 목록 아래에 있어서, 고르면 그 자리로 옮겨 줍니다.
@@ -79,8 +88,8 @@ export function TodayProblems(props: TodayProblemsProps) {
     records.filter((r) => r.memberId === myId).map((r) => [r.problemId, r]),
   );
 
-  const current = periods.find((period) => period.startDate <= today && today <= period.endDate);
-  const dates = useMemo(() => (current ? datesOf(current) : []), [current]);
+  const dates = useMemo(() => (period ? datesOf(period) : []), [period]);
+  const isCurrent = dates.includes(today);
   /** 그날 풀 공통 문제와, 그날 내가 추가한 문제 */
   const problemsOn = (day: string) =>
     problems.filter((item) => item.date === day && (item.isCommon || item.createdBy === myId));
@@ -96,39 +105,51 @@ export function TodayProblems(props: TodayProblemsProps) {
   /** 이번 주기에서 문제를 옮길 수 있는 날 */
   const openDates = dates.filter((day) => day >= today && day !== date);
 
-  /** 문제의 날짜를 바꾸고, 이 브라우저에 기억합니다. */
-  function move(changes: DayPlan) {
-    const saved = document.cookie.match(new RegExp(`${DAY_PLAN_COOKIE}=([^;]*)`))?.[1];
-    const next = formatDayPlan({ ...parseDayPlan(saved), ...changes }, today);
-    document.cookie = `${DAY_PLAN_COOKIE}=${next}; path=/; max-age=${PLAN_AGE}; samesite=lax`;
+  /** 문제의 날짜를 바꾸고 저장합니다. 저장하지 못하면 원래 날로 되돌립니다. */
+  async function move(changes: DayPlan, saved: Record<string, string | null> = changes) {
+    const before = Object.fromEntries(Object.keys(changes).map((id) => [id, dateOf(id)]));
     setPlan((prev) => ({ ...prev, ...changes }));
+    const error = await saveDates(studyId, saved);
+    if (error) {
+      setPlan((prev) => ({ ...prev, ...before }));
+      setMoved(null);
+      setNotice(error);
+    }
     router.refresh();
   }
 
+  const dateOf = (id: string) => problems.find((item) => item.id === id)!.date;
+
   function moveWithUndo(changes: DayPlan, text: string) {
-    const undo = Object.fromEntries(
-      Object.keys(changes).map((id) => [id, problems.find((item) => item.id === id)!.date]),
-    );
-    move(changes);
+    const ids = Object.keys(changes);
+    // 전에 옮긴 적이 없는 문제는 저장한 날짜를 지워서 되돌립니다.
+    const undo = {
+      dates: Object.fromEntries(ids.map((id) => [id, dateOf(id)])),
+      saved: Object.fromEntries(ids.map((id) => [id, plan[id] ?? props.plan[id] ?? null])),
+    };
     setMoving(null);
+    setNotice("");
     setMoved({ text, undo });
+    void move(changes);
   }
 
   function actionsOf(problem: Problem): ProblemAction[] {
     if (!problem.isCommon || myRecords.has(problem.id) || openDates.length === 0) return [];
     const { id, title } = problem;
-    const actions: ProblemAction[] = [
-      {
+    const actions: ProblemAction[] = [];
+    // 지난 날의 문제와 맞바꾸면 다른 문제가 지난 날로 가므로, 오늘부터만 바꿀 수 있습니다.
+    if (problem.date >= today) {
+      actions.push({
         label: "다른 문제로 바꾸기",
         path: "M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4",
         onPick: () => setMoving({ kind: "swap", problem }),
-      },
-      {
-        label: "날짜 고르기",
-        path: "M4.5 6.5h15v13h-15zM4.5 11h15M8.5 4v4M15.5 4v4",
-        onPick: () => setMoving({ kind: "date", problem }),
-      },
-    ];
+      });
+    }
+    actions.push({
+      label: "날짜 고르기",
+      path: "M4.5 6.5h15v13h-15zM4.5 11h15M8.5 4v4M15.5 4v4",
+      onPick: () => setMoving({ kind: "date", problem }),
+    });
     if (openDates.includes(tomorrow)) {
       actions.unshift({
         label: "내일로 미루기",
@@ -156,12 +177,6 @@ export function TodayProblems(props: TodayProblemsProps) {
     }
     setSelectedId(problem.id);
     setDate(problem.date);
-    // 서버가 날짜를 UTC로 저장해서, 한국 시간 오전 9시 전에 등록하면 어제 문제가 됩니다.
-    setNotice(
-      problem.date === today || problem.dueDate || problems.some(({ id }) => id === problem.id)
-        ? ""
-        : "오전 9시 전에 등록해서 어제 날짜로 저장됐어요. 새로고침하면 이 목록에서 사라질 수 있어요.",
-    );
     router.refresh();
   }
 
@@ -186,8 +201,8 @@ export function TodayProblems(props: TodayProblemsProps) {
         </h1>
         <div className="order-3 workspace-list">
           <h2 className="mb-3 text-heading">
-            {date === today && dates.length === 0 ? "오늘" : `${weekdayOf(date)}요일`} 문제{" "}
-            {listed.length}개
+            {dates.length > 0 ? `${weekdayOf(date)}요일` : date === today ? "오늘" : dayLabel(date)}{" "}
+            문제 {listed.length}개
           </h2>
           {listed.length === 0 && (
             <p className="text-caption text-muted">
@@ -243,6 +258,7 @@ export function TodayProblems(props: TodayProblemsProps) {
         {dates.length > 0 && (
           <div className="order-2 mb-5 min-w-0">
             <DayStrip
+              title={isCurrent ? "이번 주기" : period?.name}
               dates={dates}
               today={today}
               selected={date}
@@ -285,6 +301,8 @@ export function TodayProblems(props: TodayProblemsProps) {
             </p>
           ) : selectedRecord ? (
             <RecordSummary
+              key={selected.id}
+              studyId={studyId}
               problem={selected}
               record={selectedRecord}
               settings={settings}
@@ -332,27 +350,14 @@ export function TodayProblems(props: TodayProblemsProps) {
         />
       )}
       {moved && (
-        <p role="status" className="move-toast">
-          <span className="min-w-0 flex-1">{moved.text}</span>
-          <button
-            type="button"
-            onClick={() => {
-              move(moved.undo);
-              setMoved(null);
-            }}
-            className="min-h-11 shrink-0 underline underline-offset-4"
-          >
-            되돌리기
-          </button>
-          <button
-            type="button"
-            aria-label="알림 닫기"
-            onClick={() => setMoved(null)}
-            className="-mr-2 grid size-11 shrink-0 place-items-center"
-          >
-            ✕
-          </button>
-        </p>
+        <MoveToast
+          text={moved.text}
+          onUndo={() => {
+            setMoved(null);
+            void move(moved.undo.dates, moved.undo.saved);
+          }}
+          onClose={() => setMoved(null)}
+        />
       )}
     </div>
   );

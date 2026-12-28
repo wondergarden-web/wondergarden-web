@@ -1,7 +1,10 @@
 import { prisma } from "@/lib/prisma";
 import type { Member } from "@/types/study";
+import type { Prisma } from "@prisma/client";
 
-function toMember(row: any): Member | null {
+type StudyMemberWithUser = Prisma.StudyMemberGetPayload<{ include: { user: true } }>;
+
+function toMember(row: StudyMemberWithUser): Member | null {
   if (!row?.user) return null;
   if (row.status !== "ACTIVE" && row.status !== "KICKED") return null;
   return { githubId: row.githubId, githubLogin: row.user.githubLogin, studyId: row.studyId, displayName: row.displayName, role: row.role, status: row.status, color: row.color ?? undefined, joinedAt: row.joinedAt.toISOString() };

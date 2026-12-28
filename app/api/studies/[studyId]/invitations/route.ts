@@ -4,6 +4,15 @@ import { API_ERRORS } from "@/lib/api-error";
 import { invitationRepository } from "@/lib/repositories/invitation-repository";
 import { studyMemberRepository } from "@/lib/repositories/study-member-repository";
 
+export async function GET(_: Request, { params }: { params: Promise<{ studyId: string }> }) {
+  const session = await auth();
+  if (!session?.user?.id) return failure(API_ERRORS.UNAUTHORIZED);
+  const { studyId } = await params;
+  const admin = await studyMemberRepository.findActiveMembership(session.user.id, studyId);
+  if (!admin || admin.role !== "ADMIN") return failure(API_ERRORS.FORBIDDEN, "관리자만 초대 목록을 볼 수 있습니다.");
+  return success(await invitationRepository.findByStudyId(studyId));
+}
+
 export async function POST(request: Request, { params }: { params: Promise<{ studyId: string }> }) {
   const session = await auth();
   if (!session?.user?.id) return failure(API_ERRORS.UNAUTHORIZED);

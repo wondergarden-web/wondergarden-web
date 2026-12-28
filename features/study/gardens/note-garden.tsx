@@ -97,11 +97,11 @@ export function NoteGarden({ month, today, marks, members, me, progress }: Garde
             </div>
           </section>
           <section>
-            <div className="mb-1.5 flex items-center justify-between gap-3">
-              <h2 className="text-heading">{month}월 인증</h2>
-              <RankingLink />
-            </div>
-            <MonthCalendar calendar={progress.calendar} />
+            <MonthCalendar
+              calendar={progress.calendar}
+              titleClass="text-heading"
+              action={<RankingLink />}
+            />
           </section>
         </div>
       </Notebook>

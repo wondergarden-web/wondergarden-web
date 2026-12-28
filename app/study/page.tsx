@@ -18,6 +18,7 @@ export default async function StudyPage() {
   ]);
   const season = buildSeason({ study, members, problems, records, today, design });
   const props: GardenProps = {
+    studyId: study.id,
     studyName: study.name,
     month: season.month,
     today: season.day,

@@ -3,6 +3,7 @@ import type { MyProgress } from "../my-progress";
 
 /** 디자인 버전마다 다른 메인 화면이 똑같이 받는 값입니다. */
 export type GardenProps = {
+  studyId: string;
   studyName: string;
   month: number;
   today: number;

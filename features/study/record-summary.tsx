@@ -7,11 +7,13 @@ import type { Problem, StudyRecord } from "@/types/study";
 import { dayLabel, solvedOn } from "./date";
 import type { RecordSettings } from "./grove";
 import { GroveView } from "./grove-view";
+import { LikeButton } from "./like-button";
 import { LevelMark } from "./level-mark";
 import { levelLabel } from "./study-level";
 import { toWebUrl } from "./url";
 
 type RecordSummaryProps = {
+  studyId: string;
   problem: Problem;
   record: StudyRecord;
   settings: RecordSettings;
@@ -20,7 +22,7 @@ type RecordSummaryProps = {
 };
 
 /** 이미 기록한 문제는 같은 문제가 두 번 저장되지 않도록 입력 대신 내 기록을 보여 줍니다. */
-export function RecordSummary({ problem, record, settings, isNew }: RecordSummaryProps) {
+export function RecordSummary({ studyId, problem, record, settings, isNew }: RecordSummaryProps) {
   // 저장 뒤 화면이 새로고침돼도 문제 수와 숲이 두 번 늘지 않게 처음 값을 씁니다.
   const [solvedCount] = useState(settings.solvedCount + 1);
   const [map] = useState(settings.map);
@@ -66,6 +68,9 @@ export function RecordSummary({ problem, record, settings, isNew }: RecordSummar
               </Row>
             )}
           </dl>
+          <div className="mt-6">
+            <LikeButton studyId={studyId} recordId={record.id} />
+          </div>
           <div className="mt-auto pt-8">
             <Link href="/study" className={buttonClass("wide", "block text-center")}>
               우리 지도 보러 가기

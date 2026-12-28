@@ -1,6 +1,9 @@
 import { prisma } from "@/lib/prisma";
 
 export const invitationRepository = {
+  findByStudyId(studyId: string) {
+    return prisma.invitation.findMany({ where: { studyId }, orderBy: { expiresAt: "desc" } });
+  },
   findPendingByCode(code: string) {
     return prisma.invitation.findFirst({ where: { code, status: "PENDING", expiresAt: { gt: new Date() } } });
   },

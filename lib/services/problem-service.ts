@@ -24,6 +24,7 @@ export async function registerProblem(input: {
   algorithmTypes?: AlgorithmType[];
   isCommon?: boolean;
   date?: string;
+  dueDate?: string;
 }) {
   const title = input.title?.trim();
   const url = input.url?.trim();
@@ -47,5 +48,7 @@ export async function registerProblem(input: {
     if (count >= study.dailyProblemCount) throw new ProblemServiceError(API_ERRORS.CONFLICT, `해당 날짜의 공통 문제는 ${study.dailyProblemCount}개까지 등록할 수 있습니다.`);
   }
 
-  return problemRepository.create(input.studyId, { id: crypto.randomUUID(), title, url, normalizedUrl, platform: input.platform, algorithmTypes: input.algorithmTypes ?? [], difficulty: input.difficulty, difficultyScore: getDifficultyScore(input.platform, input.difficulty), isCommon, createdBy: input.userId, date });
+  const dueDate = input.dueDate ?? date;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) throw new ProblemServiceError(API_ERRORS.INVALID_INPUT, "목표 날짜 형식이 올바르지 않습니다.");
+  return problemRepository.create(input.studyId, { id: crypto.randomUUID(), title, url, normalizedUrl, platform: input.platform, algorithmTypes: input.algorithmTypes ?? [], difficulty: input.difficulty, difficultyScore: getDifficultyScore(input.platform, input.difficulty), isCommon, createdBy: input.userId, date, dueDate });
 }

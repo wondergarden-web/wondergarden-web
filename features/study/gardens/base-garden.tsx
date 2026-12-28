@@ -76,11 +76,11 @@ export function BaseGarden({ studyName, month, today, marks, members, me, progre
           </Link>
         </Card>
         <Card>
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 className="text-heading">{month}월 인증</h2>
-            <RankingLink />
-          </div>
-          <MonthCalendar calendar={progress.calendar} />
+          <MonthCalendar
+            calendar={progress.calendar}
+            titleClass="text-heading"
+            action={<RankingLink />}
+          />
         </Card>
       </aside>
     </main>

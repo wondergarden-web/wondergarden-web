@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { SlideButton } from "@/components/ui/slide-button";
 import type { Problem } from "@/types/study";
 import { postJson } from "./post-json";
-import { checkProblem, EMPTY_PROBLEM, ProblemFields } from "./problem-fields";
+import { checkProblem, EMPTY_PROBLEM, ProblemFields, toProblemRequest } from "./problem-fields";
 import { normalizeUrl } from "./url";
 
 const MODES = [
@@ -44,9 +44,7 @@ export function ProblemForm({ studyId, registered, onSaved, onCancel }: ProblemF
     setError("");
     setIsSaving(true);
     const result = await postJson<Problem>(`/api/studies/${studyId}/problems`, {
-      ...draft,
-      title: draft.title.trim(),
-      url,
+      ...toProblemRequest(draft),
       isCommon: false,
     });
     setIsSaving(false);

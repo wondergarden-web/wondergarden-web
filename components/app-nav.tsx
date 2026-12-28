@@ -10,7 +10,8 @@ type NavItem = {
   id: string;
   label: string;
   href: Route | null;
-  adminOnly?: boolean;
+  /** 이 역할에게만 보입니다. */
+  only?: "admin" | "member";
   weight?: number;
 };
 
@@ -20,7 +21,8 @@ const ITEMS: NavItem[] = [
   { id: "garden", label: "정원", href: "/study", weight: 0.7 },
   { id: "today", label: "문제 인증", href: "/study/problems/today" },
   { id: "retry", label: "다시 풀기", href: "/study/recommendations", weight: 1.25 },
-  { id: "settings", label: "방 설정", href: null, adminOnly: true, weight: 0.85 },
+  { id: "settings", label: "방 설정", href: "/study/settings", only: "admin", weight: 0.85 },
+  { id: "rules", label: "규칙", href: "/study/rules", only: "member", weight: 0.7 },
 ];
 
 export type AppNavProps = {
@@ -34,7 +36,7 @@ export type AppNavProps = {
 export function AppNav({ current, isSubpage = false, isAdmin, retryCount }: AppNavProps) {
   const router = useRouter();
   const [, startTransition] = useTransition();
-  const items = ITEMS.filter((item) => isAdmin || !item.adminOnly).map((item) => ({
+  const items = ITEMS.filter(({ only }) => !only || (only === "admin") === isAdmin).map((item) => ({
     ...item,
     badge: item.id === "retry" && retryCount > 0 ? retryCount : undefined,
   }));
