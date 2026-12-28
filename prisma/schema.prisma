@@ -15,6 +15,7 @@ model User {
   email                   String?
   members                 StudyMember[]
   records                 StudyRecord[]
+  likes                   RecordLike[]
   studies                 Study[]                  @relation("StudyAdmin")
   recommendationDeferrals RecommendationDeferral[]
   notifications           Notification[]
@@ -91,7 +92,7 @@ model Problem {
 }
 
 model StudyRecord {
-  id          String     @id
+  id          String       @id
   studyId     String
   memberId    String
   problemId   String
@@ -102,9 +103,10 @@ model StudyRecord {
   recordedAt  DateTime
   solvedDate  String?
   isRetry     Boolean
-  study       Study      @relation(fields: [studyId], references: [id], onDelete: Cascade)
-  member      User       @relation(fields: [memberId], references: [githubId])
-  problem     Problem    @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  study       Study        @relation(fields: [studyId], references: [id], onDelete: Cascade)
+  member      User         @relation(fields: [memberId], references: [githubId])
+  problem     Problem      @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  likes       RecordLike[]
 
   @@index([studyId, memberId])
   @@index([problemId])
@@ -133,13 +135,27 @@ model Notification {
   title       String
   message     String
   referenceId String?
+  dedupeKey   String
   readAt      DateTime?
   createdAt   DateTime         @default(now())
   study       Study            @relation(fields: [studyId], references: [id], onDelete: Cascade)
   recipient   User             @relation(fields: [recipientId], references: [githubId], onDelete: Cascade)
 
+  @@unique([studyId, recipientId, dedupeKey])
   @@index([studyId, recipientId, createdAt])
   @@index([recipientId, readAt])
+}
+
+model RecordLike {
+  id        String      @id
+  recordId  String
+  memberId  String
+  createdAt DateTime    @default(now())
+  record    StudyRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  member    User        @relation(fields: [memberId], references: [githubId], onDelete: Cascade)
+
+  @@unique([recordId, memberId])
+  @@index([recordId])
 }
 
 enum StudyStatus {
