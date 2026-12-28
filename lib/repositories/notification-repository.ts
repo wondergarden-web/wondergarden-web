@@ -15,7 +15,10 @@ export const notificationRepository = {
     for (const record of records.filter((item) => item.memberId !== recipientId)) rows.push({ id: crypto.randomUUID(), studyId, recipientId, type: "MEMBER_SOLVED_PROBLEM", title: "새 풀이 기록", message: "스터디 멤버가 문제를 풀었어요.", referenceId: record.id, dedupeKey: `record:${record.id}` });
     const common = problems.filter((problem) => problem.isCommon && problem.date === today);
     if (common.length) rows.push({ id: crypto.randomUUID(), studyId, recipientId, type: "TODAY_COMMON_PROBLEM", title: "오늘의 공통 문제", message: `${common.length}개의 공통 문제가 등록됐어요.`, dedupeKey: `common:${today}` });
-    if (recommendations.some((item) => item.deferredUntil <= today)) rows.push({ id: crypto.randomUUID(), studyId, recipientId, type: "TODAY_RECOMMENDED_PROBLEM", title: "오늘의 추천 문제", message: "오늘 다시 풀 추천 문제가 있어요.", dedupeKey: `recommendation:${today}` });
+    const solvedIds = new Set(records.filter((item) => item.memberId === recipientId).map((item) => item.problemId));
+    const deferredIds = new Set(recommendations.filter((item) => item.deferredUntil > today).map((item) => item.problemId));
+    const recommended = problems.some((problem) => solvedIds.has(problem.id) && !problem.isCommon && !deferredIds.has(problem.id));
+    if (recommended) rows.push({ id: crypto.randomUUID(), studyId, recipientId, type: "TODAY_RECOMMENDED_PROBLEM", title: "오늘의 추천 문제", message: "오늘 다시 풀 추천 문제가 있어요.", dedupeKey: `recommendation:${today}` });
     if (study.finalGoalDate) {
       const diff = Math.round((Date.parse(study.finalGoalDate) - Date.parse(today)) / 86400000);
       if (diff === 1) rows.push({ id: crypto.randomUUID(), studyId, recipientId, type: "FINAL_GOAL_EVE", title: "최종 목표일 안내", message: "최종 목표일이 하루 남았어요.", dedupeKey: `goal-eve:${today}` });
