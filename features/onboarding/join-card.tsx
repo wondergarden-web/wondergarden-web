@@ -1,11 +1,15 @@
 import { Card } from "@/components/ui/card";
 import { CastleIcon } from "@/components/ui/castle-icon";
+import type { Design } from "@/features/design/design";
+import { CastlePicture } from "@/features/garden/castle-picture";
+import { FLOWER_COLORS } from "@/features/garden/palette";
 import { AcceptInvitationButton } from "@/components/onboarding/accept-invitation-button";
 import { dayLabel, daysBetween } from "@/features/study/date";
 import { toPeriods } from "@/features/study/period";
 import type { Study } from "@/types/study";
 
 type JoinCardProps = {
+  design: Design;
   code: string;
   study: Pick<
     Study,
@@ -16,7 +20,7 @@ type JoinCardProps = {
 };
 
 /** 초대받은 사람이 방장이 정한 목표와 규칙을 읽고 참여하는 화면입니다. */
-export function JoinCard({ code, study, adminName, memberCount }: JoinCardProps) {
+export function JoinCard({ design, code, study, adminName, memberCount }: JoinCardProps) {
   const { name, rules, startDate, finalGoalDate: endDate, maxMembers } = study;
   const periods = toPeriods(study.milestones);
   const isFull = maxMembers !== undefined && memberCount >= maxMembers;
@@ -27,7 +31,11 @@ export function JoinCard({ code, study, adminName, memberCount }: JoinCardProps)
     <main className="mx-auto grid min-h-(--page-height) max-w-2xl content-center px-4 py-8">
       <Card className="grid gap-6 sm:p-8">
         <div className="flex items-center gap-4 text-primary [--castle-wall:var(--color-line)]">
-          <CastleIcon size={64} />
+          {design === "base" ? (
+            <CastlePicture color={FLOWER_COLORS.base[0]} width={92} />
+          ) : (
+            <CastleIcon size={64} />
+          )}
           <div className="min-w-0 text-foreground">
             <p className="text-caption text-muted">{adminName}님이 초대했어요</p>
             <h1 className="text-[1.75rem] leading-snug font-bold break-words">{name}</h1>

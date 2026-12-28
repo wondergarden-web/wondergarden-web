@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { Card } from "@/components/ui/card";
+import { getDesign } from "@/features/design/get-design";
 import { JoinCard } from "@/features/onboarding/join-card";
 import { getPreviewStore, getPreviewUserId } from "@/features/preview/preview-store";
 import { studyMemberRepository } from "@/lib/repositories/study-member-repository";
@@ -34,6 +35,7 @@ export default async function InvitePage({ params }: PageProps) {
   const { study, members } = invite;
   return (
     <JoinCard
+      design={await getDesign()}
       code={inviteCode}
       study={study}
       adminName={members.find((member) => member.role === "ADMIN")?.displayName ?? "방장"}
