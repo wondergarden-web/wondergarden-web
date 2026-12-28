@@ -23,7 +23,10 @@ export async function POST(_: Request, { params }: { params: Promise<{ studyId: 
   const { studyId, recordId } = await params;
   const result = await context(studyId, recordId);
   if ("error" in result) return result.error;
-  await likeRepository.create(recordId, result.user.id).catch(() => null);
+  const like = await likeRepository.create(recordId, result.user.id).catch(() => null);
+  if (like && result.record.memberId !== result.user.id) {
+    await prisma.notification.create({ data: { id: crypto.randomUUID(), studyId, recipientId: result.record.memberId, type: "RECORD_LIKED", title: "풀이 기록에 좋아요", message: "작성한 풀이 기록에 좋아요가 남겨졌어요.", referenceId: result.record.id, dedupeKey: `like:${like.id}` } });
+  }
   return success({ count: await likeRepository.count(recordId), likedByMe: true }, { status: 201 });
 }
 

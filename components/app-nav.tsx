@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useTransition, type MouseEvent } from "react";
+import { useEffect, useOptimistic, useState, useTransition, type MouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Route } from "next";
@@ -30,6 +30,9 @@ export function AppNav({ current, isAdmin, retryCount }: AppNavProps) {
     badge: item.id === "retry" && retryCount > 0 ? retryCount : undefined,
   }));
   const [index, setIndex] = useOptimistic(items.findIndex(({ label }) => label === current));
+  const [notificationCount, setNotificationCount] = useState(0);
+  useEffect(() => { fetch("/api/me/membership").then((response) => response.json()).then((result) => { if (!result.success) return; return fetch(`/api/studies/${result.data.studyId}/notifications/unread-count`); }).then((response) => response?.json()).then((result) => { if (result?.success) setNotificationCount(result.data.count); }).catch(() => undefined); }, []);
+  const navItems = items.map((item) => item.id === "notifications" ? { ...item, badge: notificationCount > 0 ? notificationCount : undefined } : item);
 
   function go(next: number) {
     const { href } = items[next];
@@ -51,12 +54,12 @@ export function AppNav({ current, isAdmin, retryCount }: AppNavProps) {
     <nav aria-label="주요 메뉴" className="app-nav">
       <SlideButton
         name="nav"
-        items={items}
+        items={navItems}
         index={index}
-        last={items.findLastIndex(({ href }) => href !== null)}
+        last={navItems.findLastIndex(({ href }) => href !== null)}
         onPick={go}
         renderItem={({ label }, i, content) => {
-          const { href } = items[i];
+          const { href } = navItems[i];
           return href ? (
             <Link
               href={href}
