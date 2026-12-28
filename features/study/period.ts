@@ -45,7 +45,10 @@ export function periodStarts(startDate: string, periods: Pick<StudyPeriod, "endD
 }
 
 /** 스터디의 주기 목록. 주기를 정하지 않은 예전 스터디는 이번 주와 다음 주로 봅니다. */
-export function getPeriods(study: Study, today: string): PeriodRange[] {
+export function getPeriods(
+  study: Pick<Study, "startDate" | "milestones" | "dailyProblemCount">,
+  today: string,
+): PeriodRange[] {
   const { startDate } = study;
   const periods = toPeriods(study.milestones);
   if (startDate && periods.length > 0) {

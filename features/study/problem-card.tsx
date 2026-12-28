@@ -22,6 +22,7 @@ type ProblemCardProps = {
 export function ProblemCard(props: ProblemCardProps) {
   const { problem, isDone, isSelected, solvers, actions, onSelect } = props;
   const url = toWebUrl(problem.url);
+  const difficulty = difficultyLabel(problem);
 
   return (
     <li
@@ -65,7 +66,7 @@ export function ProblemCard(props: ProblemCardProps) {
           {problem.algorithmTypes.map((type) => (
             <Tag key={type}>{ALGORITHM_LABELS[type]}</Tag>
           ))}
-          {problem.difficulty && <Tag>{difficultyLabel(problem.difficulty)}</Tag>}
+          {difficulty && <Tag>{difficulty}</Tag>}
           <Tag tone={isDone ? "done" : "highlight"}>{isDone ? "기록 완료" : "기록 전"}</Tag>
         </div>
         {solvers.length > 0 && (

@@ -18,11 +18,28 @@ export async function savePreview(url: string, body: unknown): Promise<unknown> 
     return store.study;
   }
 
+  const deferred = url.match(/\/recommendations\/([^/]+)\/defer$/);
+  if (deferred) {
+    const { deferredUntil } = body as { deferredUntil: string | null };
+    const plan = { ...store.plans[userId] };
+    if (deferredUntil) plan[deferred[1]] = deferredUntil;
+    else delete plan[deferred[1]];
+    store.plans[userId] = plan;
+    return { deferredUntil };
+  }
+  if (url.endsWith("/settings")) return Object.assign(store.study, body as Partial<Study>);
+
   if (url.endsWith("/problems")) {
-    const input = body as Omit<Problem, "id" | "normalizedUrl" | "createdBy" | "date">;
+    const { level, ...input } = body as Omit<
+      Problem,
+      "id" | "normalizedUrl" | "createdBy" | "date"
+    > & {
+      level?: number;
+    };
     const problem: Problem = {
       ...input,
       id,
+      difficultyScore: level,
       normalizedUrl: input.url,
       createdBy: userId,
       date: toKstDate(new Date()),

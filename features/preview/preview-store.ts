@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { createRandom } from "@/features/garden/random";
 import { fillRules, createDraft } from "@/features/onboarding/room-draft";
+import type { DayPlan } from "@/features/study/day-plan";
 import { addDays, daysInMonth, toKstDate } from "@/features/study/date";
 import { toMilestones } from "@/features/study/period";
 import type { Member, Problem, Study, StudyRecord } from "@/types/study";
@@ -11,6 +12,8 @@ type PreviewStore = {
   members: Member[];
   problems: Problem[];
   records: StudyRecord[];
+  /** 멤버 id → 그 멤버가 옮긴 날짜 */
+  plans: Record<string, DayPlan>;
 };
 
 /** 미리보기는 개발 서버(npm run dev)에서만 켤 수 있습니다. */
@@ -135,6 +138,7 @@ function createStore(): PreviewStore {
     })),
     problems,
     records,
+    plans: {},
   };
 }
 

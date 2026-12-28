@@ -7,9 +7,8 @@ import type { Problem } from "@/types/study";
 import { ALGORITHM_LABELS } from "./algorithm-type";
 import { dayLabel } from "./date";
 import { countCommon, type PeriodRange } from "./period";
-import { difficultyLabel } from "./platform";
 import { postJson } from "./post-json";
-import { checkProblem, EMPTY_PROBLEM, ProblemFields } from "./problem-fields";
+import { checkProblem, EMPTY_PROBLEM, ProblemFields, toProblemRequest } from "./problem-fields";
 import { normalizeUrl } from "./url";
 
 type CommonProblemFormProps = {
@@ -44,9 +43,7 @@ export function CommonProblemForm(props: CommonProblemFormProps) {
     setError("");
     setIsSaving(true);
     const result = await postJson<Problem>(`/api/studies/${studyId}/problems`, {
-      ...draft,
-      title: draft.title.trim(),
-      url: normalizeUrl(draft.url),
+      ...toProblemRequest(draft),
       isCommon: true,
       dueDate: period.endDate,
     });
@@ -79,7 +76,7 @@ export function CommonProblemForm(props: CommonProblemFormProps) {
           <Row label="알고리즘 유형">
             {draft.algorithmTypes.map((type) => ALGORITHM_LABELS[type]).join(", ") || "고르지 않음"}
           </Row>
-          <Row label="문제 난이도">{difficultyLabel(draft.difficulty)}</Row>
+          <Row label="문제 난이도">{draft.level ?? "고르지 않음"}</Row>
         </dl>
         <CommonCount name={period.name} count={count} goal={period.commonCount} />
         {alert}
@@ -87,7 +84,7 @@ export function CommonProblemForm(props: CommonProblemFormProps) {
           <Button variant="secondary" onClick={() => setIsChecking(false)}>
             고치기
           </Button>
-          <Button variant="wide" onClick={save} disabled={isSaving}>
+          <Button variant="wide" onClick={save} disabled={isSaving || count > period.commonCount}>
             {isSaving ? "저장하는 중" : "등록하기"}
           </Button>
         </div>
@@ -142,7 +139,9 @@ function CommonCount({ name, count, goal }: { name: string; count: number; goal:
   return (
     <div>
       <p className="font-bold">
-        등록하면 {name} 공통 문제 {goal}개 중 {count}개
+        {isOver
+          ? `${name} 공통 문제 ${goal}개를 모두 등록했어요`
+          : `등록하면 ${name} 공통 문제 ${goal}개 중 ${count}개`}
       </p>
       <div aria-hidden className="mt-3 h-3 overflow-hidden rounded-full bg-soft">
         <div
@@ -152,7 +151,8 @@ function CommonCount({ name, count, goal }: { name: string; count: number; goal:
       </div>
       {isOver && (
         <p className="mt-3 text-caption text-danger">
-          정한 개수보다 {count - goal}개 많아요. 그래도 등록할 수 있어요.
+          {name}에 정한 {goal}개를 이미 다 등록했어요. 다른 주기를 고르거나 방 설정에서 개수를 늘려
+          주세요.
         </p>
       )}
     </div>

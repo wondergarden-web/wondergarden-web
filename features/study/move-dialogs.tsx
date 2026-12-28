@@ -11,7 +11,7 @@ const PAGE = 4;
 
 type SwapDialogProps = {
   problem: Problem;
-  /** 이번 주기에 남은, 다른 날의 문제 */
+  /** 바꿀 수 있는 다른 날의 문제 */
   candidates: Problem[];
   onPick: (other: Problem) => void;
   onClose: () => void;
@@ -35,7 +35,7 @@ export function SwapDialog({ problem, candidates, onPick, onClose }: SwapDialogP
       onClose={onClose}
     >
       {sorted.length === 0 ? (
-        <p className="py-6 text-center text-muted">이번 주기에 바꿀 수 있는 문제가 없어요.</p>
+        <p className="py-6 text-center text-muted">바꿀 수 있는 문제가 없어요.</p>
       ) : (
         <>
           <PageHead title="비슷한 유형 먼저" page={page} count={count} onTurn={setPage} />
@@ -67,15 +67,23 @@ export function SwapDialog({ problem, candidates, onPick, onClose }: SwapDialogP
 
 type DateDialogProps = {
   problem: Problem;
-  /** 이번 주기에서 옮길 수 있는 날 */
+  /** 옮길 수 있는 날 */
   dates: string[];
+  note?: string;
   totalOf: (date: string) => number;
   onPick: (date: string) => void;
   onClose: () => void;
 };
 
 /** 문제를 풀 날을 고릅니다. */
-export function DateDialog({ problem, dates, totalOf, onPick, onClose }: DateDialogProps) {
+export function DateDialog({
+  problem,
+  dates,
+  note = "이번 주기 안에서만 옮길 수 있어요.",
+  totalOf,
+  onPick,
+  onClose,
+}: DateDialogProps) {
   const [picked, setPicked] = useState(dates[0]);
   const [page, setPage] = useState(0);
   const count = Math.ceil(dates.length / PAGE);
@@ -83,7 +91,7 @@ export function DateDialog({ problem, dates, totalOf, onPick, onClose }: DateDia
   return (
     <MoveDialog
       title={`${problem.title}${object(problem.title)} 언제 풀까요?`}
-      note="이번 주기 안에서만 옮길 수 있어요."
+      note={note}
       action={picked && `${weekdayOf(picked)}요일로 옮기기`}
       onSubmit={() => onPick(picked)}
       onClose={onClose}

@@ -6,6 +6,8 @@ import { PageTurner } from "./paged-list";
 const PAGE = 7;
 
 type DayStripProps = {
+  /** 이번 주기, 2주기 */
+  title?: string;
   dates: string[];
   today: string;
   selected: string;
@@ -15,7 +17,7 @@ type DayStripProps = {
 };
 
 /** 이번 주기의 날짜를 한 주씩 보여 줍니다. 날짜를 누르면 그날 문제가 나옵니다. */
-export function DayStrip({ dates, today, selected, countOf, onSelect }: DayStripProps) {
+export function DayStrip({ title, dates, today, selected, countOf, onSelect }: DayStripProps) {
   const count = Math.ceil(dates.length / PAGE);
   const [page, setPage] = useState(() => Math.max(0, Math.floor(dates.indexOf(selected) / PAGE)));
   const shown = dates.slice(page * PAGE, (page + 1) * PAGE);
@@ -24,7 +26,7 @@ export function DayStrip({ dates, today, selected, countOf, onSelect }: DayStrip
     <section aria-label="날짜 고르기" className="min-w-0">
       <div className="mb-2 flex min-h-10 items-center justify-between gap-3">
         <h2 className="font-bold">
-          <span className="max-sm:hidden">이번 주기 </span>
+          <span className="max-sm:hidden">{title} </span>
           {dayLabel(dates[0])} ~ {dayLabel(dates[dates.length - 1])}
         </h2>
         {count > 1 && <PageTurner label="날짜" page={page} count={count} onTurn={setPage} />}

@@ -1,4 +1,4 @@
-import type { ProblemPlatform } from "@/types/study";
+import type { Problem, ProblemPlatform } from "@/types/study";
 
 export const PLATFORMS: { id: ProblemPlatform; label: string; host: string }[] = [
   { id: "BAEKJOON", label: "백준", host: "acmicpc.net" },
@@ -16,10 +16,11 @@ const TIERS: Record<string, string> = {
   RUBY: "루비 ",
 };
 
-/** LV_2는 Lv.2, GOLD_3은 골드 3, EASY는 Easy로 보여 줍니다. */
-export function difficultyLabel(value: string): string {
-  const [tier, rank] = value.split("_");
-  return rank ? `${TIERS[tier] ?? tier}${rank}` : value[0] + value.slice(1).toLowerCase();
+/** 카드에 적는 난이도. 예전에 사이트 난이도로 등록한 문제는 "골드 3"처럼, 나머지는 "난이도 3"처럼 씁니다. */
+export function difficultyLabel({ difficulty, difficultyScore }: Problem): string | null {
+  if (!difficulty) return difficultyScore ? `난이도 ${difficultyScore}` : null;
+  const [tier, rank] = difficulty.split("_");
+  return rank ? `${TIERS[tier] ?? tier}${rank}` : tier[0] + tier.slice(1).toLowerCase();
 }
 
 /** 문제 링크로 사이트를 알아냅니다. 모르는 주소면 null입니다. */

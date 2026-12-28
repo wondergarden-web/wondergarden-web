@@ -1,10 +1,10 @@
 import { Chip } from "@/components/ui/chip";
 import { Field, Input } from "@/components/ui/field";
-import type { AlgorithmType, ProblemPlatform } from "@/types/study";
+import type { AlgorithmType } from "@/types/study";
 import { ALGORITHM_LABELS } from "./algorithm-type";
 import { DifficultyPicker } from "./difficulty-picker";
 import { platformOf } from "./platform";
-import { toWebUrl } from "./url";
+import { normalizeUrl, toWebUrl } from "./url";
 
 const ALGORITHM_TYPES = Object.entries(ALGORITHM_LABELS) as [AlgorithmType, string][];
 
@@ -12,32 +12,34 @@ export type ProblemDraft = {
   title: string;
   url: string;
   algorithmTypes: AlgorithmType[];
-  platform: ProblemPlatform;
-  /** 아직 고르지 않았으면 빈 문자열 */
-  difficulty: string;
+  /** 1~5단계. 고르지 않아도 됩니다. */
+  level?: number;
 };
 
 export const EMPTY_PROBLEM: ProblemDraft = {
   title: "",
   url: "",
   algorithmTypes: [],
-  platform: "BAEKJOON",
-  difficulty: "",
 };
 
 /** 저장할 수 없으면 화면에 보여줄 문구를 돌려줍니다. */
-export function checkProblem({ title, url, difficulty }: ProblemDraft): string | null {
+export function checkProblem({ title, url }: ProblemDraft): string | null {
   if (!title.trim()) return "문제 이름을 입력해 주세요.";
   if (!toWebUrl(url)) return "문제 링크는 http:// 또는 https://로 시작해야 해요.";
-  if (!difficulty) return "문제 난이도를 골라 주세요.";
   return null;
+}
+
+/** 서버에 보낼 값. 문제 사이트는 링크로 알아냅니다. */
+export function toProblemRequest({ title, url, ...draft }: ProblemDraft) {
+  const link = normalizeUrl(url);
+  return { ...draft, title: title.trim(), url: link, platform: platformOf(link) ?? undefined };
 }
 
 type ProblemFieldsProps = { value: ProblemDraft; onChange: (value: ProblemDraft) => void };
 
 /** 개인 문제와 공통 문제가 함께 쓰는 입력칸입니다. */
 export function ProblemFields({ value, onChange }: ProblemFieldsProps) {
-  const { title, url, algorithmTypes, platform, difficulty } = value;
+  const { title, url, algorithmTypes, level } = value;
 
   function toggleType(type: AlgorithmType) {
     onChange({
@@ -46,13 +48,6 @@ export function ProblemFields({ value, onChange }: ProblemFieldsProps) {
         ? algorithmTypes.filter((item) => item !== type)
         : [...algorithmTypes, type],
     });
-  }
-
-  // 링크를 넣으면 문제 사이트를 알아서 고릅니다.
-  function changeUrl(next: string) {
-    const found = platformOf(next);
-    const isChanged = found !== null && found !== platform;
-    onChange({ ...value, url: next, ...(isChanged && { platform: found, difficulty: "" }) });
   }
 
   return (
@@ -71,7 +66,7 @@ export function ProblemFields({ value, onChange }: ProblemFieldsProps) {
           required
           type="url"
           value={url}
-          onChange={(event) => changeUrl(event.target.value)}
+          onChange={(event) => onChange({ ...value, url: event.target.value })}
           placeholder="https://"
           className="font-normal"
         />
@@ -90,11 +85,7 @@ export function ProblemFields({ value, onChange }: ProblemFieldsProps) {
           ))}
         </div>
       </fieldset>
-      <DifficultyPicker
-        platform={platform}
-        difficulty={difficulty}
-        onChange={(platform, difficulty) => onChange({ ...value, platform, difficulty })}
-      />
+      <DifficultyPicker level={level} onChange={(next) => onChange({ ...value, level: next })} />
     </>
   );
 }

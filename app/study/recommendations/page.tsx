@@ -10,15 +10,14 @@ export const metadata: Metadata = { title: "다시 풀기 | WonderGarden" };
 
 // 도움을 받았거나 더 풀어볼 문제를 날짜 순서로 보여주는 화면입니다.
 export default async function RecommendationsPage() {
-  const [{ me, study, members, problems, records, myRecords, today }, design] = await Promise.all([
-    loadStudy(),
-    getDesign(),
-  ]);
+  const [{ me, study, members, problems, records, myRecords, plan, today }, design] =
+    await Promise.all([loadStudy(), getDesign()]);
   const { calendar, retries, retryCount } = buildMyProgress({
     study,
     problems,
     records: myRecords,
     today,
+    plan,
   });
 
   const settings = buildRecordSettings({ study, me, members, problems, records, today, design });
@@ -30,7 +29,13 @@ export default async function RecommendationsPage() {
       isAdmin={me.role === "ADMIN"}
       retryCount={retryCount}
     >
-      <RetryProblems studyId={study.id} calendar={calendar} retries={retries} settings={settings} />
+      <RetryProblems
+        studyId={study.id}
+        calendar={calendar}
+        retries={retries}
+        plan={plan}
+        settings={settings}
+      />
     </StudyShell>
   );
 }
