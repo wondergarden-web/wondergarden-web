@@ -53,7 +53,7 @@ export function RetryProblems({ studyId, calendar, retries }: RetryProblemsProps
         </p>
         <section className="calendar-sheet mt-8 max-w-md">
           <h2 className="mb-2 text-heading">{calendar.month}월 인증</h2>
-          <MonthCalendar calendar={calendar} />
+          <MonthCalendar studyId={studyId} calendar={calendar} />
         </section>
       </div>
 

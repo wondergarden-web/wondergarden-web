@@ -21,7 +21,7 @@ function insets({ width, height }: { width: number; height: number }) {
     : { left, right: width < 1320 ? 230 : 150, top: 120, bottom: 170 };
 }
 
-export function NoteGarden({ month, today, members, me, progress }: GardenProps) {
+export function NoteGarden({ studyId, month, today, members, me, progress }: GardenProps) {
   const season = useSeason(members, today);
   const { remaining, todayDone, dailyGoal } = progress;
   const myShare = members.find((member) => member.id === me.id)?.shares.at(-1) ?? 0;
@@ -96,7 +96,7 @@ export function NoteGarden({ month, today, members, me, progress }: GardenProps)
           </section>
           <section>
             <h2 className="mb-1.5 text-center text-heading">{month}월 인증</h2>
-            <MonthCalendar calendar={progress.calendar} />
+            <MonthCalendar studyId={studyId} calendar={progress.calendar} />
           </section>
         </div>
       </Notebook>

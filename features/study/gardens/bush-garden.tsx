@@ -17,7 +17,7 @@ function insets({ width }: { width: number }) {
     : { left: 0, right: 0, top: 60, bottom: 60 };
 }
 
-export function BushGarden({ month, today, members, me, progress }: GardenProps) {
+export function BushGarden({ studyId, month, today, members, me, progress }: GardenProps) {
   const season = useSeason(members, today);
   const { remaining, todayDone, dailyGoal, weekDoneDays, retryCount } = progress;
   const stats = [
@@ -78,7 +78,7 @@ export function BushGarden({ month, today, members, me, progress }: GardenProps)
           </section>
           <section className="rounded-card surface px-4.5 pt-3 pb-3">
             <h2 className="mb-1 text-[1.25rem] font-bold text-primary">{month}월 인증</h2>
-            <MonthCalendar calendar={progress.calendar} />
+          <MonthCalendar studyId={studyId} calendar={progress.calendar} />
           </section>
         </div>
       </aside>
