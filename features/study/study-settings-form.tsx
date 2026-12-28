@@ -1,31 +1,17 @@
 "use client";
-
-import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import type { Study } from "@/types/study";
 
 export function StudySettingsForm({ study }: { study: Study }) {
-  const router = useRouter();
-  const [name, setName] = useState(study.name);
-  const [rules, setRules] = useState(study.rules ?? "");
-  const [dailyProblemCount, setDailyProblemCount] = useState(String(study.dailyProblemCount));
-  const [message, setMessage] = useState("");
-  const [saving, setSaving] = useState(false);
-  async function submit(event: FormEvent) {
-    event.preventDefault(); setSaving(true); setMessage("");
-    const response = await fetch(`/api/studies/${study.id}/settings`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, rules, dailyProblemCount: Number(dailyProblemCount) }) });
-    const result = await response.json(); setSaving(false);
-    if (!result.success) return setMessage(result.error?.message ?? "저장하지 못했어요.");
-    setMessage("저장했어요."); router.refresh();
-  }
-  async function removeStudy() {
-    if (!confirm("스터디와 관련 데이터를 삭제할까요?")) return;
-    setSaving(true);
-    const response = await fetch(`/api/studies/${study.id}`, { method: "DELETE" });
-    if (response.ok) window.location.href = "/";
-    else { setSaving(false); setMessage("스터디를 삭제하지 못했어요."); }
-  }
-  return <section className="mx-auto grid w-full max-w-2xl gap-6 p-6"><div><p className="text-caption text-muted">STUDY SETTINGS</p><h1 className="mt-2 text-title">방 설정</h1></div><form onSubmit={submit} className="grid gap-5 rounded-card border border-outline surface p-6"><label className="font-bold">스터디 이름<Input value={name} onChange={(event) => setName(event.target.value)} className="mt-2 font-normal" /></label><label className="font-bold">하루 공통 문제 수<Input type="number" min={1} value={dailyProblemCount} onChange={(event) => setDailyProblemCount(event.target.value)} className="mt-2 font-normal" /></label><label className="font-bold">스터디 규칙<textarea value={rules} onChange={(event) => setRules(event.target.value)} className="surface mt-2 min-h-32 w-full rounded-control border border-outline p-3 font-normal" /></label>{message && <p role="status" className="text-caption text-muted">{message}</p>}<Button type="submit" disabled={saving}>{saving ? "저장하는 중" : "설정 저장"}</Button><Button type="button" variant="secondary" onClick={removeStudy} disabled={saving}>스터디 삭제</Button></form></section>;
+  const router = useRouter(); const milestone = study.milestones?.[0];
+  const [form, setForm] = useState({ name: study.name, dailyProblemCount: String(study.dailyProblemCount), rules: study.rules ?? "", startDate: study.startDate ?? "", finalGoalDate: study.finalGoalDate ?? "", milestoneEndDate: milestone?.endDate ?? "", milestoneProblemCount: String(milestone?.problemCount ?? 0), milestoneCommonProblemCount: String(milestone?.commonProblemCount ?? 0), maxMembers: String(study.maxMembers ?? 0), retryIntervalDays: String(study.retryIntervalDays ?? 3) });
+  const [message, setMessage] = useState(""); const [saving, setSaving] = useState(false);
+  const update = (key: keyof typeof form, value: string) => setForm((current) => ({ ...current, [key]: value }));
+  async function submit(event: FormEvent) { event.preventDefault(); setSaving(true); const response = await fetch(`/api/studies/${study.id}/settings`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: form.name, dailyProblemCount: Number(form.dailyProblemCount), rules: form.rules, startDate: form.startDate || undefined, finalGoalDate: form.finalGoalDate || undefined, milestones: form.milestoneEndDate ? [{ endDate: form.milestoneEndDate, problemCount: Number(form.milestoneProblemCount), commonProblemCount: Number(form.milestoneCommonProblemCount) }] : undefined, maxMembers: Number(form.maxMembers) || undefined, retryIntervalDays: Number(form.retryIntervalDays) }) }); const result = await response.json(); setSaving(false); if (!result.success) return setMessage(result.error?.message ?? "저장하지 못했어요."); setMessage("저장했어요."); router.refresh(); }
+  async function removeStudy() { if (!confirm("스터디와 관련 데이터를 삭제할까요?")) return; setSaving(true); const response = await fetch(`/api/studies/${study.id}`, { method: "DELETE" }); if (response.ok) window.location.href = "/"; else { setSaving(false); setMessage("스터디를 삭제하지 못했어요."); } }
+  return <section className="mx-auto grid w-full max-w-2xl gap-6 p-6"><div><p className="text-caption text-muted">STUDY SETTINGS</p><h1 className="mt-2 text-title">방 설정</h1><div className="mt-3 flex gap-4 text-caption underline"><Link href="/study/members">멤버 관리</Link><Link href="/study/invitations">초대 관리</Link></div></div><form onSubmit={submit} className="grid gap-5 rounded-card border border-outline surface p-6"><label className="font-bold">스터디 이름<Input value={form.name} onChange={(e) => update("name", e.target.value)} className="mt-2 font-normal" /></label><label className="font-bold">하루 공통 문제 수<Input type="number" min={1} value={form.dailyProblemCount} onChange={(e) => update("dailyProblemCount", e.target.value)} className="mt-2 font-normal" /></label><label className="font-bold">스터디 규칙<textarea value={form.rules} onChange={(e) => update("rules", e.target.value)} className="surface mt-2 min-h-32 w-full rounded-control border border-outline p-3 font-normal" /></label><div className="grid gap-4 sm:grid-cols-2"><label>시작 날짜<Input type="date" value={form.startDate} onChange={(e) => update("startDate", e.target.value)} className="mt-2" /></label><label>최종 목표일<Input type="date" value={form.finalGoalDate} onChange={(e) => update("finalGoalDate", e.target.value)} className="mt-2" /></label></div><fieldset className="grid gap-4"><legend className="font-bold">소목표 구간</legend><label>마지막 날<Input type="date" value={form.milestoneEndDate} onChange={(e) => update("milestoneEndDate", e.target.value)} className="mt-2" /></label><div className="grid gap-4 sm:grid-cols-2"><label>문제 개수<Input type="number" min={0} value={form.milestoneProblemCount} onChange={(e) => update("milestoneProblemCount", e.target.value)} className="mt-2" /></label><label>공통 문제 개수<Input type="number" min={0} value={form.milestoneCommonProblemCount} onChange={(e) => update("milestoneCommonProblemCount", e.target.value)} className="mt-2" /></label></div></fieldset><div className="grid gap-4 sm:grid-cols-2"><label>최대 인원<Input type="number" min={0} value={form.maxMembers} onChange={(e) => update("maxMembers", e.target.value)} className="mt-2" /></label><label>다시 풀기 간격(일)<Input type="number" min={1} value={form.retryIntervalDays} onChange={(e) => update("retryIntervalDays", e.target.value)} className="mt-2" /></label></div>{message && <p role="status" className="text-caption text-muted">{message}</p>}<Button type="submit" disabled={saving}>{saving ? "저장하는 중" : "설정 저장"}</Button><Button type="button" variant="secondary" onClick={removeStudy} disabled={saving}>스터디 삭제</Button></form></section>;
 }
