@@ -1,84 +1,105 @@
 import type { Route } from "next";
-import { addDays, daysInMonth, dayLabel, weekOf } from "./date";
+import type { Member, Problem, Study, StudyRecord } from "@/types/study";
+import { addDays, dayLabel, solvedOn } from "./date";
 import type { MyProgress } from "./my-progress";
-import { firstMonthOf, buildRanking, shiftMonth } from "./ranking";
+import { toPeriods } from "./period";
+
+/** 멤버 소식은 최근 것만 보여 줍니다. */
+const MAX_NEWS = 5;
 
 export type Notification = {
   id: string;
-  kind: "problem" | "todo" | "retry" | "week" | "ranking";
+  kind: "member" | "problem" | "retry" | "goal";
   title: string;
   detail: string;
   href: Route;
 };
 
-type NotificationInput = Omit<Parameters<typeof buildRanking>[0], "month"> & {
+type NotificationInput = {
+  study: Study;
+  members: Member[];
+  problems: Problem[];
+  records: StudyRecord[];
+  today: string;
   myId: string;
   progress: MyProgress;
 };
 
-/** 지금 기록에서 바로 계산하는 알림입니다. 따로 저장하지 않아서, 할 일을 끝내면 저절로 사라집니다. */
-export function buildNotifications({ myId, progress, ...input }: NotificationInput) {
-  const { today, records } = input;
-  const { todayProblems, remaining, retries, retryCount, lastWeekDoneDays } = progress;
-  const todo: Notification[] = [];
-  const news: Notification[] = [];
+/**
+ * 기획 2.6.1의 다섯 가지 알림을 지금 기록에서 계산합니다. GitHub로 보내는 일은 서버가 맡습니다.
+ * todo는 오늘 할 일이라 끝내면 저절로 사라지고, news는 스터디 멤버의 소식입니다.
+ */
+export function buildNotifications(input: NotificationInput) {
+  return { todo: findTodo(input), news: findNews(input) };
+}
 
+function findTodo({ study, records, today, myId, progress }: NotificationInput): Notification[] {
+  const { todayProblems, remaining, retries, retryCount } = progress;
+  const todo: Notification[] = [];
+  const goalDate = study.finalGoalDate;
+
+  if (goalDate && (goalDate === today || goalDate === addDays(today, 1))) {
+    const target = toPeriods(study.milestones).reduce(
+      (sum, { targetCount }) => sum + targetCount,
+      0,
+    );
+    const solved = new Set(
+      records.filter(({ memberId }) => memberId === myId).map(({ problemId }) => problemId),
+    ).size;
+    todo.push({
+      id: `goal-${today}`,
+      kind: "goal",
+      title: goalDate === today ? "오늘이 최종 목표일이에요" : "내일이 최종 목표일이에요",
+      detail: target > 0 ? `목표 ${target}문제 중 ${solved}문제를 풀었어요` : dayLabel(goalDate),
+      href: "/study",
+    });
+  }
   if (remaining > 0) {
     todo.push({
       id: `problem-${today}`,
       kind: "problem",
       title: "오늘의 공통 문제가 있어요",
-      detail: summarize(todayProblems.map(({ title }) => title)),
-      href: "/study/problems/today",
-    });
-    todo.push({
-      id: `todo-${today}`,
-      kind: "todo",
-      title: `${remaining}문제를 더 기록하면 인증이 끝나요`,
       detail: summarize(todayProblems.filter(({ isDone }) => !isDone).map(({ title }) => title)),
       href: "/study/problems/today",
     });
   }
   if (retryCount > 0) {
-    const late = retries.filter(({ group }) => group === "late").length;
+    const titles = retries
+      .filter(({ group }) => group === "late" || group === "today")
+      .map(({ problem }) => problem.title);
     todo.push({
       id: `retry-${today}`,
       kind: "retry",
-      title: `다시 풀 문제가 ${retryCount}개 있어요`,
-      detail: `밀린 문제 ${late}개, 오늘 풀 문제 ${retryCount - late}개`,
+      title: "오늘의 추천 문제가 있어요",
+      detail: summarize(titles),
       href: "/study/recommendations",
     });
   }
+  return todo;
+}
 
-  const lastWeek = weekOf(addDays(today, -7));
-  const firstMonth = firstMonthOf(records, today);
-  if (lastWeek[6].slice(0, 7) >= firstMonth) {
-    news.push({
-      id: `week-${lastWeek[0]}`,
-      kind: "week",
-      title: `지난주에는 ${lastWeekDoneDays}일 인증했어요`,
-      detail: `${dayLabel(lastWeek[0])} ~ ${dayLabel(lastWeek[6])}`,
-      href: "/study",
-    });
-  }
-  const lastMonth = shiftMonth(today.slice(0, 7), -1);
-  if (lastMonth >= firstMonth) {
-    const rows = buildRanking({ ...input, month: lastMonth });
-    const winners = rows.filter(({ rank }) => rank === 1).map(({ name }) => `${name}님`);
-    const mine = rows.find(({ id }) => id === myId);
-    if (rows[0]?.bushes) {
-      news.push({
-        id: `ranking-${lastMonth}`,
-        kind: "ranking",
-        title: `${Number(lastMonth.slice(5))}월 1등은 ${winners.join(", ")}이에요`,
-        detail: mine
-          ? `나는 ${mine.rank}등, 덤불 ${mine.bushes}개를 키웠어요`
-          : `${daysInMonth(`${lastMonth}-01`)}일 동안의 결과예요`,
-        href: `/study/ranking?month=${lastMonth}` as Route,
-      });
-    }
-  }
-  return { todo, news };
+/** 어제와 오늘 다른 멤버가 푼 문제. 최근에 푼 것부터 보여 줍니다. */
+function findNews({ members, problems, records, today, myId }: NotificationInput): Notification[] {
+  const names = new Map(members.map(({ githubId, displayName }) => [githubId, displayName]));
+  const titles = new Map(problems.map(({ id, title }) => [id, title]));
+  return records
+    .filter((record) => record.memberId !== myId && solvedOn(record) >= addDays(today, -1))
+    .sort((a, b) => b.recordedAt.localeCompare(a.recordedAt))
+    .flatMap((record): Notification[] => {
+      const name = names.get(record.memberId);
+      const title = titles.get(record.problemId);
+      if (!name || !title) return [];
+      return [
+        {
+          id: record.id,
+          kind: "member",
+          title: `${name}님이 문제를 풀었어요`,
+          detail: `${title}, ${solvedOn(record) === today ? "오늘" : "어제"}`,
+          href: `/study/problems/${record.problemId}` as Route,
+        },
+      ];
+    })
+    .slice(0, MAX_NEWS);
 }
 
 function summarize(titles: string[]) {

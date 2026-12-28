@@ -20,7 +20,7 @@ export default async function NotificationsPage() {
       isAdmin={me.role === "ADMIN"}
       retryCount={progress.retryCount}
     >
-      <NotificationList {...buildNotifications({ ...data, design, progress, myId: me.githubId })} />
+      <NotificationList {...buildNotifications({ ...data, progress, myId: me.githubId })} />
     </StudyShell>
   );
 }

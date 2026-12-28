@@ -4,40 +4,35 @@ import type { Notification } from "./notifications";
 
 const ICONS: Record<Notification["kind"], ReactNode> = {
   problem: <path d="M6 3.5h9l4 4v13H6zM9.5 12h6M9.5 16h6" />,
-  todo: <path d="M4.5 12.5l5 5L19.5 7" />,
+  member: <path d="M4.5 12.5l5 5L19.5 7" />,
   retry: <path d="M19 12a7 7 0 1 1-2.2-5.1M19.5 3.5v4.5H15" />,
-  week: <path d="M4.5 6.5h15v13h-15zM4.5 11h15M8.5 4v4M15.5 4v4" />,
-  ranking: (
-    <path d="M7.5 4.5h9v5a4.5 4.5 0 0 1-9 0zM12 14v4M8.5 19.5h7M7.5 6H4c0 3 1.5 4.5 3.5 4.5M16.5 6H20c0 3-1.5 4.5-3.5 4.5" />
-  ),
+  goal: <path d="M4.5 6.5h15v13h-15zM4.5 11h15M8.5 4v4M15.5 4v4" />,
 };
 
 type NotificationListProps = { todo: Notification[]; news: Notification[] };
 
 export function NotificationList({ todo, news }: NotificationListProps) {
   return (
-    <div className="workspace">
-      <div className="workspace-side">
+    <div className="workspace workspace-wide">
+      <header className="workspace-side">
         <h1 className="text-title">
           {todo.length > 0 ? (
             <>
-              확인할 알림이
-              <br />
+              확인할 알림이 <br className="sm:hidden" />
               <b>{todo.length}개</b> 있어요
             </>
           ) : (
             <>
-              오늘 할 일을
-              <br />
+              오늘 할 일을 <br className="sm:hidden" />
               <b>다 했어요</b>
             </>
           )}
         </h1>
-        <p className="mt-4 text-muted">할 일을 끝내면 알림이 저절로 사라져요.</p>
-      </div>
-      <div className="grid gap-8">
+        <p className="mt-3 text-muted">할 일을 끝내면 알림이 저절로 사라져요.</p>
+      </header>
+      <div className="workspace-pair">
         <Group title="오늘 할 일" items={todo} empty="남은 할 일이 없어요." isTodo />
-        <Group title="지난 결과" items={news} empty="첫 주가 지나면 결과가 여기에 나와요." />
+        <Group title="스터디 소식" items={news} empty="멤버가 문제를 풀면 여기에 나와요." />
       </div>
     </div>
   );

@@ -10,8 +10,8 @@ export type RankRow = {
   color: FlowerColor;
   /** 점수가 같으면 등수도 같습니다. */
   rank: number;
-  /** 이 달에 자란 덤불 수. 점수 1점에 하나입니다. */
-  bushes: number;
+  /** 이 달에 푼 문제 수 */
+  solved: number;
   /** 지도에서 차지한 넓이(%) */
   percent: number;
 };
@@ -31,14 +31,14 @@ type RankingInput = {
 export function buildRanking({ month, today, ...input }: RankingInput): RankRow[] {
   const isCurrent = month === today.slice(0, 7);
   const until = isCurrent ? today : `${month}-${daysInMonth(`${month}-01`)}`;
-  const { members, totals } = buildSeason({ ...input, today: until });
+  const { members, totals, counts } = buildSeason({ ...input, today: until });
   return members
     .map((member, i) => ({
       id: member.id,
       name: member.name,
       color: member,
       rank: totals.filter((total) => total > totals[i]).length + 1,
-      bushes: Math.round(totals[i]),
+      solved: counts[i],
       percent: Math.round((member.shares.at(-1) ?? 0) * 100),
     }))
     .sort((a, b) => a.rank - b.rank);
