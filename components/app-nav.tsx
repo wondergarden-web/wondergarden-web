@@ -13,7 +13,7 @@ const ITEMS: NavItem[] = [
   { id: "garden", label: "정원", href: "/study" },
   { id: "today", label: "문제 인증", href: "/study/problems/today" },
   { id: "retry", label: "다시 풀기", href: "/study/recommendations" },
-  { id: "settings", label: "방 설정", href: null, adminOnly: true },
+  { id: "settings", label: "방 설정", href: "/study/settings", adminOnly: true },
 ];
 
 export type AppNavProps = { current: string; isAdmin: boolean; retryCount: number };
