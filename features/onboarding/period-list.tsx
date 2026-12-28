@@ -13,6 +13,8 @@ type PeriodListProps = {
   startDate: string;
   periods: StudyPeriod[];
   usesCommon: boolean;
+  /** 이 날보다 먼저 끝난 주기는 바꿀 수 없습니다. */
+  lockedBefore?: string;
   selected: number;
   onSelect: (index: number) => void;
   onMove: (index: number, endDate: string) => void;
@@ -27,6 +29,9 @@ type PeriodListProps = {
 export function PeriodList(props: PeriodListProps) {
   const { startDate, periods, usesCommon, selected, onSelect, onMove, onMerge, onAdd, onCount } =
     props;
+  const { lockedBefore } = props;
+  const isLocked = (index: number) =>
+    lockedBefore !== undefined && periods[index].endDate < lockedBefore;
   const starts = periodStarts(startDate, periods);
   const canAdd = starts[periods.length - 1] !== periods[periods.length - 1].endDate;
 
@@ -45,7 +50,10 @@ export function PeriodList(props: PeriodListProps) {
       <ol ref={listRef} className="grid gap-3">
         {periods.slice(first, first + PAGE_SIZE).map((period, offset) => {
           const i = first + offset;
-          const range = endRangeOf(startDate, periods, i);
+          const range = endRangeOf(startDate, periods, i, lockedBefore);
+          const locked = isLocked(i);
+          // 마지막 주기는 앞 주기와 합쳐지므로, 앞이 끝났으면 합칠 수 없습니다.
+          const canMerge = periods.length > 1 && !isLocked(Math.min(i, periods.length - 2));
           const isSelected = i === selected;
           return (
             <li
@@ -62,6 +70,7 @@ export function PeriodList(props: PeriodListProps) {
                   <span className="block font-bold">{i + 1}주기</span>
                   <span className="block text-small text-muted">
                     {dayLabel(starts[i])} ~ {dayLabel(period.endDate)}
+                    {locked && " · 끝남"}
                   </span>
                 </button>
                 <div className="flex gap-4">
@@ -69,6 +78,7 @@ export function PeriodList(props: PeriodListProps) {
                     label="문제"
                     name={`${i + 1}주기 문제 개수`}
                     min={1}
+                    disabled={locked}
                     value={period.targetCount}
                     onChange={(targetCount) => onCount(i, { targetCount })}
                   />
@@ -77,6 +87,7 @@ export function PeriodList(props: PeriodListProps) {
                       label="공통"
                       name={`${i + 1}주기 공통 문제 개수`}
                       min={0}
+                      disabled={locked}
                       max={period.targetCount}
                       value={period.commonCount}
                       onChange={(commonCount) => onCount(i, { commonCount })}
@@ -84,7 +95,7 @@ export function PeriodList(props: PeriodListProps) {
                   )}
                 </div>
               </div>
-              {isSelected && (
+              {isSelected && !locked && (
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t-2 border-line pt-3">
                   {range ? (
                     <label className="flex items-center gap-3 text-caption font-bold whitespace-nowrap">
@@ -106,7 +117,7 @@ export function PeriodList(props: PeriodListProps) {
                   <button
                     type="button"
                     aria-label={`${i + 1}주기를 빼고 옆 주기와 합치기`}
-                    disabled={periods.length === 1}
+                    disabled={!canMerge}
                     onClick={() => onMerge(i)}
                     className="grid size-11 place-items-center rounded-full border-(length:--outline-width) border-button-line transition-colors hover:bg-soft disabled:opacity-40"
                   >
@@ -160,11 +171,12 @@ type CountProps = {
   name: string;
   min: number;
   max?: number;
+  disabled: boolean;
   value: number;
   onChange: (value: number) => void;
 };
 
-function Count({ label, name, min, max, value, onChange }: CountProps) {
+function Count({ label, name, min, max, disabled, value, onChange }: CountProps) {
   return (
     <label className="flex items-center gap-2 text-caption">
       {label}
@@ -175,6 +187,7 @@ function Count({ label, name, min, max, value, onChange }: CountProps) {
           required
           min={min}
           max={max}
+          disabled={disabled}
           value={value}
           onChange={(event) => onChange(event.target.valueAsNumber || 0)}
           className="py-2 text-center"

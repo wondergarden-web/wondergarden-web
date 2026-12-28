@@ -1,8 +1,10 @@
+import type { Study } from "@/types/study";
 import { addDays, daysBetween } from "@/features/study/date";
 import {
   periodStarts,
   splitPeriodEnds,
   toMilestones,
+  toPeriods,
   type StudyPeriod,
 } from "@/features/study/period";
 
@@ -35,8 +37,6 @@ export type RoomDraft = {
   periods: StudyPeriod[];
   usesCommon: boolean;
   maxMembers: number;
-  /** owner/name */
-  repository: string;
   usesRetry: boolean;
   retryAfterDays: number;
 };
@@ -52,7 +52,6 @@ export function createDraft(today: string): RoomDraft {
     periods: splitWeekly(startDate, endDate),
     usesCommon: true,
     maxMembers: 5,
-    repository: "",
     usesRetry: true,
     retryAfterDays: 3,
   };
@@ -62,6 +61,40 @@ export function isValidRange(startDate: string, endDate: string): boolean {
   if (!startDate || !endDate) return false;
   const days = daysBetween(startDate, endDate) + 1;
   return days >= 1 && days <= MAX_DAYS;
+}
+
+/** 지금 스터디의 설정을 고칠 수 있는 모양으로 바꿉니다. 정하지 않은 값은 새 스터디의 기본값을 씁니다. */
+export function toDraft(study: Study, today: string): RoomDraft {
+  const base = createDraft(today);
+  const periods = toPeriods(study.milestones);
+  const startDate = study.startDate ?? base.startDate;
+  const endDate = periods.at(-1)?.endDate ?? study.finalGoalDate ?? addDays(startDate, 29);
+  return {
+    name: study.name,
+    rules: study.rules ?? base.rules,
+    startDate,
+    endDate,
+    periods: periods.length > 0 ? periods : splitWeekly(startDate, endDate),
+    usesCommon: periods.length === 0 || periods.some(({ commonCount }) => commonCount > 0),
+    maxMembers: study.maxMembers ?? base.maxMembers,
+    usesRetry: study.retryIntervalDays !== 0,
+    retryAfterDays: study.retryIntervalDays || base.retryAfterDays,
+  };
+}
+
+/** 최종 목표일을 옮깁니다. 늘어난 날은 7일씩 새 주기로 붙이고, 줄어든 날은 뒤에서 잘라 냅니다. */
+export function changeEndDate(
+  startDate: string,
+  periods: StudyPeriod[],
+  endDate: string,
+): StudyPeriod[] {
+  const last = periods[periods.length - 1];
+  if (endDate > last.endDate) {
+    return [...periods, ...splitWeekly(addDays(last.endDate, 1), endDate)];
+  }
+  const starts = periodStarts(startDate, periods);
+  const kept = periods.filter((_, i) => starts[i] <= endDate);
+  return movePeriodEnd(startDate, kept, kept.length - 1, endDate);
 }
 
 /** 7일씩 나누고, 하루 2문제(공통 1문제)로 개수를 채웁니다. */
@@ -127,10 +160,17 @@ export function addPeriod(startDate: string, periods: StudyPeriod[]): StudyPerio
 }
 
 /** 이 주기의 목표일로 고를 수 있는 날. 마지막 주기는 최종 목표일로 정해져 있습니다. */
-export function endRangeOf(startDate: string, periods: StudyPeriod[], index: number) {
+export function endRangeOf(
+  startDate: string,
+  periods: StudyPeriod[],
+  index: number,
+  today?: string,
+) {
   if (index >= periods.length - 1) return null;
+  const start = periodStarts(startDate, periods)[index];
   return {
-    min: periodStarts(startDate, periods)[index],
+    // 이미 시작한 주기는 오늘보다 앞에서 끝낼 수 없습니다.
+    min: today && today > start ? today : start,
     max: addDays(periods[index + 1].endDate, -1),
   };
 }
@@ -160,11 +200,12 @@ export function fillRules(draft: RoomDraft): string {
 }
 
 /** POST /api/studies에 보낼 값 */
-export function toStudyRequest(draft: RoomDraft) {
+export function toStudyRequest(draft: RoomDraft, today = "") {
   const { startDate, endDate, maxMembers } = draft;
   const periods = draft.periods.map((period) => ({
     ...period,
-    commonCount: draft.usesCommon ? period.commonCount : 0,
+    // 이미 끝난 주기의 개수는 바꾸지 않습니다.
+    commonCount: draft.usesCommon || period.endDate < today ? period.commonCount : 0,
   }));
   const commonTotal = periods.reduce((sum, period) => sum + period.commonCount, 0);
   const days = daysBetween(startDate, endDate) + 1;
@@ -175,15 +216,9 @@ export function toStudyRequest(draft: RoomDraft) {
     finalGoalDate: endDate,
     milestones: toMilestones(periods),
     maxMembers,
-    repository: toRepository(draft.repository),
     // 0이면 다시 풀기를 추천하지 않습니다.
     retryIntervalDays: draft.usesRetry ? draft.retryAfterDays : 0,
     // 서버는 하루 공통 문제 수가 꼭 있어야 합니다.
     dailyProblemCount: Math.max(1, Math.round(commonTotal / days)),
   };
-}
-
-export function toRepository(fullName: string) {
-  const [owner, name] = fullName.split("/");
-  return { owner, name, branch: "main" };
 }

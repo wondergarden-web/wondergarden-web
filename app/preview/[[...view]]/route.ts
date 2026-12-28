@@ -14,6 +14,10 @@ const VIEWS: Record<string, { path: string; role?: "admin" }> = {
   new: { path: "/onboarding/study", role: "admin" },
   invite: { path: "/invite/preview" },
   name: { path: "/onboarding/profile" },
+  settings: { path: "/study/settings", role: "admin" },
+  rules: { path: "/study/rules" },
+  members: { path: "/study/members", role: "admin" },
+  invitations: { path: "/study/invitations", role: "admin" },
   "login-failed": { path: "/login?error=preview" },
 };
 

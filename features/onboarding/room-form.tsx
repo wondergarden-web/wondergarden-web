@@ -1,18 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Field, Input, Select, TextArea } from "@/components/ui/field";
+import { Field, Input, TextArea } from "@/components/ui/field";
 import { postJson } from "@/features/study/post-json";
 import type { Study } from "@/types/study";
-import { loadRepositories } from "./load-repositories";
 import { PeriodCalendar } from "./period-calendar";
 import { PeriodList } from "./period-list";
 import {
   addPeriod,
+  changeEndDate,
   createDraft,
+  endRangeOf,
   goalLabel,
   isValidRange,
   MEMBER_LIMIT,
@@ -33,15 +34,10 @@ export function RoomForm({ today }: { today: string }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState(() => createDraft(today));
-  const [repositories, setRepositories] = useState<string[] | null>([]);
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const isLast = step === STEPS.length - 1;
-
-  useEffect(() => {
-    void loadRepositories().then(setRepositories);
-  }, []);
 
   function change(next: Partial<RoomDraft>) {
     setDraft((prev) => ({ ...prev, ...next }));
@@ -65,15 +61,11 @@ export function RoomForm({ today }: { today: string }) {
 
     setError("");
     setIsSaving(true);
-    const request = toStudyRequest(draft);
-    const study = await postJson<Study>("/api/studies", request);
-    if (study.error !== null) {
+    const { error } = await postJson<Study>("/api/studies", toStudyRequest(draft));
+    if (error !== null) {
       setIsSaving(false);
-      return setError(study.error);
+      return setError(error);
     }
-    const { id } = study.data;
-    // 레포 연결은 아직 새 데이터베이스와 이어지지 않아, 실패해도 스터디로 들어갑니다.
-    await postJson(`/api/studies/${id}/repository`, request.repository);
     router.push("/study");
   }
 
@@ -113,7 +105,7 @@ export function RoomForm({ today }: { today: string }) {
 
           {step === 0 && <IntroStep draft={draft} onChange={change} />}
           {step === 1 && <GoalStep draft={draft} onChange={change} />}
-          {isLast && <SetupStep draft={draft} onChange={change} repositories={repositories} />}
+          {isLast && <SetupStep draft={draft} onChange={change} />}
 
           {error && (
             <p role="alert" className="text-caption text-danger">
@@ -164,7 +156,7 @@ function StepMark({ number, isDone, isCurrent }: StepMarkProps) {
   );
 }
 
-function IntroStep({ draft, onChange }: StepProps) {
+export function IntroStep({ draft, onChange }: StepProps) {
   return (
     <div className="grid gap-6">
       <Field label="스터디 이름" hint={`${draft.name.length} / 50자`}>
@@ -203,14 +195,30 @@ function IntroStep({ draft, onChange }: StepProps) {
   );
 }
 
-function GoalStep({ draft, onChange }: StepProps) {
+type GoalStepProps = StepProps & {
+  /** 이미 시작한 스터디면 오늘 날짜. 시작날짜와 지난 주기를 바꿀 수 없게 합니다. */
+  lockedBefore?: string;
+};
+
+export function GoalStep({ draft, onChange, lockedBefore }: GoalStepProps) {
   const { startDate, endDate, periods, usesCommon } = draft;
-  const [selected, setSelected] = useState(0);
+  const firstOpen = lockedBefore
+    ? Math.max(
+        0,
+        periods.findIndex(({ endDate }) => endDate >= lockedBefore),
+      )
+    : 0;
+  const [selected, setSelected] = useState(firstOpen);
   const isValid = isValidRange(startDate, endDate);
 
   // 기간이 바뀌면 주기를 처음부터 다시 나눕니다.
   function changeRange(range: Partial<Pick<RoomDraft, "startDate" | "endDate">>) {
     const next = { startDate, endDate, ...range };
+    if (lockedBefore) {
+      if (!isValidRange(startDate, next.endDate) || next.endDate < lockedBefore) return;
+      setSelected(firstOpen);
+      return onChange({ ...next, periods: changeEndDate(startDate, periods, next.endDate) });
+    }
     setSelected(0);
     onChange(
       isValidRange(next.startDate, next.endDate)
@@ -220,6 +228,8 @@ function GoalStep({ draft, onChange }: StepProps) {
   }
 
   function move(index: number, date: string) {
+    const range = endRangeOf(startDate, periods, index, lockedBefore);
+    if (lockedBefore && (!range || date < range.min || date > range.max)) return;
     onChange({ periods: movePeriodEnd(startDate, periods, index, date) });
   }
 
@@ -230,6 +240,7 @@ function GoalStep({ draft, onChange }: StepProps) {
           <Input
             type="date"
             required
+            disabled={lockedBefore !== undefined}
             value={startDate}
             onChange={(event) => changeRange({ startDate: event.target.value })}
             className="font-normal"
@@ -239,7 +250,7 @@ function GoalStep({ draft, onChange }: StepProps) {
           <Input
             type="date"
             required
-            min={startDate}
+            min={lockedBefore ?? startDate}
             value={endDate}
             onChange={(event) => changeRange({ endDate: event.target.value })}
             className="font-normal"
@@ -257,13 +268,15 @@ function GoalStep({ draft, onChange }: StepProps) {
                   `, 공통 ${periods.reduce((sum, period) => sum + period.commonCount, 0)}문제`}
               </span>
             </p>
-            <button
-              type="button"
-              onClick={() => changeRange({})}
-              className="min-h-11 text-caption underline underline-offset-4"
-            >
-              7일씩 다시 나누기
-            </button>
+            {!lockedBefore && (
+              <button
+                type="button"
+                onClick={() => changeRange({})}
+                className="min-h-11 text-caption underline underline-offset-4"
+              >
+                7일씩 다시 나누기
+              </button>
+            )}
           </div>
           <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
             <div className="grid gap-4">
@@ -288,6 +301,7 @@ function GoalStep({ draft, onChange }: StepProps) {
               startDate={startDate}
               periods={periods}
               usesCommon={usesCommon}
+              lockedBefore={lockedBefore}
               selected={selected}
               onSelect={setSelected}
               onMove={move}
@@ -321,16 +335,12 @@ function GoalStep({ draft, onChange }: StepProps) {
   );
 }
 
-function SetupStep({
-  draft,
-  onChange,
-  repositories,
-}: StepProps & { repositories: string[] | null }) {
+export function SetupStep({ draft, onChange }: StepProps) {
   return (
     <div className="grid gap-10">
       <Question
         id="max-members"
-        title="1. 최대 인원"
+        title="최대 인원"
         hint={`방장을 포함해 ${MEMBER_LIMIT.min}명부터 ${MEMBER_LIMIT.max}명까지`}
       >
         <span className="w-24">
@@ -345,32 +355,11 @@ function SetupStep({
           />
         </span>
       </Question>
-      <Question
-        id="repository"
-        title="2. 저장할 GitHub 레포지토리"
-        hint={
-          repositories
-            ? "문제와 풀이 기록이 이 레포에 저장돼요."
-            : "레포 목록을 불러오지 못했어요. 새로고침해 주세요."
-        }
-      >
-        <Select
-          id="repository"
-          required
-          value={draft.repository}
-          onChange={(event) => onChange({ repository: event.target.value })}
-        >
-          <option value="">레포를 골라 주세요</option>
-          {repositories?.map((fullName) => (
-            <option key={fullName}>{fullName}</option>
-          ))}
-        </Select>
-      </Question>
       <div className="grid gap-3">
         <Toggle
           checked={draft.usesRetry}
           onChange={(usesRetry) => onChange({ usesRetry })}
-          label={<span className="text-heading">3. 다시 풀기 추천 사용</span>}
+          label={<span className="text-heading">다시 풀기 추천 사용</span>}
           hint="도움을 받았거나 더 풀어볼 문제를 며칠 뒤에 다시 알려 줘요."
         />
         {draft.usesRetry && (
@@ -397,7 +386,7 @@ function SetupStep({
 
 type QuestionProps = { id: string; title: string; hint: string; children: ReactNode };
 
-/** 번호가 붙은 큰 제목과 입력칸. id는 안에 있는 입력칸의 id와 같아야 합니다. */
+/** 큰 제목과 입력칸. id는 안에 있는 입력칸의 id와 같아야 합니다. */
 function Question({ id, title, hint, children }: QuestionProps) {
   return (
     <div className="grid gap-3">
