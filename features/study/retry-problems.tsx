@@ -67,17 +67,15 @@ export function RetryProblems({ studyId, calendar, retries, settings }: RetryPro
   return (
     <div className="workspace">
       <div className="workspace-side">
-        <h1 className="text-title">
+        <h1 className="title-line text-title">
           {dueCount > 0 ? (
             <>
-              다시 피울 문제가
-              <br />
+              다시 피울 문제가 <br className="title-break" />
               <b>{dueCount}개</b> 있어요
             </>
           ) : (
             <>
-              오늘 다시 풀 문제는
-              <br />
+              오늘 다시 풀 문제는 <br className="title-break" />
               <b>없어요</b>
             </>
           )}
@@ -87,9 +85,9 @@ export function RetryProblems({ studyId, calendar, retries, settings }: RetryPro
             "이 스터디는 다시 풀기 추천을 쓰지 않아요."
           ) : (
             <>
-              도움을 받았거나 더 풀어볼 문제는
+              AI 도움을 받았거나 관련 문제를 더 풀어봐야 하는 문제는
               <br />
-              {settings.retryAfterDays}일 뒤 여기에 올라와요.
+              {settings.retryAfterDays}일 뒤에 다시 추천됩니다.
             </>
           )}
         </p>
@@ -99,7 +97,7 @@ export function RetryProblems({ studyId, calendar, retries, settings }: RetryPro
         </section>
       </div>
 
-      <div ref={listRef} className="@container grid gap-6">
+      <div ref={listRef} className="@container workspace-below grid gap-6">
         {items.length === 0 && (
           <p className="rounded-card surface p-8 text-center text-muted">
             아직 다시 풀 문제가 없어요. 문제를 기록하면 여기에 모여요.

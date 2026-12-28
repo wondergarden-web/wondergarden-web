@@ -4,11 +4,11 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, TextArea } from "@/components/ui/field";
 import type { Problem, StudyRecord } from "@/types/study";
-import { growthOf, type RecordSettings } from "./grove";
+import type { RecordSettings } from "./grove";
 import { GroveView } from "./grove-view";
 import { postJson } from "./post-json";
-import { LevelMark } from "./level-mark";
-import { levelEffect, STUDY_LEVELS, type StudyLevel } from "./study-level";
+import { LevelPicker } from "./level-picker";
+import type { StudyLevel } from "./study-level";
 
 // 넓은 화면에서는 이름이 입력칸 위에, 좁은 화면에서는 왼쪽에 놓입니다.
 const FIELD_ROW =
@@ -25,7 +25,7 @@ type RecordFormProps = {
 
 export function RecordForm(props: RecordFormProps) {
   const { studyId, problem, settings, isRetry = false, onSaved } = props;
-  const { today, earliest, retryAfterDays, color } = settings;
+  const { today, earliest, retryAfterDays, map, solvedCount } = settings;
   const [level, setLevel] = useState<StudyLevel | null>(null);
   const [solvedDate, setSolvedDate] = useState(today);
   const [codePath, setCodePath] = useState("");
@@ -33,7 +33,7 @@ export function RecordForm(props: RecordFormProps) {
   const [proof, setProof] = useState("");
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-  const growth = level ? growthOf(problem, level, isRetry) : 0;
+  const isThisMonth = (solvedDate || today).slice(0, 7) === today.slice(0, 7);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -63,41 +63,20 @@ export function RecordForm(props: RecordFormProps) {
         <h2 className="mt-1 text-heading break-words">{problem.title}</h2>
       </div>
 
-      <div>
-        <GroveView color={color} hasNew={growth > 0} isGrown={false} />
-        <p aria-live="polite" className="mt-3 text-center font-bold">
-          {level ? `기록하면 덤불 ${growth}개가 자라요` : "이해한 정도를 고르면 자랄 곳이 보여요"}
-        </p>
-      </div>
-
       <div className="grid gap-6 @xl:grid-cols-2 @xl:gap-6">
-        <fieldset>
-          <legend className="font-bold">얼마나 이해했나요?</legend>
-          <div className="mt-3 grid gap-3 @md:grid-cols-2 @xl:grid-cols-1">
-            {STUDY_LEVELS.map((option) => (
-              <label
-                key={option.value}
-                className="flex cursor-pointer items-center gap-3 rounded-control border-(length:--outline-width) choice border-outline surface px-4 py-3 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-foreground"
-              >
-                <input
-                  type="radio"
-                  name="studyLevel"
-                  value={option.value}
-                  checked={level === option.value}
-                  onChange={() => setLevel(option.value)}
-                  className="sr-only"
-                />
-                <span className="min-w-0 flex-1">
-                  <span className="block font-bold break-keep">{option.label}</span>
-                  <span className="mt-1 block text-caption text-muted">
-                    {levelEffect(option.value, retryAfterDays)}
-                  </span>
-                </span>
-                <LevelMark level={option.value} />
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <div className="grid content-start gap-5">
+          <LevelPicker level={level} retryAfterDays={retryAfterDays} onChange={setLevel} />
+          {level !== null && (
+            <div>
+              <GroveView map={map} isGrown className="aspect-[597/313]" />
+              <p aria-live="polite" className="mt-3 text-center font-bold">
+                {isThisMonth
+                  ? `기록하면 이번 달 ${solvedCount + 1}문제가 돼요`
+                  : "기록하면 숲이 자라요"}
+              </p>
+            </div>
+          )}
+        </div>
         <div className="grid content-start gap-5 @xl:border-l-2 @xl:border-line @xl:pl-6">
           <Field
             label="푼 날"

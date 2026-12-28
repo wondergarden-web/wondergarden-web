@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "다시 풀기 | WonderGarden" };
 
 // 도움을 받았거나 더 풀어볼 문제를 날짜 순서로 보여주는 화면입니다.
 export default async function RecommendationsPage() {
-  const [{ me, study, members, problems, myRecords, today }, design] = await Promise.all([
+  const [{ me, study, members, problems, records, myRecords, today }, design] = await Promise.all([
     loadStudy(),
     getDesign(),
   ]);
@@ -21,7 +21,7 @@ export default async function RecommendationsPage() {
     today,
   });
 
-  const settings = buildRecordSettings({ study, me, members, today, design });
+  const settings = buildRecordSettings({ study, me, members, problems, records, today, design });
 
   return (
     <StudyShell
