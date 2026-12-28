@@ -1,7 +1,9 @@
 import { failure, success } from "@/lib/api-response";
 import { API_ERRORS } from "@/lib/api-error";
 import { requireStudyAdmin } from "@/lib/auth/require-study-admin";
+import { kstToday } from "@/lib/date";
 import type { Study } from "@/types/study";
+import { studyMemberRepository } from "@/lib/repositories/study-member-repository";
 import { studyRepository } from "@/lib/repositories/study-repository";
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ studyId: string }> }) {
@@ -12,14 +14,21 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ st
   if (!study) return failure(API_ERRORS.NOT_FOUND);
   const body = await request.json() as Partial<Pick<Study, "name" | "rules" | "dailyProblemCount" | "startDate" | "finalGoalDate" | "milestones" | "maxMembers" | "retryIntervalDays">>;
   if (body.name !== undefined && !body.name.trim()) return failure(API_ERRORS.INVALID_INPUT, "스터디 이름은 비워둘 수 없습니다.");
+  if (body.name && body.name.trim().length > 50) return failure(API_ERRORS.INVALID_INPUT, "스터디 이름은 50자까지 쓸 수 있습니다.");
   if (body.dailyProblemCount !== undefined && (!Number.isInteger(body.dailyProblemCount) || body.dailyProblemCount < 1)) return failure(API_ERRORS.INVALID_INPUT, "공통 문제 수는 1개 이상이어야 합니다.");
-  if (Array.isArray(body.milestones)) {
-    const today = new Date().toISOString().slice(0, 10);
-    const previous = Array.isArray(study.milestones) ? study.milestones : [];
-    const previousDates = new Set(previous.filter((item): item is { endDate: string } => typeof item === "object" && item !== null && "endDate" in item).map((item) => item.endDate));
-    const changedPast = body.milestones.some((item) => typeof item === "object" && item !== null && "endDate" in item && previousDates.has(String(item.endDate)) && String(item.endDate) < today);
-    if (changedPast) return failure(API_ERRORS.INVALID_INPUT, "이미 지난 소목표 구간은 수정할 수 없습니다.");
+  if (Array.isArray(body.milestones) && Array.isArray(study.milestones)) {
+    // 이미 끝난 주기는 날짜와 개수가 그대로여야 합니다.
+    const past = (milestones: unknown) => {
+      const items = Array.isArray(milestones) ? (milestones as NonNullable<Study["milestones"]>) : [];
+      return JSON.stringify(items.filter(({ endDate }) => endDate < kstToday()).map(({ endDate, problemCount, commonProblemCount }) => [endDate, problemCount, commonProblemCount]));
+    };
+    if (past(body.milestones) !== past(study.milestones)) return failure(API_ERRORS.INVALID_INPUT, "이미 지난 소목표 구간은 수정할 수 없습니다.");
   }
-  const updated = await studyRepository.updateSettings(studyId, { ...body, name: body.name?.trim() ?? study.name });
+  if (body.maxMembers !== undefined) {
+    const members = await studyMemberRepository.findActiveByStudyId(studyId);
+    if (body.maxMembers < members.length) return failure(API_ERRORS.INVALID_INPUT, `지금 멤버가 ${members.length}명이라 그보다 적게 정할 수 없습니다.`);
+  }
+  // 시작날짜는 정한 적이 없을 때만 저장합니다.
+  const updated = await studyRepository.updateSettings(studyId, { name: body.name?.trim(), rules: body.rules, dailyProblemCount: body.dailyProblemCount, startDate: study.startDate ? undefined : body.startDate, finalGoalDate: body.finalGoalDate, milestones: body.milestones, maxMembers: body.maxMembers, retryIntervalDays: body.retryIntervalDays });
   return success(updated);
 }

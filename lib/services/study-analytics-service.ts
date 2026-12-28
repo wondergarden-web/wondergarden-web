@@ -1,14 +1,13 @@
+import { addDays } from "@/features/study/date";
+import { findRetries } from "@/features/study/my-progress";
+import { kstToday } from "@/lib/date";
+import { studyRepository } from "@/lib/repositories/study-repository";
 import { problemRepository } from "@/lib/repositories/problem-repository";
 import { studyMemberRepository } from "@/lib/repositories/study-member-repository";
 import { studyRecordRepository } from "@/lib/repositories/study-record-repository";
 import { calculateMemberScore } from "@/lib/scoring/calculate-member-score";
 import { calculateTerritoryArea } from "@/lib/scoring/calculate-territory-area";
 import { recommendationRepository } from "@/lib/repositories/recommendation-repository";
-
-function kstDate(offsetDays = 0) {
-  const now = new Date(Date.now() + offsetDays * 86400000);
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(now);
-}
 
 export async function getRankings(studyId: string) {
   const [members, records, problems] = await Promise.all([studyMemberRepository.findActiveMembersAsDomain(studyId), studyRecordRepository.findByStudyId(studyId), problemRepository.findByStudyId(studyId)]);
@@ -18,16 +17,18 @@ export async function getTerritory(studyId: string) {
   const [members, records, problems] = await Promise.all([studyMemberRepository.findActiveMembersAsDomain(studyId), studyRecordRepository.findByStudyId(studyId), problemRepository.findByStudyId(studyId)]);
   return members.map((member) => ({ member, area: calculateTerritoryArea(member, records, problems) }));
 }
+/** 오늘까지 다시 풀 문제. 화면의 다시 풀기 목록과 같은 계산을 씁니다. */
 export async function getRecommendations(studyId: string, memberId: string) {
-  const [records, problems, deferrals] = await Promise.all([studyRecordRepository.findByStudyId(studyId), problemRepository.findByStudyId(studyId), recommendationRepository.findForMember(studyId, memberId)]);
-  const ids = new Set(records.filter((record) => record.memberId === memberId && ["AI_HELP", "LOW_CONFIDENCE", "NEED_MORE_PRACTICE"].includes(record.studyLevel)).map((record) => record.problemId));
-  const today = kstDate();
-  const deferredToday = new Set(deferrals.filter((item) => item.deferredUntil > today).map((item) => item.problemId));
-  return problems.filter((problem) => ids.has(problem.id) && !deferredToday.has(problem.id));
+  const [study, records, problems, deferrals] = await Promise.all([studyRepository.findById(studyId), studyRecordRepository.findByStudyId(studyId), problemRepository.findByStudyId(studyId), recommendationRepository.findForMember(studyId, memberId)]);
+  const plan = Object.fromEntries(deferrals.map((item) => [item.problemId, item.deferredUntil]));
+  const mine = records.filter((record) => record.memberId === memberId);
+  return findRetries(problems, mine, kstToday(), study?.retryIntervalDays || null, plan)
+    .filter(({ group }) => group === "late" || group === "today")
+    .map(({ problem }) => problem);
 }
 
 export async function deferRecommendationUntilTomorrow(studyId: string, memberId: string, problemId: string) {
-  return deferRecommendationUntil(studyId, memberId, problemId, kstDate(1));
+  return deferRecommendationUntil(studyId, memberId, problemId, addDays(kstToday(), 1));
 }
 
 export async function deferRecommendationUntil(studyId: string, memberId: string, problemId: string, deferredUntil: string) {
