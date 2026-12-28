@@ -1,20 +1,18 @@
-import { auth } from "@/auth";
-import { readData } from "@/lib/github/data-repository";
+import { requireUser } from "@/lib/auth/require-user";
 import { failure, success } from "@/lib/api-response";
 import { API_ERRORS } from "@/lib/api-error";
-import type { Member, Study } from "@/types/study";
 import { requireStudyAdmin } from "@/lib/auth/require-study-admin";
 import { studyRepository } from "@/lib/repositories/study-repository";
+import { studyMemberRepository } from "@/lib/repositories/study-member-repository";
 
 // 현재 로그인 사용자가 속한 스터디만 조회하기
 export async function GET(_: Request, { params }: { params: Promise<{ studyId: string }> }) {
-  const session = await auth();
-  if (!session?.user?.id) return failure(API_ERRORS.UNAUTHORIZED);
+  const result = await requireUser();
+  if ("error" in result) return result.error;
   const { studyId } = await params;
-  const members = await readData<Member[]>("members.json", []);
-  const member = members.find((item) => item.githubId === session.user.id && item.studyId === studyId && item.status === "ACTIVE");
+  const member = await studyMemberRepository.findActiveMembership(result.user.id, studyId);
   if (!member) return failure(API_ERRORS.FORBIDDEN, "가입된 스터디만 조회할 수 있습니다.");
-  const study = await readData<Study | null>(`studies/${studyId}.json`, null);
+  const study = await studyRepository.findById(studyId);
   if (!study) return failure(API_ERRORS.NOT_FOUND);
   return success({ study, member });
 }

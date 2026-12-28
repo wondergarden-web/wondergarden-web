@@ -20,7 +20,7 @@ function insets({ width }: { width: number }) {
 }
 
 /** 수채화 숲 지도 위에서 멤버마다 덤불이 번지는 메인 화면입니다. */
-export function BaseGarden({ studyName, month, today, members, me, progress }: GardenProps) {
+export function BaseGarden({ studyId, studyName, month, today, members, me, progress }: GardenProps) {
   const season = useSeason(members, today);
   const { remaining, todayProblems, retryCount } = progress;
   const href = recordHref(progress);
@@ -73,7 +73,7 @@ export function BaseGarden({ studyName, month, today, members, me, progress }: G
         </Card>
         <Card>
           <h2 className="mb-3 text-heading">{month}월 인증</h2>
-          <MonthCalendar calendar={progress.calendar} />
+          <MonthCalendar studyId={studyId} calendar={progress.calendar} />
         </Card>
       </aside>
     </main>

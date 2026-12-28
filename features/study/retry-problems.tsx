@@ -10,6 +10,7 @@ import type { MonthCalendar as Calendar, RetryGroup, RetryItem } from "./my-prog
 import { RecordForm } from "./record-form";
 import { levelLabel } from "./study-level";
 import { toWebUrl } from "./url";
+import { postJson } from "./post-json";
 
 const SECTIONS: { title: string; groups: RetryGroup[] }[] = [
   { title: "밀린 문제", groups: ["late"] },
@@ -52,7 +53,7 @@ export function RetryProblems({ studyId, calendar, retries }: RetryProblemsProps
         </p>
         <section className="calendar-sheet mt-8 max-w-md">
           <h2 className="mb-2 text-heading">{calendar.month}월 인증</h2>
-          <MonthCalendar calendar={calendar} />
+          <MonthCalendar studyId={studyId} calendar={calendar} />
         </section>
       </div>
 
@@ -68,7 +69,7 @@ export function RetryProblems({ studyId, calendar, retries }: RetryProblemsProps
           return (
             <PagedList key={title} title={title}>
               {rows.map((item) => (
-                <RetryRow key={item.problem.id} item={item} onStart={() => setSelected(item)} />
+                <RetryRow key={item.problem.id} studyId={studyId} item={item} onStart={() => setSelected(item)} />
               ))}
             </PagedList>
           );
@@ -91,7 +92,7 @@ export function RetryProblems({ studyId, calendar, retries }: RetryProblemsProps
   );
 }
 
-function RetryRow({ item, onStart }: { item: RetryItem; onStart: () => void }) {
+function RetryRow({ studyId, item, onStart }: { studyId: string; item: RetryItem; onStart: () => void }) {
   const { problem, studyLevel, group } = item;
   const isDue = group === "late" || group === "today";
 
@@ -117,9 +118,41 @@ function RetryRow({ item, onStart }: { item: RetryItem; onStart: () => void }) {
         <Button variant={isDue ? "primary" : "secondary"} onClick={onStart} className="ml-1">
           {group === "upcoming" ? "미리 풀기" : "다시 풀기"}
         </Button>
+        <DeferButton studyId={studyId} problemId={item.problem.id} />
+        <ReplaceButton studyId={studyId} problemId={item.problem.id} />
       </div>
     </li>
   );
+}
+
+function DeferButton({ studyId, problemId }: { studyId: string; problemId: string }) {
+  const [date, setDate] = useState("");
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  async function defer(targetDate = date || tomorrow) {
+    setSaving(true);
+    const result = await postJson(`/api/studies/${studyId}/recommendations/${problemId}/defer`, { deferredUntil: targetDate });
+    setSaving(false);
+    if (result.error === null) window.location.reload();
+  }
+  return open ? (
+    <span className="flex items-center gap-1">
+      <input type="date" min={tomorrow} value={date} onChange={(event) => setDate(event.target.value)} className="min-h-10 rounded-button border border-outline bg-transparent px-2 text-caption" />
+      <Button variant="secondary" onClick={() => void defer()} disabled={saving}>{saving ? "저장 중" : "미루기"}</Button>
+    </span>
+  ) : <span className="flex items-center gap-1"><Button variant="secondary" onClick={() => void defer()} disabled={saving}>내일로 미루기</Button><Button variant="secondary" onClick={() => setOpen(true)}>날짜 고르기</Button></span>;
+}
+
+function ReplaceButton({ studyId, problemId }: { studyId: string; problemId: string }) {
+  const [saving, setSaving] = useState(false);
+  async function replace() {
+    setSaving(true);
+    const result = await postJson(`/api/studies/${studyId}/recommendations/${problemId}/replace`, {});
+    setSaving(false);
+    if (result.error === null) window.location.reload();
+  }
+  return <Button variant="secondary" onClick={replace} disabled={saving}>{saving ? "찾는 중" : "다른 문제로 바꾸기"}</Button>;
 }
 
 function dueLabel({ group, daysLeft, dueDate }: RetryItem) {

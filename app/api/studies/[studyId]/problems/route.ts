@@ -11,11 +11,13 @@ async function activeMember(studyId: string) {
   return { user: result.user, member: result.member };
 }
 
-export async function GET(_: Request, { params }: { params: Promise<{ studyId: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ studyId: string }> }) {
   const { studyId } = await params;
   const result = await activeMember(studyId);
   if ("error" in result) return result.error;
-  return success(await problemRepository.findByStudyId(studyId));
+  const date = new URL(request.url).searchParams.get("date");
+  const problems = await problemRepository.findByStudyId(studyId);
+  return success(date ? problems.filter((problem) => problem.date === date) : problems);
 }
 
 export async function POST(request: Request, { params }: { params: Promise<{ studyId: string }> }) {

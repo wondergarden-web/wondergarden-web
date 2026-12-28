@@ -33,6 +33,8 @@ export function ProblemDetail({ studyId, problemId }: Props) {
         <h1 className="mt-2 text-display break-words">{data.problem.title}</h1>
       </div>
       <div className="flex flex-wrap gap-2">
+        {data.problem.platform && <span className="rounded-full bg-soft px-3 py-1 text-caption">{data.problem.platform}</span>}
+        {data.problem.difficulty && <span className="rounded-full bg-soft px-3 py-1 text-caption">난이도 {data.problem.difficulty}</span>}
         {data.problem.algorithmTypes.map((type) => <span key={type} className="rounded-full bg-soft px-3 py-1 text-caption">{type}</span>)}
       </div>
       {url && <a href={url} target="_blank" rel="noreferrer" className={buttonClass("primary", "w-fit")}>문제 페이지 열기</a>}
