@@ -12,6 +12,7 @@ type NavItem = { id: string; label: string; href: Route | null; adminOnly?: bool
 const ITEMS: NavItem[] = [
   { id: "garden", label: "정원", href: "/study" },
   { id: "today", label: "문제 인증", href: "/study/problems/today" },
+  { id: "problem-new", label: "문제 등록", href: "/study/problems/new" },
   { id: "retry", label: "다시 풀기", href: "/study/recommendations" },
   { id: "notifications", label: "알림", href: "/study/notifications" },
   { id: "rules", label: "규칙", href: "/study/rules" },
