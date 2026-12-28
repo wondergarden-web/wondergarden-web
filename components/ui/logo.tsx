@@ -10,7 +10,13 @@ const LEAVES = [
 /** 원더가든 로고. 한 잎만 색이 다른 네잎클로버입니다. 색은 디자인마다 app/designs에서 정합니다. */
 export function Logo({ size = 64 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden>
+    <svg
+      width={`${size / 16}rem`}
+      height={`${size / 16}rem`}
+      viewBox="0 0 64 64"
+      fill="none"
+      aria-hidden
+    >
       <g strokeLinecap="round" strokeLinejoin="round">
         <path
           d="M32.8 38.2C34.3 46 38.2 52.3 44.5 57.8"

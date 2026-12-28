@@ -14,7 +14,7 @@ type NotificationListProps = { todo: Notification[]; news: Notification[] };
 export function NotificationList({ todo, news }: NotificationListProps) {
   return (
     <div className="workspace workspace-wide">
-      <header className="workspace-side">
+      <header className="workspace-head">
         <h1 className="text-title">
           {todo.length > 0 ? (
             <>
@@ -73,8 +73,8 @@ function Group({ title, items, empty, isTodo = false }: GroupProps) {
 function Icon({ path }: { path: ReactNode }) {
   return (
     <svg
-      width="24"
-      height="24"
+      width="1.5rem"
+      height="1.5rem"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

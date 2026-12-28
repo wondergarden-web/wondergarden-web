@@ -53,7 +53,7 @@ export function MemberManagement({ studyId, members, isAdmin }: MemberManagement
               </span>
             </Link>
             {isAdmin && member.role !== "ADMIN" && (
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2 whitespace-nowrap">
                 <Button
                   variant="secondary"
                   disabled={isBusy}

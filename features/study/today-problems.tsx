@@ -20,12 +20,11 @@ import { saveDates } from "./save-dates";
 import { RecordForm } from "./record-form";
 import { RecordSummary } from "./record-summary";
 
-const ADD_BUTTON = "flex flex-1 items-center justify-center gap-1.5 px-3";
+const ADD_BUTTON = "flex flex-1 items-center justify-center gap-1.5 px-3 whitespace-nowrap";
 
 type TodayProblemsProps = {
   studyId: string;
   myId: string;
-  isAdmin: boolean;
   today: string;
   /** 처음에 보여 줄 날과, 그날이 들어 있는 주기 */
   initialDate: string;
@@ -41,6 +40,8 @@ type TodayProblemsProps = {
   problems: Problem[];
   records: StudyRecord[];
   initialProblemId?: string;
+  /** 처음부터 공통 문제 등록 칸을 엽니다. */
+  isAddingCommon?: boolean;
 };
 
 // 저장 직후 서버 데이터가 아직 갱신되지 않았어도 방금 저장한 것이 보이도록 합칩니다.
@@ -50,12 +51,14 @@ function mergeById<T extends { id: string }>(saved: T[], added: T[]) {
 }
 
 export function TodayProblems(props: TodayProblemsProps) {
-  const { studyId, myId, isAdmin, today, period, periods, settings, solvers } = props;
+  const { studyId, myId, today, period, periods, settings, solvers } = props;
   const router = useRouter();
   const [addedProblems, setAddedProblems] = useState<Problem[]>([]);
   const [addedRecords, setAddedRecords] = useState<StudyRecord[]>([]);
   const [selectedId, setSelectedId] = useState(props.initialProblemId);
-  const [adding, setAdding] = useState<"common" | "personal" | null>(null);
+  const [adding, setAdding] = useState<"common" | "personal" | null>(
+    props.isAddingCommon ? "common" : null,
+  );
   const [notice, setNotice] = useState("");
   const [date, setDate] = useState(props.initialDate);
   /** 방금 옮긴 날짜. 저장하는 동안에도 화면에 바로 보입니다. */
@@ -195,68 +198,64 @@ export function TodayProblems(props: TodayProblemsProps) {
 
   return (
     <div className="workspace">
-      <div className="workspace-side workspace-flat">
-        <h1 className="order-1 title-line text-title">
-          {renderTitle(todayCommon.length, remaining)}
-        </h1>
-        <div className="order-3 workspace-list">
-          <h2 className="mb-3 text-heading">
+      <header className="workspace-head">
+        <h1 className="text-title">{renderTitle(todayCommon.length, remaining)}</h1>
+      </header>
+      <div className="min-w-0 max-[56rem]:order-2">
+        <div className="workspace-label">
+          <h2 className="text-heading">
             {dates.length > 0 ? `${weekdayOf(date)}요일` : date === today ? "오늘" : dayLabel(date)}{" "}
             문제 {listed.length}개
           </h2>
-          {listed.length === 0 && (
-            <p className="text-caption text-muted">
-              {isAdmin ? "이날 풀 문제를 등록해 주세요." : "이날은 아직 풀 문제가 없어요."}
-            </p>
-          )}
-          <ul className="grid gap-3">
-            {listed.map((problem) => (
-              <ProblemCard
-                key={problem.id}
-                problem={problem}
-                isDone={myRecords.has(problem.id)}
-                isSelected={!adding && problem.id === selected?.id}
-                solvers={[
-                  ...new Set(
-                    records
-                      .filter(
-                        ({ problemId, memberId }) => problemId === problem.id && solvers[memberId],
-                      )
-                      .map(({ memberId }) => solvers[memberId]),
-                  ),
-                ]}
-                actions={actionsOf(problem)}
-                onSelect={() => {
-                  setSelectedId(problem.id);
-                  setAdding(null);
-                  revealPanel();
-                }}
-              />
-            ))}
-          </ul>
-          {notice && (
-            <p role="status" className="mt-4 text-caption">
-              {notice}
-            </p>
-          )}
-          <div className="mt-3 flex gap-3">
-            {isAdmin && (
-              <Button onClick={() => openForm("common")} className={ADD_BUTTON}>
-                <PlusIcon />
-                공통 문제 등록
-              </Button>
-            )}
-            <Button onClick={() => openForm("personal")} className={ADD_BUTTON}>
-              <PlusIcon />
-              개인 문제 추가
-            </Button>
-          </div>
+        </div>
+        {listed.length === 0 && (
+          <p className="text-caption text-muted">이날은 아직 배정된 문제가 없어요.</p>
+        )}
+        <ul className="grid gap-3">
+          {listed.map((problem) => (
+            <ProblemCard
+              key={problem.id}
+              problem={problem}
+              isDone={myRecords.has(problem.id)}
+              isSelected={!adding && problem.id === selected?.id}
+              solvers={[
+                ...new Set(
+                  records
+                    .filter(
+                      ({ problemId, memberId }) => problemId === problem.id && solvers[memberId],
+                    )
+                    .map(({ memberId }) => solvers[memberId]),
+                ),
+              ]}
+              actions={actionsOf(problem)}
+              onSelect={() => {
+                setSelectedId(problem.id);
+                setAdding(null);
+                revealPanel();
+              }}
+            />
+          ))}
+        </ul>
+        {notice && (
+          <p role="status" className="mt-4 text-caption">
+            {notice}
+          </p>
+        )}
+        <div className="mt-3 flex flex-wrap gap-3">
+          <Button onClick={() => openForm("common")} className={ADD_BUTTON}>
+            <PlusIcon />
+            공통 문제 등록
+          </Button>
+          <Button onClick={() => openForm("personal")} className={ADD_BUTTON}>
+            <PlusIcon />
+            개인 문제 추가
+          </Button>
         </div>
       </div>
 
-      <div className="workspace-below workspace-flat">
+      <div className="workspace-flat">
         {dates.length > 0 && (
-          <div className="order-2 mb-5 min-w-0">
+          <div className="mb-5 min-w-0 max-[56rem]:order-1 max-[56rem]:mb-0">
             <DayStrip
               title={isCurrent ? "이번 주기" : period?.name}
               dates={dates}
@@ -276,7 +275,7 @@ export function TodayProblems(props: TodayProblemsProps) {
         <section
           ref={panelRef}
           aria-label={adding ? "문제 추가" : "풀이 기록"}
-          className="workspace-sheet order-4 scroll-mt-4 rounded-card surface p-6 shadow-float sm:p-8"
+          className="workspace-sheet scroll-mt-4 rounded-card surface p-6 shadow-float max-[56rem]:order-3 sm:p-8"
         >
           {adding === "common" ? (
             <CommonProblemForm

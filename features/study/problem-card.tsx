@@ -48,7 +48,7 @@ export function ProblemCard(props: ProblemCardProps) {
             aria-label={`${problem.title} 문제 페이지 열기`}
             className="relative -m-2.5 grid size-11 shrink-0 place-items-center rounded-full hover:bg-soft"
           >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <svg width="1.375rem" height="1.375rem" viewBox="0 0 24 24" fill="none" aria-hidden>
               <path
                 d="M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9"
                 stroke="currentColor"

@@ -25,7 +25,7 @@ export function PagedList({ title, pageSize = 3, children }: PagedListProps) {
 
   return (
     <section className="@container min-w-0">
-      <div className="mb-1 flex min-h-10 items-center justify-between gap-3">
+      <div className="workspace-label">
         <h2 className="text-heading">
           {title} <span className="text-caption text-muted">{children.length}</span>
         </h2>
@@ -92,8 +92,8 @@ function PageButton({ label, path, disabled, onClick }: PageButtonProps) {
       className="grid size-10 place-items-center rounded-full disabled:opacity-30"
     >
       <svg
-        width="20"
-        height="20"
+        width="1.25rem"
+        height="1.25rem"
         viewBox="0 0 16 16"
         fill="none"
         stroke="currentColor"

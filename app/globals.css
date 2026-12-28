@@ -220,19 +220,25 @@
   }
 }
 
-/* 메뉴 */
+/* 메뉴. 넓은 화면은 오른쪽 위 버튼 옆, 좁은 화면은 맨 아래에 늘 같은 자리로 둡니다. */
 @utility app-nav {
-  width: 100%;
-  height: 3.5rem;
-  font-size: 1.1875rem;
+  position: absolute;
+  top: var(--menu-top);
+  right: calc(var(--menu-right) + 7.5rem);
+  z-index: 48;
+  width: 21rem;
+  height: 3rem;
+  border: var(--outline-width) solid var(--color-primary);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
+  font-size: 1.0625rem;
 
-  /* 방장은 칸이 하나 더 있습니다. */
-  &:has(.slide-button-cell:nth-child(4)) {
-    font-size: 1rem;
-  }
-
-  @media (width < 40rem) {
-    font-size: 1rem;
+  @media (width < 56rem) {
+    position: fixed;
+    inset: auto 0.75rem 0.75rem;
+    width: auto;
+    height: 3.5rem;
   }
 }
 
@@ -275,44 +281,40 @@
   }
 }
 
-/* 왼쪽 목록과 오른쪽 판으로 나뉜 작업 화면 */
+/* 제목 아래에 왼쪽 목록과 오른쪽 판을 나란히 놓는 작업 화면. 두 칸은 같은 높이에서 시작합니다. */
 @utility workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 2rem;
+  gap: 1.5rem;
   align-items: start;
 
   @media (width >= 56rem) {
     grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
-    gap: 3rem;
+    gap: 1.25rem 3rem;
   }
 }
 
-/* 넓은 화면에서는 한 덩어리, 좁은 화면에서는 풀어서 order 순서대로 놓습니다. */
+/* 두 칸 위에 걸치는 제목 */
+@utility workspace-head {
+  grid-column: 1 / -1;
+}
+
+/* 두 칸의 맨 위 제목 줄. 높이가 같아야 그 아래 상자가 일자로 맞습니다. */
+@utility workspace-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+  margin-bottom: 0.375rem;
+}
+
+/* 좁은 화면에서는 칸을 풀어서 order 순서대로 놓습니다. */
 @utility workspace-flat {
   min-width: 0;
 
   @media (width < 56rem) {
     display: contents;
-  }
-}
-
-/* 제목 아래에 놓는 목록 */
-@utility workspace-list {
-  min-width: 0;
-
-  @media (width >= 56rem) {
-    margin-top: 2rem;
-  }
-}
-
-/* 넓은 화면의 제목. 아래 칸보다 길어도 오른쪽 위 빈 곳으로 한 줄로 이어집니다. */
-@utility title-line {
-  @media (width >= 56rem) {
-    [data-design]:not([data-design="note"]) & {
-      width: max-content;
-      white-space: nowrap;
-    }
   }
 }
 
@@ -359,20 +361,10 @@
   transform: translateX(-50%);
 }
 
-/* 왼쪽 위 제목과 오른쪽 위 버튼 아래에서 판이 시작합니다. */
-@utility workspace-below {
-  @media (width >= 56rem) {
-    [data-design]:not([data-design="note"]) & {
-      margin-top: 4.25rem;
-    }
-  }
-}
-
 /* 제목 아래로 판이 넓게 놓이는 작업 화면. 노트는 스프링을 피해 두 쪽으로 나눈 그대로 둡니다. */
 @utility workspace-wide {
   [data-design]:not([data-design="note"]) & {
     grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
   }
 }
 
@@ -400,7 +392,7 @@
     flex: 0 0 100%;
     min-width: 0;
     /* 카드 그림자가 잘리지 않을 만큼 비워 둡니다. */
-    padding: 2px 8px 9px 2px;
+    padding: 0 8px 9px 0;
     scroll-snap-align: start;
   }
 }
@@ -415,17 +407,24 @@
   background: none;
   cursor: pointer;
 
+  /* 오늘(--at)까지는 진하게, 그 뒤는 예상이라 흐리게 보여 줍니다. */
+  --today: calc(12px + (100% - 24px) * var(--at));
+
   &::-webkit-slider-runnable-track {
     height: 12px;
     border-radius: 9px;
-    background: linear-gradient(90deg, #cfe3a0, #8fbf6a);
+    background:
+      linear-gradient(90deg, transparent var(--today), var(--season-rest, #fffdf7bf) var(--today)),
+      linear-gradient(90deg, #cfe3a0, #8fbf6a);
     border: 2px solid var(--color-outline);
   }
 
   &::-moz-range-track {
     height: 12px;
     border-radius: 9px;
-    background: linear-gradient(90deg, #cfe3a0, #8fbf6a);
+    background:
+      linear-gradient(90deg, transparent var(--today), var(--season-rest, #fffdf7bf) var(--today)),
+      linear-gradient(90deg, #cfe3a0, #8fbf6a);
     border: 2px solid var(--color-outline);
   }
 

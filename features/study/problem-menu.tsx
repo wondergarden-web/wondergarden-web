@@ -80,7 +80,14 @@ export function ProblemMenu({ title, problemId, actions }: ProblemMenuProps) {
 
 function Icon({ path, width = 2.2 }: { path: string; width?: number }): ReactNode {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0">
+    <svg
+      width="1.375rem"
+      height="1.375rem"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden
+      className="shrink-0"
+    >
       <path
         d={path}
         stroke="currentColor"

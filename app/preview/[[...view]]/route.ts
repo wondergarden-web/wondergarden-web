@@ -3,12 +3,13 @@ import { PREVIEW_COOKIE } from "@/features/preview/preview-cookie";
 import { isPreviewAllowed } from "@/features/preview/preview-store";
 
 // 주소 뒤에 붙이는 이름과 열리는 화면
-const VIEWS: Record<string, { path: string; role?: "admin" }> = {
+const VIEWS: Record<string, { path: string; role?: "admin" | "empty" }> = {
   "": { path: "/study" },
   admin: { path: "/study", role: "admin" },
+  // 아직 문제가 하나도 없는 스터디
+  empty: { path: "/study", role: "empty" },
   problems: { path: "/study/problems/today" },
   "admin/problems": { path: "/study/problems/today", role: "admin" },
-  ranking: { path: "/study/ranking" },
   notifications: { path: "/study/notifications" },
   retry: { path: "/study/recommendations" },
   new: { path: "/onboarding/study", role: "admin" },

@@ -37,7 +37,7 @@ export function LikeButton({ studyId, recordId }: { studyId: string; recordId: s
       onClick={toggle}
       className="flex min-h-11 w-fit items-center gap-2 rounded-full border-(length:--outline-width) border-outline surface px-4 font-bold hover:bg-soft aria-pressed:border-pick aria-pressed:bg-soft"
     >
-      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden>
+      <svg width="1.25rem" height="1.25rem" viewBox="0 0 24 24" aria-hidden>
         <path
           d="M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.1-8.5 11.2-8.5 11.2Z"
           fill={likes.likedByMe ? "currentColor" : "none"}

@@ -8,7 +8,7 @@
   --ink-muted: #6d6340;
   --outline-width: 3px;
   --bark: #5c4844;
-  --lime: #8ef04a;
+  --lime: #86d151;
 
   --grove-image: linear-gradient(#4a3a38, #4a3a38);
   --logo-heart: #d8452f;
@@ -94,23 +94,11 @@
     @media (width >= 56rem) {
       padding-inline: 3.375rem;
     }
-
-    & > .app-nav {
-      margin-top: auto;
-
-      /* 목록이 길어도 메뉴는 늘 화면 안에 둡니다. */
-      @media (width >= 56rem) {
-        position: sticky;
-        bottom: calc(var(--switch-height) + 1.75rem);
-      }
-    }
   }
 
   & .app-nav {
-    max-width: 24rem;
-    border-radius: 1.125rem;
-    box-shadow: 6px 7px 0 #2a1f1f;
-    font-weight: 800;
+    border-color: var(--bark);
+    color: var(--color-surface);
 
     & .slide-button {
       background: var(--bark);
@@ -143,12 +131,24 @@
   & .season-range {
     &::-webkit-slider-runnable-track {
       height: 12px;
-      background: var(--color-outline);
+      background:
+        linear-gradient(
+          90deg,
+          transparent var(--today),
+          var(--season-rest, #fffdf7bf) var(--today)
+        ),
+        linear-gradient(var(--color-outline), var(--color-outline));
     }
 
     &::-moz-range-track {
       height: 12px;
-      background: var(--color-outline);
+      background:
+        linear-gradient(
+          90deg,
+          transparent var(--today),
+          var(--season-rest, #fffdf7bf) var(--today)
+        ),
+        linear-gradient(var(--color-outline), var(--color-outline));
     }
 
     &::-webkit-slider-thumb {

@@ -57,7 +57,6 @@ export function ProblemForm({ studyId, registered, onSaved, onCancel }: ProblemF
       <h2 className="text-heading">문제 추가</h2>
       <div className="segment">
         <SlideButton
-          name="problem-mode"
           items={MODES}
           index={mode}
           onPick={setMode}

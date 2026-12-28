@@ -21,12 +21,14 @@ export function isPreviewAllowed() {
   return process.env.NODE_ENV === "development";
 }
 
-/** 미리보기 중이면 예시 멤버의 id, 아니면 null입니다. */
-export async function getPreviewUserId() {
+/** 미리보기 중이면 예시 멤버의 id와 데이터, 아니면 null입니다. */
+export async function getPreview() {
   if (!isPreviewAllowed()) return null;
   const role = (await cookies()).get(PREVIEW_COOKIE)?.value;
   if (!role) return null;
-  return role === "admin" ? ADMIN_ID : MEMBER_ID;
+  const isEmpty = role === "empty";
+  const store = (holder.previewStores ??= [createStore(), createEmptyStore()])[isEmpty ? 1 : 0];
+  return { userId: role === "admin" ? ADMIN_ID : MEMBER_ID, store };
 }
 
 const STUDY_ID = "preview";
@@ -143,8 +145,9 @@ function createStore(): PreviewStore {
 }
 
 // 개발 서버가 파일을 다시 읽어도 기록이 남도록 전역에 둡니다. 서버를 끄면 처음으로 돌아갑니다.
-const holder = globalThis as typeof globalThis & { previewStore?: PreviewStore };
-
-export function getPreviewStore(): PreviewStore {
-  return (holder.previewStore ??= createStore());
+/** 아직 문제가 하나도 없는 스터디 */
+function createEmptyStore(): PreviewStore {
+  return { ...createStore(), problems: [], records: [] };
 }
+
+const holder = globalThis as typeof globalThis & { previewStores?: PreviewStore[] };

@@ -120,8 +120,8 @@ export function RetryProblems({ studyId, calendar, retries, plan, settings }: Re
 
   return (
     <div className="workspace">
-      <div className="workspace-side">
-        <h1 className="title-line text-title">
+      <header className="workspace-head">
+        <h1 className="text-title">
           {dueCount > 0 ? (
             <>
               다시 피울 문제가 <br className="title-break" />
@@ -134,23 +134,20 @@ export function RetryProblems({ studyId, calendar, retries, plan, settings }: Re
             </>
           )}
         </h1>
-        <p className="mt-4 text-muted">
+        <p className="mt-2 text-muted">
           {settings.retryAfterDays === null ? (
             "이 스터디는 다시 풀기 추천을 쓰지 않아요."
           ) : (
             <>
-              AI 도움을 받았거나 관련 문제를 더 풀어봐야 하는 문제는
-              <br />
+              AI 도움을 받았거나 관련 문제를 더 풀어봐야 하는 문제는 <br className="title-break" />
               {settings.retryAfterDays}일 뒤에 다시 추천됩니다.
             </>
           )}
         </p>
-        <section className="calendar-sheet mt-8 max-w-md">
-          <MonthCalendar calendar={calendar} />
-        </section>
-      </div>
+      </header>
+      <MonthCalendar calendar={calendar} sheetClass="calendar-sheet" />
 
-      <div ref={listRef} className="@container workspace-below grid gap-6">
+      <div ref={listRef} className="@container grid gap-6">
         {items.length === 0 && (
           <p className="rounded-card surface p-8 text-center text-muted">
             아직 다시 풀 문제가 없어요. 문제를 기록하면 여기에 모여요.
@@ -243,10 +240,10 @@ function RetryRow({ item, actions, onStart }: RetryRowProps) {
 
   return (
     <li
-      className={`flex items-center gap-4 rounded-card border-(length:--outline-width) border-outline surface px-5 py-3 ${group === "late" ? "shadow-(--shadow-late)" : ""}`}
+      className={`flex items-center gap-4 rounded-card border-(length:--outline-width) border-outline surface px-5 py-3 @max-xs:flex-wrap ${group === "late" ? "shadow-(--shadow-late)" : ""}`}
     >
-      {/* 자리가 좁으면 태그가 글자 아래로 내려갑니다. */}
-      <div className="flex min-w-0 flex-1 flex-col gap-2 @xl:flex-row @xl:items-center @xl:gap-4">
+      {/* 자리가 좁으면 태그가 글자 아래로, 더 좁으면 버튼도 맨 아래로 내려갑니다. */}
+      <div className="flex min-w-0 flex-1 flex-col gap-2 @max-xs:basis-2/3 @xl:flex-row @xl:items-center @xl:gap-4">
         <div className="min-w-0 flex-1">
           <h3
             className="text-[1.25rem] leading-snug font-bold break-words @xl:truncate"
@@ -268,7 +265,11 @@ function RetryRow({ item, actions, onStart }: RetryRowProps) {
           )}
         </div>
       </div>
-      <Button variant={isDue ? "primary" : "secondary"} onClick={onStart} className="shrink-0">
+      <Button
+        variant={isDue ? "primary" : "secondary"}
+        onClick={onStart}
+        className="shrink-0 @max-xs:order-last @max-xs:w-full"
+      >
         {group === "upcoming" ? "미리 풀기" : "다시 풀기"}
       </Button>
       <ProblemMenu title={problem.title} problemId={problem.id} actions={actions} />

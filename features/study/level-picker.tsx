@@ -30,8 +30,8 @@ export function LevelPicker({ level, retryAfterDays, onChange }: LevelPickerProp
           <span className="flex-1">{picked?.label ?? "골라 주세요"}</span>
           {picked && <LevelMark level={picked.value} size={24} />}
           <svg
-            width="18"
-            height="18"
+            width="1.125rem"
+            height="1.125rem"
             viewBox="0 0 16 16"
             fill="none"
             aria-hidden

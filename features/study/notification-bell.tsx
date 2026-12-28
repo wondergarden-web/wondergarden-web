@@ -8,7 +8,7 @@ export function NotificationBell({ count }: { count: number }) {
       aria-label={count > 0 ? `알림 ${count}개` : "알림"}
       className="design-menu-button bell-button"
     >
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <svg width="1.5rem" height="1.5rem" viewBox="0 0 24 24" fill="none" aria-hidden>
         <path
           d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 21h4"
           stroke="currentColor"

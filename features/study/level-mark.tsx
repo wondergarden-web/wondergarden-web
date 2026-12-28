@@ -38,8 +38,8 @@ export function LevelMark({ level, size = 28 }: { level: StudyLevel; size?: numb
   const { shape, stemTop } = MARKS[level];
   return (
     <svg
-      width={size}
-      height={size}
+      width={`${size / 16}rem`}
+      height={`${size / 16}rem`}
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden

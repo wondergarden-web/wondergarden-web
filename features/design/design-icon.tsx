@@ -15,7 +15,7 @@ const ICONS: Record<Design, ReactNode> = {
   // 스프링 공책
   note: (
     <>
-      <rect x="5.5" y="2.5" width="15" height="19" rx="3" fill="#1D3C73" />
+      <rect x="5.5" y="2.5" width="0.9375rem" height="1.1875rem" rx="3" fill="#1D3C73" />
       <path
         d="M11.5 8.5h5.5M11.5 12.5h5.5"
         stroke="#F29BE2"
@@ -54,7 +54,7 @@ const ICONS: Record<Design, ReactNode> = {
 /** 디자인 버전마다 다른 그림. 이름은 옆에 글자로 함께 적습니다. */
 export function DesignIcon({ design }: { design: Design }) {
   return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden>
+    <svg width="1.625rem" height="1.625rem" viewBox="0 0 24 24" fill="none" aria-hidden>
       {ICONS[design]}
     </svg>
   );

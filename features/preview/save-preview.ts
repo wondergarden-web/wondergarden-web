@@ -2,13 +2,13 @@
 
 import { toKstDate } from "@/features/study/date";
 import type { Problem, Study, StudyRecord } from "@/types/study";
-import { getPreviewStore, getPreviewUserId } from "./preview-store";
+import { getPreview } from "./preview-store";
 
 /** 미리보기에서 저장한 문제와 기록을 서버 메모리에만 담아 둡니다. */
 export async function savePreview(url: string, body: unknown): Promise<unknown> {
-  const userId = await getPreviewUserId();
-  if (!userId) throw new Error("미리보기에서만 쓸 수 있습니다.");
-  const store = getPreviewStore();
+  const preview = await getPreview();
+  if (!preview) throw new Error("미리보기에서만 쓸 수 있습니다.");
+  const { userId, store } = preview;
   const id = crypto.randomUUID();
 
   if (url.startsWith("/api/invitations/")) return null;

@@ -1,6 +1,6 @@
 export function CastleIcon({ size = 46 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden>
+    <svg width={`${size / 16}rem`} height={`${size / 16}rem`} viewBox="0 0 64 64" aria-hidden>
       <path
         d="M12 58V32h10v26zM42 58V32h10v26zM22 58V38h20v20zM27 40V18h10v22z"
         fill="var(--castle-wall, #fff)"

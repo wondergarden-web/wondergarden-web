@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import type { CalendarDay, Calendar } from "./my-progress";
 
@@ -17,61 +17,60 @@ const STATE: Record<CalendarDay["state"], { label: string; className: string }> 
 export function MonthCalendar({
   calendar,
   titleClass = "text-heading",
-  action,
+  sheetClass,
 }: {
   calendar: Calendar;
   titleClass?: string;
-  /** 제목 줄 오른쪽 끝에 놓을 것 */
-  action?: ReactNode;
+  /** 날짜만 상자에 담을 때 그 상자의 모양. 제목은 상자 위에 놓입니다. */
+  sheetClass?: string;
 }) {
   const [index, setIndex] = useState(calendar.current);
   const { month, blanks, days } = calendar.months[index] ?? calendar.months[0];
 
   return (
     <div>
-      <div className="mb-1.5 flex items-center justify-between gap-3">
-        <div className="-my-1 flex items-center gap-1">
-          <h2 aria-live="polite" className={titleClass}>
-            {month}월 인증
-          </h2>
-          {calendar.months.length > 1 && (
-            <>
-              <MonthButton
-                label="이전 달"
-                path="M10 3 5 8l5 5"
-                disabled={index === 0}
-                onClick={() => setIndex(index - 1)}
-              />
-              <MonthButton
-                label="다음 달"
-                path="m6 3 5 5-5 5"
-                disabled={index === calendar.months.length - 1}
-                onClick={() => setIndex(index + 1)}
-              />
-            </>
-          )}
+      <div className={sheetClass ? "workspace-label" : "mb-1.5 flex items-center justify-between"}>
+        <h2 aria-live="polite" className={titleClass}>
+          {month}월 인증
+        </h2>
+        {calendar.months.length > 1 && (
+          <div className="-my-1 flex">
+            <MonthButton
+              label="이전 달"
+              path="M10 3 5 8l5 5"
+              disabled={index === 0}
+              onClick={() => setIndex(index - 1)}
+            />
+            <MonthButton
+              label="다음 달"
+              path="m6 3 5 5-5 5"
+              disabled={index === calendar.months.length - 1}
+              onClick={() => setIndex(index + 1)}
+            />
+          </div>
+        )}
+      </div>
+      <div className={sheetClass}>
+        <div aria-hidden className="grid grid-cols-7 text-center text-caption text-muted">
+          {WEEKDAYS.map((weekday) => (
+            <span key={weekday}>{weekday}</span>
+          ))}
         </div>
-        {action}
+        <ol className="mt-1 grid grid-cols-7 justify-items-center gap-y-1 text-caption">
+          {days.map(({ date, day, state }) => (
+            <li key={day} style={day === 1 ? { gridColumnStart: blanks + 1 } : undefined}>
+              <Link
+                href={`/study/problems/today?date=${date}`}
+                prefetch={false}
+                aria-label={`${month}월 ${day}일 ${STATE[state].label}`}
+                className={`grid size-8 place-items-center sm:size-9 ${STATE[state].className}`}
+              >
+                <span className="number-center">{day}</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
       </div>
-      <div aria-hidden className="grid grid-cols-7 text-center text-caption text-muted">
-        {WEEKDAYS.map((weekday) => (
-          <span key={weekday}>{weekday}</span>
-        ))}
-      </div>
-      <ol className="mt-1 grid grid-cols-7 justify-items-center gap-y-1 text-caption">
-        {days.map(({ date, day, state }) => (
-          <li key={day} style={day === 1 ? { gridColumnStart: blanks + 1 } : undefined}>
-            <Link
-              href={`/study/problems/today?date=${date}`}
-              prefetch={false}
-              aria-label={`${month}월 ${day}일 ${STATE[state].label}`}
-              className={`grid size-8 place-items-center sm:size-9 ${STATE[state].className}`}
-            >
-              <span className="number-center">{day}</span>
-            </Link>
-          </li>
-        ))}
-      </ol>
     </div>
   );
 }
@@ -88,8 +87,8 @@ function MonthButton({ label, path, disabled, onClick }: MonthButtonProps) {
       className="grid size-9 place-items-center rounded-full hover:bg-soft disabled:opacity-30"
     >
       <svg
-        width="18"
-        height="18"
+        width="1.125rem"
+        height="1.125rem"
         viewBox="0 0 16 16"
         fill="none"
         stroke="currentColor"

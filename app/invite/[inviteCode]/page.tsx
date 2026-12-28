@@ -5,7 +5,7 @@ import { auth } from "@/auth";
 import { Card } from "@/components/ui/card";
 import { getDesign } from "@/features/design/get-design";
 import { JoinCard } from "@/features/onboarding/join-card";
-import { getPreviewStore, getPreviewUserId } from "@/features/preview/preview-store";
+import { getPreview } from "@/features/preview/preview-store";
 import { studyMemberRepository } from "@/lib/repositories/study-member-repository";
 import { studyRepository } from "@/lib/repositories/study-repository";
 import { findPendingInvitation } from "@/lib/services/auth-flow-service";
@@ -17,7 +17,7 @@ type PageProps = { params: Promise<{ inviteCode: string }> };
 
 export default async function InvitePage({ params }: PageProps) {
   const { inviteCode } = await params;
-  const invite = (await getPreviewUserId()) ? getPreviewStore() : await loadInvite(inviteCode);
+  const invite = (await getPreview())?.store ?? (await loadInvite(inviteCode));
 
   if (!invite) {
     return (

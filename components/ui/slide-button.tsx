@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -13,9 +12,6 @@ import {
 /** 이만큼 움직여야 누르기가 아니라 밀기로 봅니다. */
 const DRAG_START = 6;
 
-/** 화면이 바뀌며 새로 그려져도 색칸이 이어서 움직이도록, 사라질 때의 위치를 남겨 둡니다. */
-const lastClips = new Map<string, string>();
-
 export type SlideItem = {
   id: string;
   label: string;
@@ -25,12 +21,8 @@ export type SlideItem = {
 };
 
 type SlideButtonProps = {
-  /** 화면마다 하나씩 붙이는 이름. 같은 이름끼리 위치를 이어받습니다. */
-  name: string;
   items: readonly SlideItem[];
   index: number;
-  /** 밀어서 갈 수 있는 마지막 칸 */
-  last?: number;
   onPick: (index: number) => void;
   /** 실제로 눌리는 요소. 링크나 라디오처럼 쓰임에 맞는 것을 넣습니다. */
   renderItem: (item: SlideItem, index: number, content: ReactNode) => ReactNode;
@@ -52,39 +44,20 @@ function pickEdges(items: readonly SlideItem[], at: number) {
 
 /** 누르거나 옆으로 밀어서 고르는 버튼입니다. 모양은 globals.css의 slide-button에 있습니다. */
 export function SlideButton({
-  name,
   items,
   index,
-  last = items.length - 1,
   onPick,
   renderItem,
   className = "",
 }: SlideButtonProps) {
   const count = items.length;
-  const pickRef = useRef<HTMLDivElement>(null);
   const [dragged, setDragged] = useState<number | null>(null);
   const drag = useRef<{ x: number; moved: boolean } | null>(null);
   const skipClick = useRef(false);
 
-  useLayoutEffect(() => {
-    const pick = pickRef.current;
-    if (!pick) return;
-    const from = lastClips.get(name);
-    lastClips.delete(name);
-    if (from && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      pick.animate([{ clipPath: from }, { clipPath: getComputedStyle(pick).clipPath }], {
-        duration: 300,
-        easing: "cubic-bezier(0.3, 0.9, 0.3, 1)",
-      });
-    }
-    return () => {
-      lastClips.set(name, getComputedStyle(pick).clipPath);
-    };
-  }, [name]);
-
   function positionOf(event: PointerEvent<HTMLElement>, x: number) {
     const step = event.currentTarget.clientWidth / count;
-    return Math.min(last, Math.max(0, index + (event.clientX - x) / step));
+    return Math.min(count - 1, Math.max(0, index + (event.clientX - x) / step));
   }
 
   function stop() {
@@ -153,7 +126,7 @@ export function SlideButton({
         </div>
       ))}
       {/* 고른 칸의 색을 입힌 같은 글자를 겹쳐 두고, 그 칸만큼만 잘라 보여 줍니다. */}
-      <div ref={pickRef} aria-hidden className="slide-button-pick">
+      <div aria-hidden className="slide-button-pick">
         {items.map((item) => (
           <span key={item.id} className="slide-button-item">
             {contentOf(item)}

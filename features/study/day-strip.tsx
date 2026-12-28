@@ -24,7 +24,7 @@ export function DayStrip({ title, dates, today, selected, countOf, onSelect }: D
 
   return (
     <section aria-label="날짜 고르기" className="min-w-0">
-      <div className="mb-2 flex min-h-10 items-center justify-between gap-3">
+      <div className="workspace-label">
         <h2 className="font-bold">
           <span className="max-sm:hidden">{title} </span>
           {dayLabel(dates[0])} ~ {dayLabel(dates[dates.length - 1])}
