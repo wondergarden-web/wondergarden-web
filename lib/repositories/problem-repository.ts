@@ -3,7 +3,7 @@ import type { Problem } from "@/types/study";
 
 function toProblem(row: Awaited<ReturnType<typeof prisma.problem.findFirst>>): Problem | null {
   if (!row) return null;
-  return { id: row.id, title: row.title, url: row.url, normalizedUrl: row.normalizedUrl, platform: row.platform ?? undefined, algorithmTypes: row.algorithmTypes as Problem["algorithmTypes"], difficulty: row.difficulty ?? undefined, difficultyScore: row.difficultyScore ?? undefined, isCommon: row.isCommon, createdBy: row.createdBy, date: row.date };
+  return { id: row.id, title: row.title, url: row.url, normalizedUrl: row.normalizedUrl, platform: row.platform ?? undefined, algorithmTypes: row.algorithmTypes as Problem["algorithmTypes"], difficulty: row.difficulty ?? undefined, difficultyScore: row.difficultyScore ?? undefined, isCommon: row.isCommon, createdBy: row.createdBy, date: row.date, dueDate: row.dueDate ?? row.date };
 }
 
 export const problemRepository = {
@@ -21,7 +21,7 @@ export const problemRepository = {
     return prisma.problem.count({ where: { studyId, date, isCommon: true } });
   },
   async create(studyId: string, problem: Problem) {
-    await prisma.problem.create({ data: { id: problem.id, studyId, title: problem.title, url: problem.url, normalizedUrl: problem.normalizedUrl, platform: problem.platform, algorithmTypes: problem.algorithmTypes, difficulty: problem.difficulty, difficultyScore: problem.difficultyScore, isCommon: problem.isCommon, createdBy: problem.createdBy, date: problem.date } });
+    await prisma.problem.create({ data: { id: problem.id, studyId, title: problem.title, url: problem.url, normalizedUrl: problem.normalizedUrl, platform: problem.platform, algorithmTypes: problem.algorithmTypes, difficulty: problem.difficulty, difficultyScore: problem.difficultyScore, isCommon: problem.isCommon, createdBy: problem.createdBy, date: problem.date, dueDate: problem.dueDate ?? problem.date } });
     return problem;
   },
 };
