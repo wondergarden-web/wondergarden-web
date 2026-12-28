@@ -70,18 +70,38 @@
   --shadow-pick: 0 0 0 1px var(--color-primary), 0 6px 16px rgb(122 110 58 / 0.22);
   --shadow-late: none; /* 밀린 문제 줄 */
 
-  /* 맨 아래 디자인 메뉴 버튼 줄의 높이 */
-  --switch-height: 4.25rem;
-  --page-top: 1rem;
+  /* 로고 */
+  --logo-heart: #ec5e84;
+  --logo-heart-shine: #fcccc8;
+  --logo-leaf: #5c9640;
+  --logo-leaf-light: #6fa84e;
+  --logo-shine: #a9d07f;
+
+  /* 오른쪽 위 디자인 메뉴 버튼의 자리 */
+  --menu-top: 1.5rem;
+  --menu-right: calc(3.375rem + 2px);
+
+  /* 화면 위아래의 빈칸. 화면마다 이만큼을 빼고 높이를 맞춥니다. */
+  --switch-height: 1rem;
+  --page-top: 1.5rem;
   --page-height: calc(100dvh - var(--page-top) - var(--switch-height));
 
-  /* 폰에서는 디자인 메뉴 버튼이 오른쪽 위로 올라갑니다. */
+  /* 폭이 좁으면 가운데 카드가 메뉴 버튼에 닿아서 아래로 내립니다. */
+  @media (width < 70rem) {
+    --page-top: 5.5rem;
+
+    &:has(.workspace-side) {
+      --page-top: 1.5rem;
+    }
+  }
+
   @media (width < 40rem) {
-    --switch-height: 1rem;
+    --menu-top: 0.75rem;
+    --menu-right: calc(1rem + 2px);
     --page-top: 4.5rem;
 
     /* 왼쪽 위에 제목이 있는 화면은 메뉴 버튼과 나란히 둡니다. */
-    &:has(.workspace) {
+    &:has(.workspace-side) {
       --page-top: 1rem;
     }
   }

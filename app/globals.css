@@ -123,11 +123,11 @@
   }
 }
 
-/* 디자인 버전을 고르는 메뉴 버튼. PC는 오른쪽 아래에 고정하고, 폰은 오른쪽 위에 둡니다. */
+/* 디자인 버전을 고르는 메뉴 버튼. 오른쪽 위에 둡니다. */
 @utility design-menu-button {
-  position: fixed;
-  bottom: 0.625rem;
-  right: calc(1rem + 2px);
+  position: absolute;
+  top: var(--menu-top);
+  right: var(--menu-right);
   z-index: 51;
   display: grid;
   place-items: center;
@@ -139,35 +139,20 @@
     0 0 0 2px var(--color-outline),
     0 4px 14px rgb(0 0 0 / 0.16);
   color: var(--ink);
-
-  @media (width < 40rem) {
-    position: absolute;
-    top: 0.75rem;
-    bottom: auto;
-  }
 }
 
 /* 디자인 메뉴 버튼의 왼쪽에 나란히 놓는 알림 버튼 */
 @utility bell-button {
-  right: calc(4.75rem + 2px);
+  right: calc(var(--menu-right) + 3.75rem);
   z-index: 49;
 }
 
 /* 메뉴 버튼 둘레로 펼쳐지는 디자인 버전 동그라미. 메뉴 버튼의 가운데가 기준입니다. */
 @utility design-menu {
-  /* 동그라미가 펼쳐지는 위아래 방향 */
-  --way: -1;
-  position: fixed;
-  bottom: 2.125rem;
-  right: calc(2.5rem + 2px);
+  position: absolute;
+  top: calc(var(--menu-top) + 1.5rem);
+  right: calc(var(--menu-right) + 1.5rem);
   z-index: 50;
-
-  @media (width < 40rem) {
-    --way: 1;
-    position: absolute;
-    top: 2.25rem;
-    bottom: auto;
-  }
 }
 
 @utility design-menu-item {
@@ -221,12 +206,12 @@
   }
 
   [data-open] > &:nth-child(2) {
-    transform: translate(-3.9rem, calc(var(--way) * 3.9rem));
+    transform: translate(-3.9rem, 3.9rem);
     transition-delay: 40ms;
   }
 
   [data-open] > &:nth-child(3) {
-    transform: translate(0, calc(var(--way) * 5.5rem));
+    transform: translate(0, 5.5rem);
     transition-delay: 80ms;
   }
 
@@ -303,6 +288,107 @@
   }
 }
 
+/* 넓은 화면에서는 한 덩어리, 좁은 화면에서는 풀어서 order 순서대로 놓습니다. */
+@utility workspace-flat {
+  min-width: 0;
+
+  @media (width < 56rem) {
+    display: contents;
+  }
+}
+
+/* 제목 아래에 놓는 목록 */
+@utility workspace-list {
+  min-width: 0;
+
+  @media (width >= 56rem) {
+    margin-top: 2rem;
+  }
+}
+
+/* 넓은 화면의 제목. 아래 칸보다 길어도 오른쪽 위 빈 곳으로 한 줄로 이어집니다. */
+@utility title-line {
+  @media (width >= 56rem) {
+    [data-design]:not([data-design="note"]) & {
+      width: max-content;
+      white-space: nowrap;
+    }
+  }
+}
+
+/* 제목의 줄바꿈. 넓은 화면에서는 한 줄로 씁니다. 노트는 한쪽 면이 좁아서 늘 두 줄입니다. */
+@utility title-break {
+  @media (width >= 56rem) {
+    [data-design]:not([data-design="note"]) & {
+      display: none;
+    }
+  }
+}
+
+/* 고른 문제 카드에서 오른쪽 판을 가리키는 화살표 */
+@utility problem-pick {
+  @media (width >= 56rem) {
+    [data-design]:not([data-design="note"]) &::before {
+      content: "";
+      position: absolute;
+      top: calc(50% - 18px);
+      left: calc(100% + 2px);
+      width: 18px;
+      height: 36px;
+      background: var(--color-pick);
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+    }
+  }
+}
+
+/* 문제를 옮긴 뒤에 뜨는 알림 */
+@utility move-toast {
+  position: fixed;
+  z-index: 40;
+  bottom: 1.25rem;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: min(30rem, calc(100vw - 2rem));
+  padding: 0.375rem 1.25rem;
+  border-radius: var(--radius-control);
+  background: var(--color-primary);
+  box-shadow: var(--shadow-float);
+  color: var(--color-on-primary);
+  transform: translateX(-50%);
+}
+
+/* 왼쪽 위 제목과 오른쪽 위 버튼 아래에서 판이 시작합니다. */
+@utility workspace-below {
+  @media (width >= 56rem) {
+    [data-design]:not([data-design="note"]) & {
+      margin-top: 4.25rem;
+    }
+  }
+}
+
+/* 제목 아래로 판이 넓게 놓이는 작업 화면. 노트는 스프링을 피해 두 쪽으로 나눈 그대로 둡니다. */
+@utility workspace-wide {
+  [data-design]:not([data-design="note"]) & {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+}
+
+/* 넓은 화면에서 좌우로 나란히 놓는 두 묶음 */
+@utility workspace-pair {
+  display: grid;
+  align-items: start;
+  gap: 2rem;
+
+  @media (width >= 64rem) {
+    [data-design]:not([data-design="note"]) & {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+
 /* 세 개씩 옆으로 넘기는 목록 (paged-list.tsx) */
 @utility paged-track {
   display: flex;
@@ -364,6 +450,32 @@
   }
 }
 
+/* 날짜 막대의 중간 지점. 손잡이 폭(24px)만큼 양 끝을 빼고 --at(0~1) 자리에 놓습니다. */
+@utility season-mark {
+  position: absolute;
+  top: calc(50% - 3px);
+  left: calc(12px + (100% - 24px) * var(--at));
+  width: 2.5rem;
+  margin-left: -1.25rem;
+  padding-top: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  pointer-events: none;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: calc(50% - 3px);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-outline);
+  }
+}
+
 /* 그림 위에 바로 얹는 글자. 밝은 테두리로 배경과 나눕니다. */
 @utility halo-text {
   color: var(--ink);
@@ -382,38 +494,9 @@
 /* 풀이 기록에서 내 숲이 자라는 모습 (features/study/grove-view.tsx) */
 @utility grove {
   position: relative;
-  aspect-ratio: 640 / 220;
   overflow: hidden;
   border-radius: var(--radius-control);
   background: #e4ecb4 var(--grove-image, url("/designs/meadow.webp")) center / cover;
-}
-
-/* 회색 그림에 --tint 색을 입힙니다. 밝은 곳은 더 밝게, 어두운 곳은 더 어둡게 남습니다. */
-@utility grove-layer {
-  position: absolute;
-  inset: 0;
-  background: var(--image) center / 100% 100% no-repeat var(--tint);
-  background-blend-mode: hard-light;
-  mask: var(--image) center / 100% 100% no-repeat;
-}
-
-@utility grove-hint {
-  opacity: 0.55;
-}
-
-@utility grove-grow {
-  transform-origin: 50% 60%;
-  animation: grove-grow 520ms cubic-bezier(0.3, 1.6, 0.6, 1) both;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-
-@keyframes grove-grow {
-  from {
-    transform: scale(0);
-  }
 }
 
 /* 주기 달력의 날짜 칸 (features/onboarding/period-calendar.tsx) */
