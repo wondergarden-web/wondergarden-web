@@ -25,7 +25,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ stu
   const result = await activeMember(studyId);
   if ("error" in result) return result.error;
   try {
-    const body = await request.json() as Partial<Problem>;
+    const body = await request.json() as Partial<Problem> & { level?: number };
     const problem = await registerProblem({ ...body, studyId, userId: result.user.id, userRole: result.member.role });
     return success(problem, { status: 201 });
   } catch (error) {

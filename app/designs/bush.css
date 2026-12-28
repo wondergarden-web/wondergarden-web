@@ -1,6 +1,6 @@
 /*
- * 풀숲 디자인: 어두운 갈색 바탕에 풀숲이 자랍니다.
- * Figma "7. 풀숲 디자인 시스템"과 같은 값입니다.
+ * 산타 디자인: 어두운 갈색 바탕에 풀숲이 자랍니다.
+ * Figma "7. 산타 디자인 시스템"과 같은 값입니다.
  */
 [data-design="bush"] {
   --ink: #43340f;
@@ -9,6 +9,13 @@
   --outline-width: 3px;
   --bark: #5c4844;
   --lime: #8ef04a;
+
+  --grove-image: linear-gradient(#4a3a38, #4a3a38);
+  --logo-heart: #d8452f;
+  --logo-heart-shine: #ffb8a0;
+  --logo-leaf: #4f9a1e;
+  --logo-leaf-light: #6ab52e;
+  --logo-shine: #c6ee7a;
 
   --color-background: #3f3130;
   --color-surface: #fffbe0;
@@ -24,6 +31,11 @@
   --color-outline: #69b32c;
   --color-done: #437c13;
   --color-soft: #f1e7a4;
+  --color-wide: #f1e7a4;
+  --color-wide-line: #43340f;
+  --color-field: #69b32c;
+  --color-button-line: #43340f;
+  --color-pick: #69b32c;
 
   --font-display: "Black Han Sans", "나눔스퀘어라운드", sans-serif;
   --text-hero--font-weight: 400;
@@ -36,6 +48,7 @@
   --radius-tag: 0.5625rem;
   --shadow-float: 5px 6px 0 #2a1f1f;
   --shadow-pick: 6px 6px 0 #ffd257;
+  --shadow-late: var(--shadow-pick);
 
   & body {
     background: var(--color-background) url("/designs/bush-decor.svg") center top / cover fixed;

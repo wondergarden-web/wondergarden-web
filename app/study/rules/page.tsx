@@ -1,6 +1,19 @@
-import { redirect } from "next/navigation";
-import { StudyShell } from "@/components/study-shell";
-import { getDesign } from "@/features/design/get-design";
-import { loadStudy } from "@/features/study/load-study";
+import type { Metadata } from "next";
 import { LeaveStudyButton } from "@/features/study/leave-study-button";
-export default async function RulesPage() { const [{ me, study }, design] = await Promise.all([loadStudy(), getDesign()]); if (!study.rules) redirect("/study"); return <StudyShell design={design} current="정원" isAdmin={me.role === "ADMIN"} retryCount={0}><section className="mx-auto w-full max-w-2xl p-6"><p className="text-caption text-muted">STUDY RULES</p><h1 className="mt-2 text-title">스터디 규칙</h1><p className="mt-6 whitespace-pre-wrap rounded-card surface p-6">{study.rules}</p>{me.role !== "ADMIN" && <LeaveStudyButton studyId={study.id} />}</section></StudyShell>; }
+import { loadStudy } from "@/features/study/load-study";
+import { RoomScreen } from "@/features/study/room-screen";
+
+export const metadata: Metadata = { title: "규칙 | WonderGarden" };
+
+// 방장이 정한 규칙을 모든 멤버가 보는 화면입니다.
+export default async function RulesPage() {
+  const { me, study } = await loadStudy();
+  return (
+    <RoomScreen tab="규칙" title="스터디 규칙">
+      <p className={`break-words whitespace-pre-wrap ${study.rules ? "" : "text-muted"}`}>
+        {study.rules || "아직 정한 규칙이 없어요."}
+      </p>
+      {me.role !== "ADMIN" && <LeaveStudyButton studyId={study.id} />}
+    </RoomScreen>
+  );
+}

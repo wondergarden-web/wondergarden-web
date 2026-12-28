@@ -7,17 +7,18 @@ import { GardenMap } from "@/features/garden/garden-map";
 import { SeasonBar } from "@/features/garden/season-bar";
 import { useSeason } from "@/features/garden/use-season";
 import { MonthCalendar } from "../month-calendar";
+import { RankingLink } from "../ranking-link";
 import { TodoList } from "../todo-list";
 import { recordHref, type GardenProps } from "./garden-props";
 
 // 오른쪽 판과 아래 메뉴가 가리는 자리를 빼고 성을 놓습니다.
 function insets({ width }: { width: number }) {
   return width >= 740
-    ? { left: 10, right: width < 1000 ? 370 : width < 1264 ? 430 : 510, top: 130, bottom: 150 }
+    ? { left: 10, right: width < 1000 ? 370 : width < 1264 ? 430 : 510, top: 170, bottom: 130 }
     : { left: 0, right: 0, top: 60, bottom: 60 };
 }
 
-export function BushGarden({ studyId, month, today, members, me, progress }: GardenProps) {
+export function BushGarden({ month, today, marks, members, me, progress }: GardenProps) {
   const season = useSeason(members, today);
   const { remaining, todayDone, dailyGoal, weekDoneDays, retryCount } = progress;
   const stats = [
@@ -31,20 +32,20 @@ export function BushGarden({ studyId, month, today, members, me, progress }: Gar
       <h1 className="relative z-1 mt-3 ml-2 w-fit bush-title md:absolute md:top-4 md:left-6 md:m-0 lg:left-13">
         {month}월의
         <br />
-        풀숲
+        산타 마을
       </h1>
       <section className="relative -mx-4 h-[600px] md:absolute md:inset-0 md:m-0 md:h-auto">
         <GardenMap
           design="bush"
           members={members}
           shares={season.shares}
-          title={`${month}월 ${Math.floor(season.day)}일의 풀숲`}
+          title={`${month}월 ${Math.floor(season.day)}일의 산타 마을`}
           insets={insets}
           labelClass="text-[1.1875rem] surface rounded-md px-3.5 py-1 shadow-float"
         />
       </section>
 
-      <aside className="relative md:absolute md:top-1 md:right-6 md:w-84 lg:right-11 lg:w-96 xl:w-112">
+      <aside className="relative md:absolute md:top-20 md:right-6 md:w-84 lg:right-11 lg:w-96 xl:w-112">
         <p className="flex items-center text-[1.5rem]">
           <span className="rounded-l-xl rounded-r bg-primary px-6 py-2 text-heading text-on-primary">
             이름
@@ -77,8 +78,11 @@ export function BushGarden({ studyId, month, today, members, me, progress }: Gar
             </Link>
           </section>
           <section className="rounded-card surface px-4.5 pt-3 pb-3">
-            <h2 className="mb-1 text-[1.25rem] font-bold text-primary">{month}월 인증</h2>
-          <MonthCalendar studyId={studyId} calendar={progress.calendar} />
+            <MonthCalendar
+              calendar={progress.calendar}
+              titleClass="text-[1.25rem] font-bold text-primary"
+              action={<RankingLink />}
+            />
           </section>
         </div>
       </aside>
@@ -88,6 +92,7 @@ export function BushGarden({ studyId, month, today, members, me, progress }: Gar
           season={season}
           month={month}
           today={today}
+          marks={marks}
           className="w-88 max-w-full rounded-control surface shadow-float"
         />
         <AppNav current="정원" isAdmin={me.isAdmin} retryCount={retryCount} />

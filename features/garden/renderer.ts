@@ -16,6 +16,8 @@ export type GardenScene = {
   /** 제목이 놓인 왼쪽 위 영역. 이 안에는 꽃을 그리지 않습니다. */
   clear: { right: number; bottom: number } | null;
   theme: GardenTheme;
+  /** 이 멤버의 성만 그립니다. 없으면 모두 그립니다. */
+  onlyCastle?: number;
 };
 
 // 성은 점유율 1%까지 가장 작고, 20%에서 가장 큽니다.
@@ -88,8 +90,11 @@ export abstract class GardenRenderer {
 
   /** 뒤쪽(위쪽)에 있는 멤버부터의 순서 */
   protected backToFront() {
-    const { members } = this.scene;
-    return members.map((_, i) => i).sort((a, b) => members[a].y - members[b].y);
+    const { members, onlyCastle } = this.scene;
+    return members
+      .map((_, i) => i)
+      .filter((i) => onlyCastle === undefined || i === onlyCastle)
+      .sort((a, b) => members[a].y - members[b].y);
   }
 
   protected fillRadial(x: number, y: number, radius: number, stops: [number, string][]) {

@@ -16,7 +16,13 @@ const DRAG_START = 6;
 /** 화면이 바뀌며 새로 그려져도 색칸이 이어서 움직이도록, 사라질 때의 위치를 남겨 둡니다. */
 const lastClips = new Map<string, string>();
 
-export type SlideItem = { id: string; label: string; badge?: ReactNode };
+export type SlideItem = {
+  id: string;
+  label: string;
+  badge?: ReactNode;
+  /** 다른 칸보다 몇 배 넓은지. 적지 않으면 1입니다. */
+  weight?: number;
+};
 
 type SlideButtonProps = {
   /** 화면마다 하나씩 붙이는 이름. 같은 이름끼리 위치를 이어받습니다. */
@@ -30,6 +36,19 @@ type SlideButtonProps = {
   renderItem: (item: SlideItem, index: number, content: ReactNode) => ReactNode;
   className?: string;
 };
+
+/** 고른 칸의 왼쪽 끝과 오른쪽 끝. 미는 중이면 at이 소수라서 두 칸 사이의 위치가 됩니다. */
+function pickEdges(items: readonly SlideItem[], at: number) {
+  const edges = [0];
+  for (const { weight = 1 } of items) edges.push(edges[edges.length - 1] + weight);
+  const total = edges[items.length];
+  const edgeAt = (position: number) => {
+    const i = Math.min(Math.floor(position), items.length - 1);
+    const edge = edges[i] + (edges[i + 1] - edges[i]) * (position - i);
+    return `${(edge / total) * 100}%`;
+  };
+  return { from: edgeAt(at), to: edgeAt(at + 1) };
+}
 
 /** 누르거나 옆으로 밀어서 고르는 버튼입니다. 모양은 globals.css의 slide-button에 있습니다. */
 export function SlideButton({
@@ -107,6 +126,9 @@ export function SlideButton({
     skipClick.current = false;
   }
 
+  const { from, to } = pickEdges(items, dragged ?? index);
+  const columns = items.map(({ weight = 1 }) => `${weight}fr`).join(" ");
+
   const contentOf = ({ label, badge }: SlideItem) => (
     <>
       {label}
@@ -118,7 +140,7 @@ export function SlideButton({
     <div
       className={`slide-button ${className}`}
       data-dragging={dragged !== null || undefined}
-      style={{ "--at": dragged ?? index, "--count": count } as CSSProperties}
+      style={{ "--from": from, "--to": to, "--columns": columns } as CSSProperties}
       onPointerDown={handleDown}
       onPointerMove={handleMove}
       onPointerUp={handleUp}

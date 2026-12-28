@@ -1,13 +1,106 @@
 "use client";
-import { useEffect, useState } from "react";
+
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-type Invitation = { code: string; expiresAt: string; status: "PENDING" | "ACCEPTED" | "CANCELLED" };
+import type { ApiFailure, ApiSuccess } from "@/lib/api-response";
+import type { Invitation } from "@/types/study";
+import { dayLabel, toKstDate } from "./date";
+import { postJson } from "./post-json";
+
+const STATUS = { PENDING: "기다리는 중", ACCEPTED: "들어왔어요", CANCELLED: "취소함" };
+
+function statusOf({ status, expiresAt }: Invitation) {
+  return status === "PENDING" && new Date(expiresAt) < new Date() ? "기간 지남" : STATUS[status];
+}
+
 export function InvitationManagement({ studyId }: { studyId: string }) {
-  const [items, setItems] = useState<Invitation[]>([]); const [busy, setBusy] = useState(false); const [error, setError] = useState("");
-  async function load() { const result = await (await fetch(`/api/studies/${studyId}/invitations`)).json(); if (result.success) setItems(result.data); }
-  useEffect(() => { void load(); }, [studyId]);
-  async function create() { setBusy(true); const result = await (await fetch(`/api/studies/${studyId}/invitations`, { method: "POST" })).json(); setBusy(false); if (!result.success) return setError(result.error.message); setItems((prev) => [result.data, ...prev]); }
-  async function action(code: string, type: "cancel" | "reissue") { setBusy(true); const result = await (await fetch(`/api/studies/${studyId}/invitations/${code}${type === "reissue" ? "/reissue" : ""}`, { method: type === "cancel" ? "DELETE" : "POST" })).json(); setBusy(false); if (!result.success) return setError(result.error.message); await load(); }
-  async function copy(code: string) { await navigator.clipboard.writeText(`${window.location.origin}/invite/${code}`); setError("초대 링크를 복사했어요."); }
-  return <section className="mx-auto grid w-full max-w-3xl gap-6 p-6"><h1 className="text-title">초대 링크 관리</h1><Button onClick={create} disabled={busy}>초대 링크 생성</Button>{error && <p role="alert" className="text-caption text-danger">{error}</p>}<ul className="grid gap-3">{items.map((item) => <li key={item.code} className="rounded-card border border-outline surface p-4"><p className="font-bold break-all">/invite/{item.code}</p><Button variant="secondary" onClick={() => copy(item.code)}>링크 복사</Button><p className="mt-1 text-caption text-muted">{item.status} · 만료 {new Date(item.expiresAt).toLocaleDateString("ko-KR")}</p>{item.status === "PENDING" && <div className="mt-3 flex gap-2"><Button variant="secondary" onClick={() => action(item.code, "cancel")} disabled={busy}>취소</Button><Button variant="secondary" onClick={() => action(item.code, "reissue")} disabled={busy}>재발급</Button></div>}</li>)}</ul></section>;
+  const [items, setItems] = useState<Invitation[]>([]);
+  const [isBusy, setIsBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const url = `/api/studies/${studyId}/invitations`;
+
+  const load = useCallback(async () => {
+    try {
+      const result = (await (await fetch(url)).json()) as ApiSuccess<Invitation[]> | ApiFailure;
+      if (result.success) setItems(result.data);
+      else setMessage(result.error.message);
+    } catch {
+      setMessage("초대 링크를 불러오지 못했어요. 새로고침해 주세요.");
+    }
+  }, [url]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function send(path: string, method: "POST" | "DELETE") {
+    setIsBusy(true);
+    const { error } = await postJson(`${url}${path}`, {}, method);
+    setMessage(error ?? "");
+    await load();
+    setIsBusy(false);
+  }
+
+  async function copy(code: string) {
+    const link = `${window.location.origin}/invite/${code}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      setMessage("초대 링크를 복사했어요.");
+    } catch {
+      setMessage(`복사하지 못했어요. 이 주소를 보내 주세요: ${link}`);
+    }
+  }
+
+  return (
+    <div className="grid gap-5">
+      <Button onClick={() => send("", "POST")} disabled={isBusy} className="w-fit">
+        초대 링크 만들기
+      </Button>
+      {message && (
+        <p role="status" className="text-caption break-words">
+          {message}
+        </p>
+      )}
+      {items.length === 0 && <p className="text-muted">아직 만든 초대 링크가 없어요.</p>}
+      <ul className="grid gap-3">
+        {items.map((item) => {
+          const status = statusOf(item);
+          return (
+            <li
+              key={item.code}
+              className="flex flex-wrap items-center gap-3 rounded-card border-(length:--outline-width) border-outline surface px-5 py-4"
+            >
+              <div className="min-w-40 flex-1">
+                <p className="font-bold break-all">{item.code}</p>
+                <p className="text-caption text-muted">
+                  {status}
+                  {status === STATUS.PENDING &&
+                    `, ${dayLabel(toKstDate(new Date(item.expiresAt)))}까지`}
+                </p>
+              </div>
+              {status === STATUS.PENDING && (
+                <div className="flex flex-wrap gap-2">
+                  <Button onClick={() => copy(item.code)}>링크 복사</Button>
+                  <Button
+                    variant="secondary"
+                    disabled={isBusy}
+                    onClick={() => send(`/${item.code}/reissue`, "POST")}
+                  >
+                    새로 만들기
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    disabled={isBusy}
+                    onClick={() => send(`/${item.code}`, "DELETE")}
+                  >
+                    취소
+                  </Button>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
 }

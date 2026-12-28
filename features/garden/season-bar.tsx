@@ -1,9 +1,17 @@
+import type { CSSProperties } from "react";
 import type { Season } from "./use-season";
 
-type SeasonBarProps = { season: Season; month: number; today: number; className?: string };
+type SeasonBarProps = {
+  season: Season;
+  month: number;
+  today: number;
+  /** 막대에 표시할 중간 날짜. 주기가 끝나는 날입니다. */
+  marks: number[];
+  className?: string;
+};
 
 /** 1일부터 오늘까지 다시 보는 날짜 막대입니다. */
-export function SeasonBar({ season, month, today, className = "" }: SeasonBarProps) {
+export function SeasonBar({ season, month, today, marks, className = "" }: SeasonBarProps) {
   const { day, isPlaying, play, moveTo } = season;
   const date = Math.floor(day);
 
@@ -20,18 +28,32 @@ export function SeasonBar({ season, month, today, className = "" }: SeasonBarPro
           <path d="M4.5 2.5v11l9-5.5z" />
         </svg>
       </button>
-      <input
-        type="range"
-        className="season-range"
-        aria-label={`${month}월 날짜`}
-        aria-valuetext={`${date}일`}
-        min={1}
-        max={Math.max(2, today)}
-        step={0.1}
-        value={day}
-        disabled={today === 1}
-        onChange={(event) => moveTo(Number(event.target.value))}
-      />
+      <div className="relative min-w-0 flex-1">
+        <input
+          type="range"
+          className="season-range w-full"
+          aria-label={`${month}월 날짜`}
+          aria-valuetext={`${date}일`}
+          min={1}
+          max={Math.max(2, today)}
+          step={0.1}
+          value={day}
+          disabled={today === 1}
+          onChange={(event) => moveTo(Number(event.target.value))}
+        />
+        {marks
+          .filter((mark) => mark > 1 && mark < today)
+          .map((mark) => (
+            <span
+              key={mark}
+              aria-hidden
+              className="season-mark"
+              style={{ "--at": (mark - 1) / (today - 1) } as CSSProperties}
+            >
+              {mark}
+            </span>
+          ))}
+      </div>
       <output className="w-[3.5em] shrink-0 text-right font-bold tabular-nums">{date}일째</output>
     </div>
   );

@@ -4,7 +4,7 @@
  */
 [data-design="base"] {
   & body {
-    background: var(--color-background) url("/designs/meadow.webp") center / cover fixed;
+    background: var(--color-background) url("/designs/meadow-plain.webp") center / cover fixed;
   }
 
   & .card {
@@ -35,8 +35,13 @@
     }
   }
 
+  /* 디자인 메뉴의 테두리도 메뉴와 같은 색으로 합니다. */
+  & :is(.design-menu-button, .design-menu) {
+    --color-outline: var(--color-primary);
+  }
+
   & .app-nav {
-    border: 2.5px solid var(--color-outline);
+    border: 2.5px solid var(--color-primary);
     border-radius: 1.375rem;
     box-shadow: var(--shadow-float);
     color: var(--ink);

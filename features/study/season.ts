@@ -4,7 +4,7 @@ import type { StageMember } from "@/features/garden/use-season";
 import { calculateRecordScore } from "@/lib/scoring/calculate-record-score";
 import { SCORE } from "@/lib/scoring/score-config";
 import type { Member, Problem, Study, StudyRecord } from "@/types/study";
-import { daysInMonth, toKstDate } from "./date";
+import { daysInMonth, solvedOn } from "./date";
 
 // 모두가 한 달 내내 공통 문제를 풀었을 때 꽃이 덮는 넓이
 const FULL_BLOOM = 0.92;
@@ -30,7 +30,9 @@ export function buildSeason({ study, members, problems, records, today, design }
     design,
   );
 
-  const dailyScores = members.map((member) => {
+  // 멤버마다 이번 달에 푼 문제 수
+  const counts = members.map(() => 0);
+  const dailyScores = members.map((member, i) => {
     const scores = new Array<number>(dayCount).fill(0);
     const counted = new Set<string>();
     const mine = records
@@ -42,8 +44,9 @@ export function buildSeason({ study, members, problems, records, today, design }
       if (!problem) continue;
       const isRepeat = counted.has(record.problemId) && !record.isRetry;
       counted.add(record.problemId);
-      const date = toKstDate(record.recordedAt);
+      const date = solvedOn(record);
       if (isRepeat || date.slice(0, 7) !== today.slice(0, 7) || date > today) continue;
+      counts[i] += 1;
       scores[Number(date.slice(8)) - 1] += calculateRecordScore(record, problem);
     }
     return scores;
@@ -70,5 +73,5 @@ export function buildSeason({ study, members, problems, records, today, design }
     };
   });
 
-  return { month: Number(today.slice(5, 7)), day: dayCount, members: stageMembers };
+  return { month: Number(today.slice(5, 7)), day: dayCount, members: stageMembers, totals, counts };
 }

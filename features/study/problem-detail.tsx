@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { buttonClass } from "@/components/ui/button";
 import type { Problem, StudyRecord } from "@/types/study";
+import { LikeButton } from "./like-button";
 import { toWebUrl } from "./url";
 
 type Props = { studyId: string; problemId: string };
@@ -46,6 +47,7 @@ export function ProblemDetail({ studyId, problemId }: Props) {
               <li key={record.id} className="rounded-control border-(length:--outline-width) border-outline p-4">
                 <p className="font-bold">{record.studyLevel}</p>
                 <p className="mt-1 text-caption text-muted">{new Date(record.recordedAt).toLocaleString("ko-KR")}</p>
+                <div className="mt-3"><LikeButton studyId={studyId} recordId={record.id} /></div>
                 <Link href={`/study/records/${record.id}/edit`} className="mt-3 inline-block underline underline-offset-4">기록 수정</Link>
               </li>
             ))}

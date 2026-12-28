@@ -2,7 +2,13 @@ import { drawFlagCastle, FLAG_CASTLE } from "./flag-castle";
 import { createPuffShape, drawMeadow, drawPuff, drawWoods, type PuffShape } from "./meadow-art";
 import { PuffField } from "./puff-field";
 import { createRandom } from "./random";
-import { castleBaseline, GardenRenderer, type Canvas, type GardenScene } from "./renderer";
+import {
+  castleBaseline,
+  GardenRenderer,
+  type Canvas,
+  type Context,
+  type GardenScene,
+} from "./renderer";
 
 const SHAPE_COUNT = 14;
 // 덤불은 위아래로 납작하게 퍼집니다.
@@ -32,12 +38,21 @@ export class PuffRenderer extends GardenRenderer {
     this.woods = this.createLayer(width, height, pixelRatio, (context) =>
       drawWoods(context, scene, "front"),
     );
-    this.castles = members.map((member) =>
-      this.createLayer(FLAG_CASTLE.width, FLAG_CASTLE.height, castleScale * pixelRatio, (c) => {
+    const castleLayer = (draw: (context: Context) => void) =>
+      this.createLayer(FLAG_CASTLE.width, FLAG_CASTLE.height, castleScale * pixelRatio, draw);
+    this.castles = members.map((member) => {
+      const castle = castleLayer((c) => {
         c.translate(FLAG_CASTLE.originX, FLAG_CASTLE.originY);
         drawFlagCastle(c, member);
-      }),
-    );
+      });
+      // 덤불과 나뉘어 보이도록 둘레에 흰빛을 두릅니다.
+      return castleLayer((c) => {
+        c.shadowColor = "#fffdf7";
+        c.shadowBlur = 9 * castleScale * pixelRatio;
+        c.drawImage(castle, 0, 0, FLAG_CASTLE.width, FLAG_CASTLE.height);
+        c.drawImage(castle, 0, 0, FLAG_CASTLE.width, FLAG_CASTLE.height);
+      });
+    });
   }
 
   // 0%여도 성 둘레에 작은 덤불 한 무리가 있습니다.
@@ -64,7 +79,7 @@ export class PuffRenderer extends GardenRenderer {
       const { x, y } = members[i];
       const scale = this.castleScaleOf(i);
       const baseline = castleBaseline(y, castleScale);
-      this.fillRadial(x, baseline - 40 * scale, 84 * scale, [
+      this.fillRadial(x, baseline - 56 * scale, 104 * scale, [
         [0, "rgba(255,250,232,.62)"],
         [0.55, "rgba(255,250,232,.3)"],
         [1, "rgba(255,250,232,0)"],

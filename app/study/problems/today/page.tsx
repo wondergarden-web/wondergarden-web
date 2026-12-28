@@ -1,38 +1,51 @@
 import type { Metadata } from "next";
+import { isDateString } from "@/lib/date";
 import { StudyShell } from "@/components/study-shell";
 import { getDesign } from "@/features/design/get-design";
+import { buildRecordSettings } from "@/features/study/grove";
 import { loadStudy } from "@/features/study/load-study";
 import { buildMyProgress } from "@/features/study/my-progress";
+import { getPeriods, openPeriods } from "@/features/study/period";
 import { TodayProblems } from "@/features/study/today-problems";
 
 export const metadata: Metadata = { title: "문제 인증 | WonderGarden" };
 
-type PageProps = { searchParams: Promise<{ problem?: string | string[]; date?: string }> };
+type PageProps = {
+  searchParams: Promise<{ problem?: string | string[]; date?: string | string[] }>;
+};
 
 // 오늘의 공통 문제와 개인 문제를 보고 풀이를 기록하는 화면입니다.
 export default async function TodayProblemsPage({ searchParams }: PageProps) {
-  const [{ me, study, members, problems, records, myRecords, today }, { problem, date }, design] =
+  const [{ me, study, members, problems, records, myRecords, plan, today }, query, design] =
     await Promise.all([loadStudy(), searchParams, getDesign()]);
-  const { retryCount } = buildMyProgress({ study, problems, records: myRecords, today });
+  const { retryCount } = buildMyProgress({ study, problems, records: myRecords, today, plan });
+  // 달력에서 날짜를 누르면 ?date=로 들어옵니다.
+  const date = isDateString(query.date) ? query.date : today;
   const isAdmin = me.role === "ADMIN";
-  const targetDate = typeof date === "string" ? date : today;
-  const todayProblems = problems.filter(
-    (item) => item.date === targetDate && (item.isCommon || item.createdBy === me.githubId),
+  const periods = getPeriods(study, today);
+  const settings = buildRecordSettings({ study, me, members, problems, records, today, design });
+  const { members: colors } = settings.map;
+  const solvers = Object.fromEntries(
+    colors.map((item) => [item.id, { name: item.name, color: item }]),
   );
-  const ids = new Set(todayProblems.map((item) => item.id));
 
   return (
     <StudyShell design={design} current="문제 인증" isAdmin={isAdmin} retryCount={retryCount}>
       <TodayProblems
+        key={date}
         studyId={study.id}
         myId={me.githubId}
         isAdmin={isAdmin}
-        today={targetDate}
-        dailyGoal={study.dailyProblemCount}
-        names={Object.fromEntries(members.map((m) => [m.githubId, m.displayName]))}
-        problems={todayProblems}
-        records={records.filter((record) => ids.has(record.problemId))}
-        initialProblemId={typeof problem === "string" ? problem : undefined}
+        today={today}
+        initialDate={date}
+        period={periods.find((item) => item.startDate <= date && date <= item.endDate)}
+        plan={plan}
+        periods={openPeriods(periods, today)}
+        settings={settings}
+        solvers={solvers}
+        problems={problems}
+        records={records}
+        initialProblemId={typeof query.problem === "string" ? query.problem : undefined}
       />
     </StudyShell>
   );

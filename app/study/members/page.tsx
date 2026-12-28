@@ -1,10 +1,24 @@
-import Link from "next/link";
-import { getDesign } from "@/features/design/get-design";
+import type { Metadata } from "next";
 import { loadStudy } from "@/features/study/load-study";
-import { StudyShell } from "@/components/study-shell";
 import { MemberManagement } from "@/features/study/member-management";
+import { RoomScreen } from "@/features/study/room-screen";
 
+export const metadata: Metadata = { title: "멤버 | WonderGarden" };
+
+// 멤버를 보고, 방장이면 위임하거나 내보내는 화면입니다.
 export default async function MembersPage() {
-  const [{ study, members, me }, design] = await Promise.all([loadStudy(), getDesign()]);
-  return <StudyShell design={design} current="정원" isAdmin={me.role === "ADMIN"} retryCount={0}><section className="mx-auto grid w-full max-w-3xl gap-6 p-6"><Link href="/study" className="text-caption underline">정원으로 돌아가기</Link><h1 className="text-title">스터디 멤버</h1><MemberManagement studyId={study.id} members={members} isAdmin={me.role === "ADMIN"} /></section></StudyShell>;
+  const { study, members, me } = await loadStudy();
+  return (
+    <RoomScreen
+      tab="멤버"
+      title={
+        <>
+          멤버 <b>{members.length}명</b>
+        </>
+      }
+      note={study.maxMembers ? `최대 ${study.maxMembers}명까지 함께할 수 있어요.` : undefined}
+    >
+      <MemberManagement studyId={study.id} members={members} isAdmin={me.role === "ADMIN"} />
+    </RoomScreen>
+  );
 }

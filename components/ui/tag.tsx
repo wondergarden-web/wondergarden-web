@@ -14,7 +14,9 @@ export function Tag({
   children: ReactNode;
 }) {
   return (
-    <span className={`rounded-tag px-2.5 py-1 text-small font-bold ${tones[tone]}`}>
+    <span
+      className={`rounded-tag px-2.5 py-1 text-small font-bold whitespace-nowrap ${tones[tone]}`}
+    >
       {children}
     </span>
   );

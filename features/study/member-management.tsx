@@ -1,14 +1,78 @@
 "use client";
-import { useRouter } from "next/navigation";
+
 import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import type { Member } from "@/types/study";
+import { postJson } from "./post-json";
 
-export function MemberManagement({ studyId, members, isAdmin }: { studyId: string; members: Member[]; isAdmin: boolean }) {
-  const router = useRouter(); const [busy, setBusy] = useState<string | null>(null);
-  async function manage(memberId: string, action: "KICK" | "TRANSFER_ADMIN") {
-    if (!confirm(action === "KICK" ? "이 멤버를 내보낼까요?" : "방장을 위임할까요?")) return;
-    setBusy(memberId); const response = await fetch(`/api/studies/${studyId}/members/${memberId}/management`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) }); const result = await response.json(); setBusy(null); if (!result.success) return alert(result.error?.message ?? "처리하지 못했어요."); router.refresh();
+type MemberManagementProps = { studyId: string; members: Member[]; isAdmin: boolean };
+
+export function MemberManagement({ studyId, members, isAdmin }: MemberManagementProps) {
+  const router = useRouter();
+  const [isBusy, setIsBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function manage({ githubId, displayName }: Member, action: "KICK" | "TRANSFER_ADMIN") {
+    const question =
+      action === "KICK"
+        ? `${displayName} 님을 내보낼까요? 풀이 기록은 남아요.`
+        : `${displayName} 님에게 방장을 넘길까요? 나는 일반 멤버가 돼요.`;
+    if (!confirm(question)) return;
+    setIsBusy(true);
+    const result = await postJson(
+      `/api/studies/${studyId}/members/${githubId}/management`,
+      { action },
+      "PATCH",
+    );
+    setIsBusy(false);
+    setError(result.error ?? "");
+    router.refresh();
   }
-  return <ul className="grid gap-3">{members.map((member) => <li key={member.githubId} className="flex items-center gap-3 rounded-card border border-outline surface p-4"><div className="min-w-0 flex-1"><p className="font-bold">{member.displayName}</p><p className="text-caption text-muted">{member.role === "ADMIN" ? "방장" : "멤버"}</p></div>{isAdmin && member.role !== "ADMIN" && <><Button variant="secondary" onClick={() => manage(member.githubId, "TRANSFER_ADMIN")} disabled={busy !== null}>방장 위임</Button><Button variant="secondary" onClick={() => manage(member.githubId, "KICK")} disabled={busy !== null}>내보내기</Button></>}</li>)}</ul>;
+
+  return (
+    <>
+      {error && (
+        <p role="alert" className="mb-4 text-danger">
+          {error}
+        </p>
+      )}
+      <ul className="grid gap-3">
+        {members.map((member) => (
+          <li
+            key={member.githubId}
+            className="flex flex-wrap items-center gap-3 rounded-card border-(length:--outline-width) border-outline surface px-5 py-4"
+          >
+            <Link href={`/study/members/${member.githubId}`} className="min-w-32 flex-1">
+              <span className="block font-bold break-words hover:underline">
+                {member.displayName}
+              </span>
+              <span className="text-caption text-muted">
+                {member.role === "ADMIN" ? "방장" : "멤버"}
+              </span>
+            </Link>
+            {isAdmin && member.role !== "ADMIN" && (
+              <div className="flex gap-2">
+                <Button
+                  variant="secondary"
+                  disabled={isBusy}
+                  onClick={() => manage(member, "TRANSFER_ADMIN")}
+                >
+                  방장 위임
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={isBusy}
+                  onClick={() => manage(member, "KICK")}
+                >
+                  내보내기
+                </Button>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
 }

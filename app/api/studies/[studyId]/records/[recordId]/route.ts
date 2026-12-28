@@ -1,5 +1,6 @@
 import { failure, success } from "@/lib/api-response";
 import { API_ERRORS } from "@/lib/api-error";
+import { isDateString, kstToday } from "@/lib/date";
 import type { StudyRecord } from "@/types/study";
 import { requireStudyMember } from "@/lib/auth/require-study-member";
 import { getRecordDetail } from "@/lib/services/study-detail-service";
@@ -33,11 +34,14 @@ export async function PATCH(
   if (record.memberId !== result.user.id) return failure(API_ERRORS.FORBIDDEN, "본인의 기록만 수정할 수 있습니다.");
 
   const body = await request.json() as Partial<StudyRecord>;
+  if (body.solvedDate !== undefined && (!isDateString(body.solvedDate) || body.solvedDate > kstToday())) return failure(API_ERRORS.INVALID_INPUT, "푼 날은 오늘까지만 고를 수 있습니다.");
   const updated: StudyRecord = {
     ...record,
     studyLevel: body.studyLevel ?? record.studyLevel,
     solutionUrl: body.solutionUrl ?? record.solutionUrl,
     codePath: body.codePath ?? record.codePath,
+    proofMemo: body.proofMemo ?? record.proofMemo,
+    solvedDate: body.solvedDate ?? record.solvedDate,
     isRetry: body.isRetry ?? record.isRetry,
   };
   const saved = await studyRecordRepository.update(studyId, recordId, updated);
