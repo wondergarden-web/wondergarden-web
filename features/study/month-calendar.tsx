@@ -17,19 +17,16 @@ const STATE: Record<CalendarDay["state"], { label: string; className: string }> 
 export function MonthCalendar({
   calendar,
   titleClass = "text-heading",
-  sheetClass,
 }: {
   calendar: Calendar;
   titleClass?: string;
-  /** 날짜만 상자에 담을 때 그 상자의 모양. 제목은 상자 위에 놓입니다. */
-  sheetClass?: string;
 }) {
   const [index, setIndex] = useState(calendar.current);
   const { month, blanks, days } = calendar.months[index] ?? calendar.months[0];
 
   return (
     <div>
-      <div className={sheetClass ? "workspace-label" : "mb-1.5 flex items-center justify-between"}>
+      <div className="mb-1.5 flex items-center justify-between">
         <h2 aria-live="polite" className={titleClass}>
           {month}월 인증
         </h2>
@@ -50,27 +47,25 @@ export function MonthCalendar({
           </div>
         )}
       </div>
-      <div className={sheetClass}>
-        <div aria-hidden className="grid grid-cols-7 text-center text-caption text-muted">
-          {WEEKDAYS.map((weekday) => (
-            <span key={weekday}>{weekday}</span>
-          ))}
-        </div>
-        <ol className="mt-1 grid grid-cols-7 justify-items-center gap-y-1 text-caption">
-          {days.map(({ date, day, state }) => (
-            <li key={day} style={day === 1 ? { gridColumnStart: blanks + 1 } : undefined}>
-              <Link
-                href={`/study/problems/today?date=${date}`}
-                prefetch={false}
-                aria-label={`${month}월 ${day}일 ${STATE[state].label}`}
-                className={`grid size-8 place-items-center sm:size-9 ${STATE[state].className}`}
-              >
-                <span className="number-center">{day}</span>
-              </Link>
-            </li>
-          ))}
-        </ol>
+      <div aria-hidden className="grid grid-cols-7 text-center text-caption text-muted">
+        {WEEKDAYS.map((weekday) => (
+          <span key={weekday}>{weekday}</span>
+        ))}
       </div>
+      <ol className="mt-1 grid grid-cols-7 justify-items-center gap-y-1 text-caption">
+        {days.map(({ date, day, state }) => (
+          <li key={day} style={day === 1 ? { gridColumnStart: blanks + 1 } : undefined}>
+            <Link
+              href={`/study/problems/today?date=${date}`}
+              prefetch={false}
+              aria-label={`${month}월 ${day}일 ${STATE[state].label}`}
+              className={`grid size-8 place-items-center sm:size-9 ${STATE[state].className}`}
+            >
+              <span className="number-center">{day}</span>
+            </Link>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }

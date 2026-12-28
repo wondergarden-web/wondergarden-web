@@ -134,18 +134,22 @@ export function RetryProblems({ studyId, calendar, retries, plan, settings }: Re
             </>
           )}
         </h1>
-        <p className="mt-2 text-muted">
+      </header>
+      <div className="min-w-0">
+        <p className="workspace-note">
           {settings.retryAfterDays === null ? (
             "이 스터디는 다시 풀기 추천을 쓰지 않아요."
           ) : (
             <>
-              AI 도움을 받았거나 관련 문제를 더 풀어봐야 하는 문제는 <br className="title-break" />
+              AI 도움을 받았거나 관련 문제를 더 풀어봐야 하는 문제는 <br />
               {settings.retryAfterDays}일 뒤에 다시 추천됩니다.
             </>
           )}
         </p>
-      </header>
-      <MonthCalendar calendar={calendar} sheetClass="calendar-sheet" />
+        <div className="calendar-sheet">
+          <MonthCalendar calendar={calendar} />
+        </div>
+      </div>
 
       <div ref={listRef} className="@container grid gap-6">
         {items.length === 0 && (

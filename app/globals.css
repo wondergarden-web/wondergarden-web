@@ -309,6 +309,15 @@
   margin-bottom: 0.375rem;
 }
 
+/* 제목 줄 대신 놓는 두 줄 설명. 제목 줄과 높이가 같습니다. */
+@utility workspace-note {
+  min-height: 2.5rem;
+  margin-bottom: 0.375rem;
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+}
+
 /* 좁은 화면에서는 칸을 풀어서 order 순서대로 놓습니다. */
 @utility workspace-flat {
   min-width: 0;
