@@ -133,6 +133,7 @@ export function TodayProblems(props: TodayProblemsProps) {
           </p>
         ) : selectedRecord ? (
           <RecordSummary
+            studyId={studyId}
             problem={selected}
             record={selectedRecord}
             isNew={addedRecords.some((record) => record.id === selectedRecord.id)}

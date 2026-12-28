@@ -53,6 +53,7 @@ export function ProblemForm({
   const [types, setTypes] = useState<string[]>([]);
   const [platform, setPlatform] = useState<"PROGRAMMERS" | "BAEKJOON" | "LEETCODE">("PROGRAMMERS");
   const [difficulty, setDifficulty] = useState(DIFFICULTIES.PROGRAMMERS[0]);
+  const [dueDate, setDueDate] = useState(new Date().toISOString().slice(0, 10));
   const [showDifficultyGuide, setShowDifficultyGuide] = useState(false);
   const [isCommon, setIsCommon] = useState(canAddCommon && defaultCommon);
   const [error, setError] = useState("");
@@ -79,6 +80,8 @@ export function ProblemForm({
       platform,
       difficulty,
       isCommon: canAddCommon && isCommon,
+      date: dueDate,
+      dueDate,
     });
     setIsSaving(false);
     if (result.error !== null) return setError(result.error);
@@ -113,6 +116,8 @@ export function ProblemForm({
           같은 링크의 문제는 한 번만 등록할 수 있어요.
         </span>
       </label>
+
+      <label className="text-caption font-bold">출제·목표 날짜<Input type="date" required value={dueDate} onChange={(event) => setDueDate(event.target.value)} className="mt-2 font-normal" /></label>
 
       <fieldset>
         <legend className="text-caption font-bold">알고리즘 유형 (선택)</legend>
