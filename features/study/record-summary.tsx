@@ -27,6 +27,7 @@ export function RecordSummary({ studyId, problem, record, isNew }: RecordSummary
       <dl className="mt-6 grid gap-5">
         <Row label="이해한 정도">{levelLabel(record.studyLevel)}</Row>
         <Row label="기록한 시간">{timeFormat.format(new Date(record.recordedAt))}</Row>
+        {record.solvedDate && <Row label="푼 날">{record.solvedDate}</Row>}
         {record.codePath && (
           <Row label="풀이 코드">
             <LinkOrText value={record.codePath} />

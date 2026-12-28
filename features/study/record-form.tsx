@@ -19,6 +19,7 @@ export function RecordForm({ studyId, problem, isRetry = false, onSaved }: Recor
   const [level, setLevel] = useState<StudyLevel | null>(null);
   const [codePath, setCodePath] = useState("");
   const [solutionUrl, setSolutionUrl] = useState("");
+  const [solvedDate, setSolvedDate] = useState(new Date().toISOString().slice(0, 10));
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
@@ -34,6 +35,7 @@ export function RecordForm({ studyId, problem, isRetry = false, onSaved }: Recor
       isRetry,
       codePath: codePath.trim() || undefined,
       solutionUrl: solutionUrl.trim() || undefined,
+      solvedDate,
     });
     setIsSaving(false);
     if (result.error !== null) return setError(result.error);
@@ -89,6 +91,8 @@ export function RecordForm({ studyId, problem, isRetry = false, onSaved }: Recor
           className="mt-2 font-normal"
         />
       </label>
+
+      <label className="text-caption font-bold">푼 날<Input type="date" required value={solvedDate} onChange={(event) => setSolvedDate(event.target.value)} className="mt-2 font-normal" /></label>
 
       <div>
         <p className="mb-4 text-caption text-muted">
