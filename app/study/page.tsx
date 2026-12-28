@@ -5,6 +5,7 @@ import type { GardenProps } from "@/features/study/gardens/garden-props";
 import { NoteGarden } from "@/features/study/gardens/note-garden";
 import { loadStudy } from "@/features/study/load-study";
 import { buildMyProgress } from "@/features/study/my-progress";
+import { periodEndDays } from "@/features/study/period";
 import { buildSeason } from "@/features/study/season";
 
 const GARDENS = { base: BaseGarden, note: NoteGarden, bush: BushGarden };
@@ -20,6 +21,7 @@ export default async function StudyPage() {
     studyName: study.name,
     month: season.month,
     today: season.day,
+    marks: periodEndDays(study, today),
     members: season.members,
     me: { id: me.githubId, name: me.displayName, isAdmin: me.role === "ADMIN" },
     progress: buildMyProgress({ study, problems, records: myRecords, today }),

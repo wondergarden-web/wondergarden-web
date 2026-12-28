@@ -30,7 +30,9 @@ export function buildSeason({ study, members, problems, records, today, design }
     design,
   );
 
-  const dailyScores = members.map((member) => {
+  // 멤버마다 이번 달에 푼 문제 수
+  const counts = members.map(() => 0);
+  const dailyScores = members.map((member, i) => {
     const scores = new Array<number>(dayCount).fill(0);
     const counted = new Set<string>();
     const mine = records
@@ -44,6 +46,7 @@ export function buildSeason({ study, members, problems, records, today, design }
       counted.add(record.problemId);
       const date = solvedOn(record);
       if (isRepeat || date.slice(0, 7) !== today.slice(0, 7) || date > today) continue;
+      counts[i] += 1;
       scores[Number(date.slice(8)) - 1] += calculateRecordScore(record, problem);
     }
     return scores;
@@ -70,5 +73,5 @@ export function buildSeason({ study, members, problems, records, today, design }
     };
   });
 
-  return { month: Number(today.slice(5, 7)), day: dayCount, members: stageMembers, totals };
+  return { month: Number(today.slice(5, 7)), day: dayCount, members: stageMembers, totals, counts };
 }

@@ -6,6 +6,8 @@ export type GardenProps = {
   studyName: string;
   month: number;
   today: number;
+  /** 날짜 막대에 표시할 날 */
+  marks: number[];
   members: StageMember[];
   me: { id: string; name: string; isAdmin: boolean };
   progress: MyProgress;

@@ -4,6 +4,7 @@ import { useMemo, useRef, type ReactNode } from "react";
 import type { Design } from "@/features/design/design";
 import { GardenCanvas } from "./garden-canvas";
 import { GARDEN_THEMES } from "./garden-theme";
+import { MemberMark } from "./member-mark";
 import { placeMembers } from "./layout";
 import { castleBaseline, type GardenScene } from "./renderer";
 import { useElementSize } from "./use-element-size";
@@ -21,7 +22,12 @@ type GardenMapProps = {
   insets: (size: { width: number; height: number }) => Insets;
   /** 제목이 놓인 왼쪽 위 영역 */
   clear?: { right: number; bottom: number } | null;
-  labelClass: string;
+  /** 성 아래 이름표의 모양. 없으면 이름표를 붙이지 않습니다. */
+  labelClass?: string;
+  /** 이 순서의 멤버만 성을 그립니다. */
+  onlyCastle?: number;
+  /** 자라는 과정 없이 바로 보여 줍니다. */
+  instant?: boolean;
   /** 이 멤버의 성 위에 띄울 말풍선 */
   note?: { memberId: string; text: ReactNode };
 };
@@ -41,6 +47,8 @@ export function GardenMap({
   insets,
   clear = null,
   labelClass,
+  onlyCastle,
+  instant,
   note,
 }: GardenMapProps) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -64,14 +72,16 @@ export function GardenMap({
         mate: members[i].mate,
         castle: members[i].castle,
         blossom: members[i].blossom,
+        emblem: members[i].emblem,
       })),
       castleScale: Math.min(1.1, Math.max(0.56, Math.sqrt(open) / 900)) * crowd,
       clear,
       theme: GARDEN_THEMES[design],
+      onlyCastle,
     };
     // insets와 clear는 매번 새로 만들어지므로 값으로 비교합니다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [size, members, design, areaKey]);
+  }, [size, members, design, areaKey, onlyCastle]);
 
   // 가려진 만큼 꽃이 덮는 넓이도 줄입니다.
   const spread = size && area ? (size.width - area.left - area.right) / size.width : 1;
@@ -80,18 +90,26 @@ export function GardenMap({
 
   return (
     <div ref={hostRef} className="absolute inset-0">
-      <GardenCanvas scene={scene} shares={visibleShares} label={`${title}. ${summary}`} />
+      <GardenCanvas
+        scene={scene}
+        shares={visibleShares}
+        instant={instant}
+        label={`${title}. ${summary}`}
+      />
       {scene?.members.map((point, i) => {
         const base = castleBaseline(point.y, scene.castleScale);
         return (
           <div key={members[i].id} aria-hidden className="pointer-events-none">
-            <p
-              className={`absolute -translate-x-1/2 whitespace-nowrap ${labelClass}`}
-              style={{ left: point.x, top: base + 10 }}
-            >
-              <b>{members[i].name}</b>{" "}
-              <span className="tabular-nums">{formatShare(shares[i])}</span>
-            </p>
+            {labelClass && (
+              <p
+                className={`absolute flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap ${labelClass}`}
+                style={{ left: point.x, top: base + 10 }}
+              >
+                <MemberMark color={members[i]} />
+                <b>{members[i].name}</b>
+                <span className="tabular-nums">{formatShare(shares[i])}</span>
+              </p>
+            )}
             {note?.memberId === members[i].id && scene.width >= WIDE && (
               <p
                 className="absolute -translate-x-1/4 -translate-y-full rounded-full bg-white px-5 py-2.5 font-bold whitespace-nowrap shadow-float"

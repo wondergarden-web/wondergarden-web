@@ -19,10 +19,10 @@ function insets({ width, height }: { width: number; height: number }) {
   // 남은 자리가 세로로 길면 문제 인증 버튼 위쪽에, 아니면 그 왼쪽에 놓습니다.
   return width - left < height
     ? { left, right: 10, top: 90, bottom: 300 }
-    : { left, right: width < 1320 ? 230 : 150, top: 120, bottom: 170 };
+    : { left, right: width < 1760 ? 270 : 150, top: 120, bottom: 170 };
 }
 
-export function NoteGarden({ month, today, members, me, progress }: GardenProps) {
+export function NoteGarden({ month, today, marks, members, me, progress }: GardenProps) {
   const season = useSeason(members, today);
   const { remaining, todayDone, dailyGoal } = progress;
   const myShare = members.find((member) => member.id === me.id)?.shares.at(-1) ?? 0;
@@ -51,6 +51,7 @@ export function NoteGarden({ month, today, members, me, progress }: GardenProps)
           season={season}
           month={month}
           today={today}
+          marks={marks}
           className="absolute inset-x-4 top-2 note-season rounded-full bg-primary text-on-primary shadow-float md:right-9 md:left-auto md:w-76 lg:right-13 lg:w-99"
         />
         <Link
