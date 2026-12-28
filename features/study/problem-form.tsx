@@ -21,7 +21,9 @@ const ALGORITHM_TYPES = [
   "투 포인터",
   "백트래킹",
   "수학",
+  "기타",
 ];
+const ALGORITHM_TYPE_VALUES: Record<string, string> = { 구현: "IMPLEMENTATION", 문자열: "STRING", 정렬: "SORTING", 그리디: "GREEDY", DP: "DP", BFS: "BFS", DFS: "DFS", 그래프: "GRAPH", "이분 탐색": "BINARY_SEARCH", "투 포인터": "TWO_POINTERS", 백트래킹: "BACKTRACKING", 수학: "MATH", 기타: "ETC" };
 const DIFFICULTY_GUIDE = [
   ["Lv.0 ~ Lv.1", "브론즈 ~ 실버 하", "Easy", "입문·구현·기초 자료구조"],
   ["Lv.2", "실버 상 ~ 골드 하", "Easy ~ Medium", "BFS/DFS, DP 기초, 시뮬레이션"],
@@ -73,7 +75,7 @@ export function ProblemForm({
     const result = await postJson<Problem>(`/api/studies/${studyId}/problems`, {
       title: title.trim(),
       url: link,
-      algorithmTypes: types,
+      algorithmTypes: types.map((type) => ALGORITHM_TYPE_VALUES[type]),
       platform,
       difficulty,
       isCommon: canAddCommon && isCommon,
