@@ -4,7 +4,7 @@ import { getDesign } from "@/features/design/get-design";
 import { buildRecordSettings } from "@/features/study/grove";
 import { loadStudy } from "@/features/study/load-study";
 import { buildMyProgress } from "@/features/study/my-progress";
-import { getPeriods, isOpenCommon, openPeriods } from "@/features/study/period";
+import { getPeriods, openPeriods } from "@/features/study/period";
 import { TodayProblems } from "@/features/study/today-problems";
 
 export const metadata: Metadata = { title: "문제 인증 | WonderGarden" };
@@ -18,10 +18,10 @@ export default async function TodayProblemsPage({ searchParams }: PageProps) {
   const { retryCount } = buildMyProgress({ study, problems, records: myRecords, today });
   const isAdmin = me.role === "ADMIN";
   const periods = getPeriods(study, today);
-  const todayProblems = problems.filter((item) =>
-    item.isCommon
-      ? isOpenCommon(item, periods, today)
-      : item.date === today && item.createdBy === me.githubId,
+  const settings = buildRecordSettings({ study, me, members, problems, records, today, design });
+  const { members: colors } = settings.map;
+  const solvers = Object.fromEntries(
+    colors.map((item) => [item.id, { name: item.name, color: item }]),
   );
 
   return (
@@ -32,10 +32,9 @@ export default async function TodayProblemsPage({ searchParams }: PageProps) {
         isAdmin={isAdmin}
         today={today}
         periods={openPeriods(periods, today)}
-        settings={buildRecordSettings({ study, me, members, today, design })}
-        names={Object.fromEntries(members.map((m) => [m.githubId, m.displayName]))}
-        problems={todayProblems}
-        registered={problems}
+        settings={settings}
+        solvers={solvers}
+        problems={problems}
         records={records}
         initialProblemId={typeof problem === "string" ? problem : undefined}
       />

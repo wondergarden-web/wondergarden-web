@@ -26,6 +26,11 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
 }
 
+/** 월, 화, 수 */
+export function weekdayOf(date: string): string {
+  return "일월화수목금토"[new Date(date).getUTCDay()];
+}
+
 /** 1월 7일 */
 export function dayLabel(date: string): string {
   return `${Number(date.slice(5, 7))}월 ${Number(date.slice(8))}일`;

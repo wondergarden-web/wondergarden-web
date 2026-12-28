@@ -1,26 +1,31 @@
-import Link from "next/link";
+import { MemberMark } from "@/features/garden/member-mark";
+import type { FlowerColor } from "@/features/garden/palette";
 import { Tag } from "@/components/ui/tag";
 import type { Problem } from "@/types/study";
 import { ALGORITHM_LABELS } from "./algorithm-type";
-import { dayLabel } from "./date";
 import { difficultyLabel } from "./platform";
+import { ProblemMenu, type ProblemAction } from "./problem-menu";
 import { toWebUrl } from "./url";
+
+export type Solver = { name: string; color: FlowerColor };
 
 type ProblemCardProps = {
   problem: Problem;
   isDone: boolean;
   isSelected: boolean;
-  /** 이 문제를 기록한 멤버 이름 */
-  solvers: string[];
+  /** 이 문제를 기록한 멤버 */
+  solvers: Solver[];
+  actions: ProblemAction[];
   onSelect: () => void;
 };
 
-export function ProblemCard({ problem, isDone, isSelected, solvers, onSelect }: ProblemCardProps) {
+export function ProblemCard(props: ProblemCardProps) {
+  const { problem, isDone, isSelected, solvers, actions, onSelect } = props;
   const url = toWebUrl(problem.url);
 
   return (
     <li
-      className={`relative rounded-card border-(length:--outline-width) surface p-5 transition-shadow ${isSelected ? "border-pick shadow-pick" : "border-outline"}`}
+      className={`relative rounded-card border-(length:--outline-width) surface px-5 py-4 transition-shadow ${isSelected ? "problem-pick border-pick shadow-pick" : "border-outline"}`}
     >
       <div className="flex items-start gap-3">
         <h3 className="min-w-0 flex-1 text-heading break-words">
@@ -53,28 +58,30 @@ export function ProblemCard({ problem, isDone, isSelected, solvers, onSelect }: 
             </svg>
           </a>
         )}
+        <ProblemMenu title={problem.title} problemId={problem.id} actions={actions} />
       </div>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {problem.algorithmTypes.map((type) => (
-          <Tag key={type}>{ALGORITHM_LABELS[type]}</Tag>
-        ))}
-        {problem.difficulty && <Tag>{difficultyLabel(problem.difficulty)}</Tag>}
-        {problem.dueDate && <Tag>{dayLabel(problem.dueDate)}까지</Tag>}
-        <Tag tone={isDone ? "done" : "highlight"}>{isDone ? "기록 완료" : "기록 전"}</Tag>
+      <div className="mt-2 flex items-center gap-3">
+        <div className="flex min-w-0 flex-1 flex-wrap gap-2">
+          {problem.algorithmTypes.map((type) => (
+            <Tag key={type}>{ALGORITHM_LABELS[type]}</Tag>
+          ))}
+          {problem.difficulty && <Tag>{difficultyLabel(problem.difficulty)}</Tag>}
+          <Tag tone={isDone ? "done" : "highlight"}>{isDone ? "기록 완료" : "기록 전"}</Tag>
+        </div>
+        {solvers.length > 0 && (
+          <p title={solversLabel(solvers)} className="flex shrink-0 gap-1">
+            <span className="sr-only">{solversLabel(solvers)}</span>
+            {solvers.slice(0, 5).map(({ name, color }) => (
+              <MemberMark key={name} color={color} />
+            ))}
+          </p>
+        )}
       </div>
-      <p className="mt-3 text-caption text-muted">{solversLabel(solvers)}</p>
-      <Link
-        href={`/study/problems/${problem.id}`}
-        className="relative z-10 mt-3 inline-block text-caption underline underline-offset-4"
-      >
-        문제 상세 보기
-      </Link>
     </li>
   );
 }
 
-/** 예: "지원님이 기록했어요", "지원님 외 3명이 기록했어요" */
-function solversLabel([first, ...others]: string[]) {
-  if (!first) return "아직 아무도 기록하지 않았어요";
-  return `${first}님${others.length > 0 ? ` 외 ${others.length}명` : ""}이 기록했어요`;
+/** 예: "지원, 윤지님이 기록했어요" */
+function solversLabel(solvers: Solver[]) {
+  return `${solvers.map(({ name }) => name).join(", ")}님이 기록했어요`;
 }

@@ -1,7 +1,6 @@
 import type { Problem, Study, StudyRecord } from "@/types/study";
 import { addDays, daysBetween, daysInMonth, solvedOn, weekOf } from "./date";
 import { retryDaysOf } from "./grove";
-import { getPeriods, isOpenCommon } from "./period";
 
 export type TodayProblem = { id: string; title: string; isDone: boolean };
 
@@ -33,11 +32,14 @@ type ProgressInput = {
 };
 
 export function buildMyProgress({ study, problems, records, today }: ProgressInput) {
-  const periods = getPeriods(study, today);
   const solved = new Set(records.map((record) => record.problemId));
   const commonOn = (date: string) => problems.filter((p) => p.isCommon && p.date === date);
   const doneOn = (date: string) => commonOn(date).filter((p) => solved.has(p.id)).length;
-  const isDone = (date: string) => doneOn(date) >= study.dailyProblemCount;
+  /** 그날 공통 문제를 모두 풀었는지 */
+  const isDone = (date: string) => {
+    const { length } = commonOn(date);
+    return length > 0 && doneOn(date) === length;
+  };
 
   const firstDay = `${today.slice(0, 8)}01`;
   const calendar: MonthCalendar = {
@@ -56,19 +58,20 @@ export function buildMyProgress({ study, problems, records, today }: ProgressInp
     }),
   };
 
-  const todayProblems: TodayProblem[] = problems
-    .filter((problem) => isOpenCommon(problem, periods, today))
-    .map(({ id, title }) => ({ id, title, isDone: solved.has(id) }));
+  const todayProblems: TodayProblem[] = commonOn(today).map(({ id, title }) => ({
+    id,
+    title,
+    isDone: solved.has(id),
+  }));
 
   const retries = findRetries(problems, records, today, retryDaysOf(study));
   return {
     calendar,
     todayProblems,
     todayDone: doneOn(today),
-    dailyGoal: study.dailyProblemCount,
+    dailyGoal: todayProblems.length || study.dailyProblemCount,
     remaining: todayProblems.filter((problem) => !problem.isDone).length,
     weekDoneDays: weekOf(today).filter(isDone).length,
-    lastWeekDoneDays: weekOf(addDays(today, -7)).filter(isDone).length,
     retries,
     /** 오늘까지 다시 풀어야 하는 문제 수 */
     retryCount: retries.filter(({ group }) => group === "late" || group === "today").length,

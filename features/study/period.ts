@@ -81,11 +81,11 @@ export function countCommon(problems: Problem[], period: PeriodRange): number {
   ).length;
 }
 
-/** 오늘 보여 줄 공통 문제인지. 목표일이 있으면 그 주기 내내, 없으면 등록한 날에만 보여 줍니다. */
-export function isOpenCommon(problem: Problem, periods: PeriodRange[], today: string): boolean {
-  if (!problem.isCommon) return false;
-  const { dueDate } = problem;
-  if (!dueDate) return problem.date === today;
-  const period = periods.find((item) => includes(item, dueDate));
-  return period ? includes(period, today) : problem.date === today;
+/** 이번 달 안에서 주기가 끝나는 날(1~31). 주기를 정하지 않은 스터디는 7일마다입니다. */
+export function periodEndDays(study: Study, today: string): number[] {
+  const ends = toPeriods(study.milestones).map(({ endDate }) => endDate);
+  if (ends.length === 0) return [7, 14, 21, 28];
+  return ends
+    .filter((date) => date.slice(0, 7) === today.slice(0, 7))
+    .map((date) => Number(date.slice(8)));
 }
