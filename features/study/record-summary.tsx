@@ -1,10 +1,12 @@
+"use client";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { buttonClass } from "@/components/ui/button";
 import type { Problem, StudyRecord } from "@/types/study";
 import { levelLabel } from "./study-level";
 import { toWebUrl } from "./url";
 
-type RecordSummaryProps = { problem: Problem; record: StudyRecord; isNew: boolean };
+type RecordSummaryProps = { studyId: string; problem: Problem; record: StudyRecord; isNew: boolean };
 
 const timeFormat = new Intl.DateTimeFormat("ko-KR", {
   timeZone: "Asia/Seoul",
@@ -15,7 +17,7 @@ const timeFormat = new Intl.DateTimeFormat("ko-KR", {
 });
 
 /** 이미 기록한 문제는 같은 문제가 두 번 저장되지 않도록 입력 대신 내 기록을 보여 줍니다. */
-export function RecordSummary({ problem, record, isNew }: RecordSummaryProps) {
+export function RecordSummary({ studyId, problem, record, isNew }: RecordSummaryProps) {
   return (
     <div>
       <p role="status" className="text-caption text-muted">
@@ -36,11 +38,20 @@ export function RecordSummary({ problem, record, isNew }: RecordSummaryProps) {
           </Row>
         )}
       </dl>
+      <LikeButton studyId={studyId} recordId={record.id} />
       <Link href="/study" className={buttonClass("primary", "mt-8 block text-center")}>
         내 정원 보러 가기
       </Link>
     </div>
   );
+}
+
+function LikeButton({ studyId, recordId }: { studyId: string; recordId: string }) {
+  const [liked, setLiked] = useState(false);
+  const [count, setCount] = useState(0);
+  useEffect(() => { fetch(`/api/studies/${studyId}/records/${recordId}/likes`).then((response) => response.json()).then((result) => { if (result.success) { setLiked(result.data.likedByMe); setCount(result.data.count); } }); }, [studyId, recordId]);
+  async function toggle() { const response = await fetch(`/api/studies/${studyId}/records/${recordId}/likes`, { method: liked ? "DELETE" : "POST" }); const result = await response.json(); if (result.success) { setLiked(result.data.likedByMe); setCount(result.data.count); } }
+  return <button type="button" onClick={toggle} className="mt-6 text-caption underline underline-offset-4">{liked ? "좋아요 취소" : "좋아요"} · {count}</button>;
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
