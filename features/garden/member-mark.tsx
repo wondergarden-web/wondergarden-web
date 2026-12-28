@@ -8,8 +8,8 @@ export function MemberMark({ color, size = 26, className = "" }: MemberMarkProps
   const [background, emblem] = color.mark ?? [color.deep, "#ffffff"];
   return (
     <svg
-      width={size}
-      height={size}
+      width={`${size / 16}rem`}
+      height={`${size / 16}rem`}
       viewBox="-24 -24 48 48"
       aria-hidden
       className={`inline-block shrink-0 ${className}`}

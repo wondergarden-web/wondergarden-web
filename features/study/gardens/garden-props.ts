@@ -10,6 +10,10 @@ export type GardenProps = {
   marks: number[];
   members: StageMember[];
   me: { id: string; name: string; isAdmin: boolean };
+  /** 하루 공통 문제 수 */
+  dailyProblemCount: number;
+  /** 이 브라우저에서 마지막으로 본 날을 기억하는 이름. 스터디와 달마다 다릅니다. */
+  seasonKey: string;
   progress: MyProgress;
 };
 

@@ -60,7 +60,14 @@ export function buildSeason({ study, members, problems, records, today, design }
     totals.reduce((sum, total) => sum + total, 0),
   );
 
+  // 오늘 뒤로는 모두가 매일 하루 몫을 푼다고 보고 고르게 늘립니다. 다 합쳐도 화면을 넘지 않게 합니다.
+  const daysLeft = daysInMonth(today) - dayCount;
+  const perDay = ((study.dailyProblemCount * SCORE.COMMON_PROBLEM) / full) * FULL_BLOOM;
+  const room = FULL_BLOOM * (1 - totals.reduce((sum, total) => sum + total, 0) / full);
+  const step = Math.min(perDay, room / Math.max(1, daysLeft * members.length));
+
   const stageMembers: StageMember[] = members.map((member, i) => {
+    const now = (totals[i] / full) * FULL_BLOOM;
     let sum = 0;
     return {
       id: member.githubId,
@@ -70,8 +77,9 @@ export function buildSeason({ study, members, problems, records, today, design }
         sum += score;
         return (sum / full) * FULL_BLOOM;
       }),
+      expected: Array.from({ length: daysLeft }, (_, day) => now + step * (day + 1)),
     };
   });
 
-  return { month: Number(today.slice(5, 7)), day: dayCount, members: stageMembers, totals, counts };
+  return { month: Number(today.slice(5, 7)), day: dayCount, members: stageMembers, counts };
 }

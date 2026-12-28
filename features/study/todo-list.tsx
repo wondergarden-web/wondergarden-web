@@ -12,11 +12,11 @@ export function TodoList({ progress, itemClass = "" }: TodoListProps) {
   const { todayProblems, retryCount } = progress;
   const row = `flex min-h-11 items-center gap-3 hover:underline ${itemClass}`;
 
-  if (todayProblems.length === 0 && retryCount === 0) {
-    return <p className="py-3 text-caption text-muted">아직 등록된 오늘의 공통 문제가 없어요.</p>;
-  }
   return (
     <ul>
+      {todayProblems.length === 0 && (
+        <li className="py-2.5 text-caption text-muted">오늘 배정된 문제가 없어요.</li>
+      )}
       {todayProblems.map((problem) => (
         <li key={problem.id}>
           <Link

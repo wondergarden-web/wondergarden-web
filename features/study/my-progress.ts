@@ -99,7 +99,7 @@ export function buildMyProgress({ study, problems, records, today, plan }: Progr
     calendar,
     todayProblems,
     todayDone: doneOn(today),
-    dailyGoal: todayProblems.length || study.dailyProblemCount,
+    dailyGoal: todayProblems.length,
     remaining: todayProblems.filter((problem) => !problem.isDone).length,
     weekDoneDays: weekOf(today).filter(isDone).length,
     retries,

@@ -38,6 +38,15 @@ function formatShare(share: number) {
   return `${Math.round(share * 100)}%`;
 }
 
+/** 화면 크기에 맞춰 커진 글자의 배율 (app/tokens.css) */
+function rootZoom() {
+  return parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
+}
+
+function zoomInsets({ top, bottom, left, right, isGrid }: Insets, zoom: number): Insets {
+  return { top: top * zoom, bottom: bottom * zoom, left: left * zoom, right: right * zoom, isGrid };
+}
+
 /** 꽃밭 캔버스와 성마다 붙는 이름표를 그립니다. */
 export function GardenMap({
   design,
@@ -53,7 +62,9 @@ export function GardenMap({
 }: GardenMapProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const size = useElementSize(hostRef);
-  const area = size ? insets(size) : null;
+  // 큰 화면에서는 글자와 상자가 함께 커지므로, 가리는 자리와 성도 같은 배율로 키웁니다.
+  const zoom = size && onlyCastle === undefined ? rootZoom() : 1;
+  const area = size ? zoomInsets(insets(size), zoom) : null;
   const areaKey = JSON.stringify([area, clear]);
 
   const scene = useMemo<GardenScene | null>(() => {
@@ -74,14 +85,14 @@ export function GardenMap({
         blossom: members[i].blossom,
         emblem: members[i].emblem,
       })),
-      castleScale: Math.min(1.1, Math.max(0.56, Math.sqrt(open) / 900)) * crowd,
+      castleScale: Math.min(1.1 * zoom, Math.max(0.56, Math.sqrt(open) / 900)) * crowd,
       clear,
       theme: GARDEN_THEMES[design],
       onlyCastle,
     };
     // insets와 clear는 매번 새로 만들어지므로 값으로 비교합니다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [size, members, design, areaKey, onlyCastle]);
+  }, [size, members, design, areaKey, onlyCastle, zoom]);
 
   // 가려진 만큼 꽃이 덮는 넓이도 줄입니다.
   const spread = size && area ? (size.width - area.left - area.right) / size.width : 1;
