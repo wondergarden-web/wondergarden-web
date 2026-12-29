@@ -34,7 +34,7 @@ export function buildNotifications(input: NotificationInput) {
 }
 
 function findTodo({ study, records, today, myId, progress }: NotificationInput): Notification[] {
-  const { todayProblems, remaining, retries, retryCount } = progress;
+  const { todayProblems, retries, retryCount } = progress;
   const todo: Notification[] = [];
   const goalDate = study.finalGoalDate;
 
@@ -54,13 +54,15 @@ function findTodo({ study, records, today, myId, progress }: NotificationInput):
       href: "/study",
     });
   }
-  if (remaining > 0) {
+  // 정원의 "오늘 할 일"과 개수가 같도록 남은 문제마다 하나씩 셉니다.
+  for (const { id, title, isDone } of todayProblems) {
+    if (isDone) continue;
     todo.push({
-      id: `problem-${today}`,
+      id: `problem-${today}-${id}`,
       kind: "problem",
-      title: "오늘의 공통 문제가 있어요",
-      detail: summarize(todayProblems.filter(({ isDone }) => !isDone).map(({ title }) => title)),
-      href: "/study/problems/today",
+      title,
+      detail: "오늘의 공통 문제예요",
+      href: `/study/problems/today?problem=${id}` as Route,
     });
   }
   if (retryCount > 0) {
@@ -70,7 +72,7 @@ function findTodo({ study, records, today, myId, progress }: NotificationInput):
     todo.push({
       id: `retry-${today}`,
       kind: "retry",
-      title: "오늘의 추천 문제가 있어요",
+      title: `다시 풀기 ${retryCount}문제`,
       detail: summarize(titles),
       href: "/study/recommendations",
     });

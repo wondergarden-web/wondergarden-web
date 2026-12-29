@@ -19,7 +19,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ stu
   const deferredUntil = body.deferredUntil ?? addDays(kstToday(), 1);
   if (!isDateString(deferredUntil)) return failure(API_ERRORS.INVALID_INPUT, "미룰 날짜 형식이 올바르지 않습니다.");
   // 다른 날의 문제를 오늘로 당겨 올 수도 있습니다.
-  if (deferredUntil < kstToday()) return failure(API_ERRORS.INVALID_INPUT, "지난 날짜로는 옮길 수 없습니다.");
+  if (deferredUntil < kstToday()) return failure(API_ERRORS.INVALID_INPUT, "지난 날짜로는 변경할 수 없습니다.");
   const deferred = await deferRecommendationUntil(studyId, result.user.id, problemId, deferredUntil);
   if (!deferred) return failure(API_ERRORS.NOT_FOUND, "추천 문제를 찾을 수 없습니다.");
   return success({ problemId, deferredUntil: deferred.deferredUntil });

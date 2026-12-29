@@ -53,7 +53,7 @@ export function CommonProblemForm(props: CommonProblemFormProps) {
   }
 
   if (!period) {
-    return <p className="py-16 text-center text-muted">스터디 기간이 끝나서 등록할 수 없어요.</p>;
+    return <p className="py-16 text-center text-muted">스터디 기간이 종료되어 등록할 수 없어요.</p>;
   }
 
   const alert = error && (
@@ -74,15 +74,16 @@ export function CommonProblemForm(props: CommonProblemFormProps) {
           <Row label="문제 이름">{draft.title}</Row>
           <Row label="문제 링크">{normalizeUrl(draft.url)}</Row>
           <Row label="알고리즘 유형">
-            {draft.algorithmTypes.map((type) => ALGORITHM_LABELS[type]).join(", ") || "고르지 않음"}
+            {draft.algorithmTypes.map((type) => ALGORITHM_LABELS[type]).join(", ") ||
+              "선택하지 않음"}
           </Row>
-          <Row label="문제 난이도">{draft.level ?? "고르지 않음"}</Row>
+          <Row label="문제 난이도">{draft.level ?? "선택하지 않음"}</Row>
         </dl>
         <CommonCount name={period.name} count={count} goal={period.commonCount} />
         {alert}
         <div className="grid grid-cols-[1fr_2fr] gap-3">
           <Button variant="secondary" onClick={() => setIsChecking(false)}>
-            고치기
+            수정하기
           </Button>
           <Button variant="wide" onClick={save} disabled={isSaving || count > period.commonCount}>
             {isSaving ? "저장하는 중" : "등록하기"}
@@ -151,8 +152,8 @@ function CommonCount({ name, count, goal }: { name: string; count: number; goal:
       </div>
       {isOver && (
         <p className="mt-3 text-caption text-danger">
-          {name}에 정한 {goal}개를 이미 다 등록했어요. 다른 주기를 고르거나 방 설정에서 개수를 늘려
-          주세요.
+          {name}에 정한 {goal}개를 이미 모두 등록했어요. 다른 주기를 선택하거나 방 설정에서 개수를
+          늘려 주세요.
         </p>
       )}
     </div>

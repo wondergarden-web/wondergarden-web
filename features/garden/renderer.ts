@@ -1,3 +1,4 @@
+import { Bounce } from "./bounce";
 import { clamp } from "./color";
 import type { GardenMember } from "./flower-field";
 import type { GardenTheme } from "./garden-theme";
@@ -18,12 +19,25 @@ export type GardenScene = {
   theme: GardenTheme;
   /** 이 멤버의 성만 그립니다. 없으면 모두 그립니다. */
   onlyCastle?: number;
+  /** 움직임을 줄이도록 설정한 사람에게는 출렁이지 않고 자랍니다. */
+  isCalm: boolean;
 };
 
 // 성은 점유율 1%까지 가장 작고, 20%에서 가장 큽니다.
 const CASTLE_MIN = 0.72;
 const CASTLE_FROM = 0.01;
 const CASTLE_FULL = 0.2;
+
+/** 평소에 숲이 번지는 빠르기(ms). 작을수록 빨리 따라갑니다. */
+const GROW_MS = 110;
+// 출렁이는 동안에는 숲의 넓이도 용수철처럼 목표를 살짝 넘었다가 돌아옵니다.
+const SPRING_SPEED = Math.PI * 2 * 3;
+const SPRING_DAMPING = 0.5;
+const SPRING_STEP = 1 / 120;
+/** 자란 숲과, 옆에서 덩달아 흔들리는 숲의 세기 */
+const GROW_POWER = 1;
+const NEIGHBOR_POWER = 0.35;
+const GROWN_SHARE = 0.0005;
 
 /**
  * 꽃밭이 자라는 움직임을 맡습니다. 그리는 방법은 디자인마다 다른 하위 클래스가 정합니다.
@@ -33,7 +47,13 @@ export abstract class GardenRenderer {
   protected readonly context: Context;
   protected scene!: GardenScene;
   protected radii: number[] = [];
+  private speeds: number[] = [];
+  private bounces: Bounce[] = [];
+  protected now = 0;
   private shares: number[] = [];
+  private pulse = 0;
+  /** 마지막으로 출렁였을 때의 점유율. 그 뒤로 자란 숲을 크게 흔듭니다. */
+  private pulsedShares: number[] = [];
   private isReady = false;
   private frame = 0;
   private lastTime = 0;
@@ -61,25 +81,75 @@ export abstract class GardenRenderer {
     this.prepare(scene);
     this.isReady = true;
     this.radii = grown.map((share) => this.radiusOf(share));
+    this.speeds = grown.map(() => 0);
+    if (!isSameCrowd) this.bounces = grown.map(() => new Bounce());
+    this.now = performance.now();
     this.repaint();
     this.start();
   }
 
-  /** 멤버별 점유율(0~1)을 바꿉니다. instant면 자라는 과정 없이 바로 보여 줍니다. */
-  setShares(shares: number[], instant: boolean) {
+  /**
+   * 멤버별 점유율(0~1)을 바꿉니다. instant면 자라는 과정 없이 바로 보여 줍니다.
+   * pulse가 바뀌면 숲이 한 번 출렁입니다. 바뀌지 않으면 조용히 자랍니다.
+   */
+  setShares(shares: number[], instant: boolean, pulse: number) {
+    const isPulsed = pulse !== this.pulse;
+    this.pulse = pulse;
     this.shares = shares;
     if (instant && this.isReady) {
       this.radii = this.targets();
+      this.speeds = shares.map(() => 0);
       this.repaint();
       return;
     }
+    if (isPulsed && pulse > 0) this.kick();
     this.start();
+  }
+
+  /** 넓어진 숲은 크게, 나머지는 덩달아 작게 출렁입니다. */
+  private kick() {
+    if (!this.isReady || this.scene.isCalm) return;
+    const changes = this.shares.map((share, i) => share - (this.pulsedShares[i] ?? 0));
+    this.pulsedShares = this.shares;
+    // 자란 숲 없이 흔들기만 할 때는 모두 크게 흔듭니다.
+    const isAnyGrown = changes.some((change) => change >= GROWN_SHARE);
+    const now = performance.now();
+    this.bounces.forEach((bounce, i) =>
+      bounce.kick(now, !isAnyGrown || changes[i] >= GROWN_SHARE ? GROW_POWER : NEIGHBOR_POWER),
+    );
   }
 
   dispose() {
     cancelAnimationFrame(this.frame);
     this.frame = 0;
     this.isReady = false;
+  }
+
+  /** 이 멤버의 숲에서 성으로부터 distance만큼 떨어진 곳이 지금 부푼 정도 */
+  protected bounceAt(index: number, distance = 0) {
+    return this.scene.isCalm ? 0 : (this.bounces[index]?.at(this.now, distance) ?? 0);
+  }
+
+  /** 성 그림을 밑변에 붙인 채 눌렀다 늘였다 하며 그립니다. */
+  protected drawCastle(
+    castle: Canvas,
+    index: number,
+    x: number,
+    baseline: number,
+    size: { width: number; height: number; originX: number; originY: number },
+  ) {
+    const scale = this.castleScaleOf(index);
+    const bounce = this.bounceAt(index);
+    const wide = scale * (1 - bounce * 0.2);
+    const tall = scale * (1 + bounce * 0.3);
+    const hop = Math.max(0, bounce) * 16 * scale;
+    this.context.drawImage(
+      castle,
+      x - size.originX * wide,
+      baseline - hop - size.originY * tall,
+      size.width * wide,
+      size.height * tall,
+    );
   }
 
   protected castleScaleOf(index: number) {
@@ -141,18 +211,43 @@ export abstract class GardenRenderer {
     if (!this.isReady) return;
     const elapsed = clamp(time - this.lastTime, 0, 80);
     this.lastTime = time;
+    this.now = time;
 
-    let moving = false;
+    const { width, height, isCalm } = this.scene;
+    const reach = Math.hypot(width, height);
+    let moving = this.bounces.map((bounce) => bounce.isMoving(time, reach)).some(Boolean);
     const targets = this.targets();
     this.radii = this.radii.map((radius, i) => {
       const gap = targets[i] - radius;
-      if (Math.abs(gap) < 0.4) return targets[i];
+      if (Math.abs(gap) < 0.4 && Math.abs(this.speeds[i]) < 4) {
+        this.speeds[i] = 0;
+        return targets[i];
+      }
       moving = true;
-      return radius + gap * (1 - Math.exp(-elapsed / 200));
+      if (!isCalm && this.bounces[i].isMoving(time, 0)) {
+        return this.spring(i, radius, targets[i], elapsed / 1000);
+      }
+      this.speeds[i] = 0;
+      return radius + gap * (1 - Math.exp(-elapsed / GROW_MS));
     });
     this.repaint();
     if (moving) this.frame = requestAnimationFrame(this.tick);
   };
+
+  /** 프레임이 느려도 튀지 않도록 짧게 나누어 계산합니다. */
+  private spring(index: number, radius: number, target: number, seconds: number) {
+    let value = radius;
+    let speed = this.speeds[index];
+    for (let left = seconds; left > 0; left -= SPRING_STEP) {
+      const step = Math.min(left, SPRING_STEP);
+      const force =
+        (target - value) * SPRING_SPEED ** 2 - speed * 2 * SPRING_DAMPING * SPRING_SPEED;
+      speed += force * step;
+      value += speed * step;
+    }
+    this.speeds[index] = speed;
+    return Math.max(1, value);
+  }
 }
 
 function getContext(canvas: Canvas) {

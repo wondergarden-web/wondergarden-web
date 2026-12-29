@@ -5,7 +5,7 @@ export function NotificationBell({ count }: { count: number }) {
   return (
     <Link
       href="/study/notifications"
-      aria-label={count > 0 ? `알림 ${count}개` : "알림"}
+      aria-label={count > 0 ? `알림, 오늘 할 일 ${count}개 남음` : "알림"}
       className="design-menu-button bell-button"
     >
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>

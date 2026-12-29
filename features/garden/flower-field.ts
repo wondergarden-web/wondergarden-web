@@ -45,6 +45,8 @@ export type Bloom = {
   isBase: boolean;
   /** 이 꽃잎 위에 얹을 작은 꽃의 색 */
   blossom: string | null;
+  /** 이 꽃잎이 속한 꽃밭 */
+  owner: number;
 };
 
 function lightNoise(x: number, y: number) {
@@ -229,6 +231,7 @@ export class FlowerField {
         bend: petal.bend,
         order: petal.order,
         isBase: tone < 2,
+        owner,
         blossom:
           tone === 2 && open > 0.55 && petal.order < theme.blossom
             ? (this.members[owner].blossom ?? null)

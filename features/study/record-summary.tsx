@@ -34,10 +34,16 @@ export function RecordSummary({ studyId, problem, record, settings, isNew }: Rec
       >
         {isNew && (
           <>
-            <GroveView map={map} isGrown className="aspect-[784/508]" />
-            <p role="status" className="text-center text-heading">
-              {isThisMonth ? `이번 달 ${solvedCount}문제를 풀었어요` : "기록했어요. 숲이 자랐어요"}
-            </p>
+            <GroveView
+              map={map}
+              isGrown
+              tag="숲이 자랐어요"
+              count={isThisMonth ? { from: solvedCount - 1, to: solvedCount } : undefined}
+              text={
+                isThisMonth ? `이번 달 ${solvedCount}문제를 풀었어요` : "기록했어요. 숲이 자랐어요"
+              }
+              className="aspect-[784/508]"
+            />
           </>
         )}
         {/* 넓은 화면에서는 버튼을 그림 아래 끝에 맞춥니다. */}

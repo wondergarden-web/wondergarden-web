@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 
-export type ProblemAction = { label: string; path: string; onPick: () => void };
+export type ProblemAction = {
+  label: string;
+  path: string;
+  /** 기록 남기기 버튼 옆에 크게 내놓을 동작 */
+  isMain?: boolean;
+  onPick: () => void;
+};
 
 type ProblemMenuProps = {
   title: string;
@@ -11,7 +17,7 @@ type ProblemMenuProps = {
 };
 
 const ITEM =
-  "flex min-h-12 w-full items-center gap-3 px-4 text-left whitespace-nowrap hover:bg-soft";
+  "flex min-h-12 focus-inset w-full items-center gap-3 px-4 text-left whitespace-nowrap hover:bg-soft";
 
 /** 문제 카드의 … 버튼과 그 메뉴 */
 export function ProblemMenu({ title, problemId, actions }: ProblemMenuProps) {
@@ -78,7 +84,7 @@ export function ProblemMenu({ title, problemId, actions }: ProblemMenuProps) {
   );
 }
 
-function Icon({ path, width = 2.2 }: { path: string; width?: number }): ReactNode {
+export function Icon({ path, width = 2.2 }: { path: string; width?: number }): ReactNode {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0">
       <path

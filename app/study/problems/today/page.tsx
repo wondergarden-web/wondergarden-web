@@ -23,6 +23,18 @@ export default async function TodayProblemsPage({ searchParams }: PageProps) {
   const date = isDateString(query.date) ? query.date : today;
   const isAdmin = me.role === "ADMIN";
   const periods = getPeriods(study, today);
+  const period = periods.find((item) => item.startDate <= date && date <= item.endDate);
+  // 내 기록과 이번에 보여 줄 문제의 기록만 보내서, 기록이 쌓여도 화면이 무거워지지 않게 합니다.
+  const shownIds = new Set(
+    problems
+      .filter((item) =>
+        period ? period.startDate <= item.date && item.date <= period.endDate : item.date === date,
+      )
+      .map(({ id }) => id),
+  );
+  const shownRecords = records.filter(
+    (record) => record.memberId === me.githubId || shownIds.has(record.problemId),
+  );
   const settings = buildRecordSettings({ study, me, members, problems, records, today, design });
   const { members: colors } = settings.map;
   const solvers = Object.fromEntries(
@@ -30,7 +42,7 @@ export default async function TodayProblemsPage({ searchParams }: PageProps) {
   );
 
   return (
-    <StudyShell design={design} current="문제 인증" isAdmin={isAdmin} retryCount={retryCount}>
+    <StudyShell design={design} current="문제 인증" retryCount={retryCount}>
       <TodayProblems
         key={date}
         studyId={study.id}
@@ -38,13 +50,13 @@ export default async function TodayProblemsPage({ searchParams }: PageProps) {
         isAdmin={isAdmin}
         today={today}
         initialDate={date}
-        period={periods.find((item) => item.startDate <= date && date <= item.endDate)}
+        period={period}
         plan={plan}
         periods={openPeriods(periods, today)}
         settings={settings}
         solvers={solvers}
         problems={problems}
-        records={records}
+        records={shownRecords}
         initialProblemId={typeof query.problem === "string" ? query.problem : undefined}
       />
     </StudyShell>

@@ -16,7 +16,7 @@ export function levelLabel(value: StudyLevel) {
 /** 고르면 다시 풀기가 어떻게 되는지 알려 주는 문구 */
 export function levelEffect(value: StudyLevel, retryAfterDays: number | null) {
   if (value === "MASTERED") return "다시 풀지 않아도 돼요";
-  if (retryAfterDays === null) return "기록만 남겨요";
-  if (value === "LOW_CONFIDENCE") return "필요할 때 골라서 다시 풀어요";
-  return `${retryAfterDays}일 뒤 다시 풀 문제에 올라가요`;
+  if (retryAfterDays === null) return "기록만 저장돼요";
+  if (value === "LOW_CONFIDENCE") return "필요할 때 선택해서 다시 풀어요";
+  return `${retryAfterDays}일 뒤 다시 풀 문제로 추천돼요`;
 }

@@ -14,7 +14,7 @@ export default async function InvitationsPage() {
     <RoomScreen
       tab="초대"
       title="멤버 초대"
-      note="링크 하나로 한 명만 들어올 수 있고, 7일 동안 쓸 수 있어요."
+      note="링크 하나당 한 명만 참여할 수 있으며, 7일 동안 유효해요."
     >
       <InvitationManagement studyId={study.id} />
     </RoomScreen>

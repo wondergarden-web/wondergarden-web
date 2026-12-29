@@ -4,7 +4,7 @@ import type { GardenRenderer, GardenScene } from "./renderer";
 export type GardenMessage =
   | { type: "init"; canvas: OffscreenCanvas }
   | { type: "scene"; scene: GardenScene }
-  | { type: "shares"; shares: number[]; instant: boolean };
+  | { type: "shares"; shares: number[]; instant: boolean; pulse: number };
 
 let canvas: OffscreenCanvas | null = null;
 let renderer: GardenRenderer | null = null;
@@ -18,6 +18,6 @@ self.onmessage = ({ data }: MessageEvent<GardenMessage>) => {
     }
     renderer?.setScene(data.scene);
   } else {
-    renderer?.setShares(data.shares, data.instant);
+    renderer?.setShares(data.shares, data.instant, data.pulse);
   }
 };

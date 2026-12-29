@@ -26,7 +26,7 @@ export async function POST(_: Request, { params }: { params: Promise<{ inviteCod
   if (existingMember) return failure(API_ERRORS.ALREADY_REGISTERED, "이미 가입된 멤버입니다.");
   const members = await studyMemberRepository.findActiveByStudyId(invitation.studyId);
   const study = await studyRepository.findById(invitation.studyId);
-  if (study?.maxMembers && members.length >= study.maxMembers) return failure(API_ERRORS.CONFLICT, "인원이 다 차서 참여할 수 없습니다.");
+  if (study?.maxMembers && members.length >= study.maxMembers) return failure(API_ERRORS.CONFLICT, "모집 인원이 모두 차서 참여할 수 없습니다.");
   const usedColors = new Set(members.map((member) => member.color));
   const color = TERRITORY_COLORS.find((candidate) => !usedColors.has(candidate));
   if (!color) return failure(API_ERRORS.NO_AVAILABLE_COLOR);

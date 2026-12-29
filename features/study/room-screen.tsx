@@ -21,17 +21,11 @@ export async function RoomScreen({ tab, title, note, children }: RoomScreenProps
   const isAdmin = me.role === "ADMIN";
   const { retryCount } = buildMyProgress({ ...data, records: myRecords });
   return (
-    <StudyShell
-      design={design}
-      current={isAdmin ? "방 설정" : "규칙"}
-      isSubpage={tab !== (isAdmin ? "설정" : "규칙")}
-      isAdmin={isAdmin}
-      retryCount={retryCount}
-    >
+    <StudyShell design={design} current="정원" isSubpage retryCount={retryCount}>
       <div className="workspace">
         <header className="workspace-side">
           <h1 className="text-title">{title}</h1>
-          {note && <p className="mt-3 text-muted">{note}</p>}
+          {note && <p className="mt-3 text-muted meadow-text">{note}</p>}
           <nav aria-label="방 메뉴" className="mt-5 flex flex-wrap gap-2">
             {TABS.filter(({ adminOnly }) => isAdmin || !adminOnly).map(({ label, href }) => (
               <Link

@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { Route } from "next";
-import { MemberMark } from "@/features/garden/member-mark";
+import { AwardList } from "./award-list";
+import { AwardShow } from "./award-show";
+import { pickAwards } from "./member-stats";
 import { shiftMonth, type RankRow } from "./ranking";
+import { RankingDetail } from "./ranking-detail";
 
 type RankingBoardProps = {
   month: string;
@@ -12,79 +15,69 @@ type RankingBoardProps = {
   daysLeft: number;
   rows: RankRow[];
   myId: string;
+  /** 처음부터 자세히 펼쳐 둘 멤버 */
+  openId?: string;
 };
 
-/** 한 달 동안 땅을 많이 넓힌 순서를 보여 줍니다. */
+/** 한 달의 순위와 상, 멤버마다의 자세한 숫자를 보여 줍니다. */
 export function RankingBoard(props: RankingBoardProps) {
-  const { month, firstMonth, currentMonth, daysLeft, rows, myId } = props;
+  const { month, firstMonth, currentMonth, daysLeft, rows, myId, openId } = props;
   const isCurrent = month === currentMonth;
   const label = `${Number(month.slice(5))}월`;
-  const most = Math.max(1, ...rows.map(({ percent }) => percent));
   const hrefOf = (step: number) => `/study/ranking?month=${shiftMonth(month, step)}` as Route;
+
+  const awards = pickAwards(rows);
 
   return (
     <div className="workspace workspace-wide">
-      <header className="workspace-side">
-        <h1 className="text-title">
-          <b>{label}</b> 순위
-        </h1>
-        <p className="mt-3 text-muted">{describe(rows, myId, isCurrent)}</p>
-      </header>
+      <div className="workspace-side grid content-start gap-6">
+        <header>
+          <h1 className="text-title">
+            <b>{label}</b> 순위
+          </h1>
+          <p className="mt-3 text-muted meadow-text">{describe(rows, myId, isCurrent)}</p>
+        </header>
+        {awards.length > 0 && (
+          <section aria-label="이달의 상">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-heading">{isCurrent ? "지금까지의 상" : "이달의 상"}</h2>
+              {/* 달이 진행되는 동안에는 카드로 충분해서, 마지막 날부터 발표합니다. */}
+              {(!isCurrent || daysLeft === 0) && <AwardShow month={label} awards={awards} />}
+            </div>
+            <AwardList awards={awards} />
+          </section>
+        )}
+      </div>
 
-      <section aria-label={`${label} 순위`} className="workspace-sheet surface p-5 sm:p-8">
-        <div className="mb-4 flex min-h-10 items-center justify-between gap-3">
-          <h2 className="text-heading">
-            {isCurrent ? (daysLeft > 0 ? `${daysLeft}일 남았어요` : "오늘 끝나요") : "끝난 순위"}
-          </h2>
-          <div className="flex items-center gap-1">
-            <MonthLink
-              label="이전 달"
-              path="M10 3 5 8l5 5"
-              href={month > firstMonth ? hrefOf(-1) : null}
-            />
-            <span className="min-w-12 text-center">{label}</span>
-            <MonthLink label="다음 달" path="m6 3 5 5-5 5" href={isCurrent ? null : hrefOf(1)} />
+      <div className="workspace-sheet grid min-w-0 content-start gap-4 rounded-card surface p-5 shadow-float sm:px-8 sm:py-6">
+        <div>
+          <div className="flex min-h-10 items-center justify-between gap-3">
+            <h2 className="text-heading">
+              {isCurrent
+                ? daysLeft > 0
+                  ? `${daysLeft}일 남았어요`
+                  : "오늘 종료돼요"
+                : "최종 순위"}
+            </h2>
+            <div className="flex items-center gap-1">
+              <MonthLink
+                label="이전 달"
+                path="M10 3 5 8l5 5"
+                href={month > firstMonth ? hrefOf(-1) : null}
+              />
+              <span className="min-w-12 text-center">{label}</span>
+              <MonthLink label="다음 달" path="m6 3 5 5-5 5" href={isCurrent ? null : hrefOf(1)} />
+            </div>
           </div>
         </div>
-        <ol className="@container grid gap-3">
-          {rows.map((row) => (
-            <li
-              key={row.id}
-              aria-current={row.id === myId || undefined}
-              className="grid grid-cols-[2.75rem_1fr_auto] items-center gap-x-4 gap-y-2 rounded-card border-(length:--outline-width) border-outline surface px-5 py-4 aria-[current]:border-pick aria-[current]:shadow-pick"
-            >
-              <span
-                className={`grid size-11 place-items-center stamp text-[1.25rem] font-bold ${row.rank === 1 && row.solved > 0 ? "bg-highlight" : "bg-soft"}`}
-              >
-                <span className="number-center">{row.rank}</span>
-                <span className="sr-only">등</span>
-              </span>
-              <strong className="flex min-w-0 items-center gap-3 text-[1.25rem]">
-                <MemberMark color={row.color} size={30} />
-                <span className="truncate">
-                  {row.name}
-                  {row.id === myId && <span className="ml-2 text-caption text-muted">나</span>}
-                </span>
-              </strong>
-              <span className="col-start-2 font-bold whitespace-nowrap tabular-nums @2xs:col-start-auto @2xs:text-right">
-                땅 {row.percent}%
-                <span className="block text-small text-muted">{row.solved}문제</span>
-              </span>
-              <span aria-hidden className="col-span-full h-3.5 rounded-full bg-soft">
-                <span
-                  className="block h-full rounded-full border-2"
-                  style={{
-                    width: `${(row.percent / most) * 100}%`,
-                    background: row.color.color,
-                    borderColor: row.color.deep,
-                    visibility: row.percent ? undefined : "hidden",
-                  }}
-                />
-              </span>
-            </li>
-          ))}
-        </ol>
-      </section>
+        <RankingDetail
+          key={`${month} ${openId}`}
+          label={label}
+          rows={rows}
+          myId={myId}
+          openId={openId}
+        />
+      </div>
     </div>
   );
 }
@@ -92,7 +85,7 @@ export function RankingBoard(props: RankingBoardProps) {
 function describe(rows: RankRow[], myId: string, isCurrent: boolean) {
   const mine = rows.find(({ id }) => id === myId);
   if (!mine || rows.every(({ solved }) => solved === 0)) {
-    return "아직 푼 문제가 없어요. 문제를 기록하면 순위가 나와요.";
+    return "아직 푼 문제가 없어요. 문제를 기록하면 순위가 표시돼요.";
   }
   if (mine.rank === 1) {
     return isCurrent ? "지금 1등이에요. 땅을 가장 많이 넓혔어요." : "이 달의 1등이었어요.";
@@ -102,7 +95,7 @@ function describe(rows: RankRow[], myId: string, isCurrent: boolean) {
   const distance = gap > 0 ? `땅 ${gap}% 차이` : "거의 비슷한 넓이";
   return isCurrent
     ? `지금 ${mine.rank}등이에요. ${ahead.name}님과 ${distance}예요.`
-    : `${mine.rank}등으로 끝났어요. ${ahead.name}님과 ${distance}였어요.`;
+    : `${mine.rank}등으로 마감했어요. ${ahead.name}님과 ${distance}였어요.`;
 }
 
 function MonthLink({ label, path, href }: { label: string; path: string; href: Route | null }) {

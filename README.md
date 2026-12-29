@@ -17,7 +17,7 @@
 ```text
 app/          # routes, layouts, API handlers
 components/   # reusable UI components (components/ui: 공용 버튼·카드·입력)
-features/     # domain features (garden: 꽃밭 그리기, study: 스터디 화면과 계산, design: 디자인 버전)
+features/     # domain features (garden: 꽃밭 그리기, landing: 첫 화면, study: 스터디 화면과 계산, design: 디자인 버전)
 lib/          # GitHub adapter and business utilities
 types/        # domain types
 public/       # static assets and PWA assets
@@ -49,7 +49,7 @@ Node 24를 사용합니다(`.nvmrc`). GitHub OAuth App의 callback URL은 `http:
 
 ## Design Versions
 
-오른쪽 아래(폰은 오른쪽 위) 메뉴 버튼을 눌러 기본(숲 지도), 노트, 산타 디자인을 바꿉니다. 고른 버전은 `wg-design` 쿠키에 저장되고, 처음에는 기본이 보입니다(`features/design/design.ts`의 `DEFAULT_DESIGN`).
+오른쪽 위 메뉴 버튼을 눌러 기본(숲 지도), 노트, 산타 디자인을 바꿉니다. 고른 버전은 `wg-design` 쿠키에 저장되고, 처음에는 기본이 보입니다(`features/design/design.ts`의 `DEFAULT_DESIGN`).
 
 | 무엇 | 어디 |
 | --- | --- |

@@ -8,7 +8,7 @@ export function LeaveStudyButton({ studyId }: { studyId: string }) {
   const [isBusy, setIsBusy] = useState(false);
 
   async function leave() {
-    if (!confirm("스터디에서 나갈까요? 풀이 기록은 남아요.")) return;
+    if (!confirm("스터디에서 탈퇴할까요? 풀이 기록은 유지돼요.")) return;
     setIsBusy(true);
     const result = await postJson(`/api/studies/${studyId}/leave`, {});
     if (result.error === null) return window.location.assign("/");

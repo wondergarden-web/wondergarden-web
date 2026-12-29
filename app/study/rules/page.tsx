@@ -11,7 +11,7 @@ export default async function RulesPage() {
   return (
     <RoomScreen tab="규칙" title="스터디 규칙">
       <p className={`break-words whitespace-pre-wrap ${study.rules ? "" : "text-muted"}`}>
-        {study.rules || "아직 정한 규칙이 없어요."}
+        {study.rules || "아직 등록된 규칙이 없어요."}
       </p>
       {me.role !== "ADMIN" && <LeaveStudyButton studyId={study.id} />}
     </RoomScreen>

@@ -9,8 +9,8 @@ const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"];
 const STATE: Record<CalendarDay["state"], { label: string; className: string }> = {
   done: { label: "인증 완료", className: "stamp bg-done font-bold text-on-done" },
   today: { label: "오늘", className: "stamp bg-highlight font-bold text-(--ink)" },
-  missed: { label: "인증 안 함", className: "text-muted hover:underline" },
-  upcoming: { label: "아직", className: "text-muted hover:underline" },
+  missed: { label: "미인증", className: "text-muted hover:underline" },
+  upcoming: { label: "예정", className: "text-muted hover:underline" },
 };
 
 /** 날마다 공통 문제를 다 풀었는지 보여 줍니다. 날짜를 누르면 그날 문제로 갑니다. */

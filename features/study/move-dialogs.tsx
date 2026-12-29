@@ -29,13 +29,13 @@ export function SwapDialog({ problem, candidates, onPick, onClose }: SwapDialogP
   return (
     <MoveDialog
       title={`${problem.title} 대신 풀 문제`}
-      note={`고른 문제가 이날로 오고, ${problem.title}${topic(problem.title)} 그날로 가요.`}
-      action={picked && "이 문제로 바꾸기"}
+      note="선택한 문제와 날짜가 서로 바뀌어요."
+      action={picked && "이 문제로 변경하기"}
       onSubmit={() => onPick(picked)}
       onClose={onClose}
     >
       {sorted.length === 0 ? (
-        <p className="py-6 text-center text-muted">바꿀 수 있는 문제가 없어요.</p>
+        <p className="py-6 text-center text-muted">변경할 수 있는 문제가 없어요.</p>
       ) : (
         <>
           <PageHead title="비슷한 유형 먼저" page={page} count={count} onTurn={setPage} />
@@ -79,7 +79,7 @@ type DateDialogProps = {
 export function DateDialog({
   problem,
   dates,
-  note = "이번 주기 안에서만 옮길 수 있어요.",
+  note = "이번 주기 안에서만 변경할 수 있어요.",
   totalOf,
   onPick,
   onClose,
@@ -92,7 +92,7 @@ export function DateDialog({
     <MoveDialog
       title={`${problem.title}${object(problem.title)} 언제 풀까요?`}
       note={note}
-      action={picked && `${weekdayOf(picked)}요일로 옮기기`}
+      action={picked && `${weekdayOf(picked)}요일로 변경하기`}
       onSubmit={() => onPick(picked)}
       onClose={onClose}
     >
@@ -184,8 +184,4 @@ function hasFinal(word: string) {
 
 export function object(word: string) {
   return hasFinal(word) ? "을" : "를";
-}
-
-function topic(word: string) {
-  return hasFinal(word) ? "은" : "는";
 }

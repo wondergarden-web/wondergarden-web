@@ -13,13 +13,7 @@ export default async function NotificationsPage() {
   const [{ me, myRecords, ...data }, design] = await Promise.all([loadStudy(), getDesign()]);
   const progress = buildMyProgress({ ...data, records: myRecords });
   return (
-    <StudyShell
-      design={design}
-      current="정원"
-      isSubpage
-      isAdmin={me.role === "ADMIN"}
-      retryCount={progress.retryCount}
-    >
+    <StudyShell design={design} current="정원" isSubpage retryCount={progress.retryCount}>
       <NotificationList {...buildNotifications({ ...data, progress, myId: me.githubId })} />
     </StudyShell>
   );

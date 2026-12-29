@@ -34,7 +34,7 @@ export async function PATCH(
   if (record.memberId !== result.user.id) return failure(API_ERRORS.FORBIDDEN, "본인의 기록만 수정할 수 있습니다.");
 
   const body = await request.json() as Partial<StudyRecord>;
-  if (body.solvedDate !== undefined && (!isDateString(body.solvedDate) || body.solvedDate > kstToday())) return failure(API_ERRORS.INVALID_INPUT, "푼 날은 오늘까지만 고를 수 있습니다.");
+  if (body.solvedDate !== undefined && (!isDateString(body.solvedDate) || body.solvedDate > kstToday())) return failure(API_ERRORS.INVALID_INPUT, "푼 날은 오늘까지만 선택할 수 있습니다.");
   const updated: StudyRecord = {
     ...record,
     studyLevel: body.studyLevel ?? record.studyLevel,

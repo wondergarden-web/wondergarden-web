@@ -1,6 +1,7 @@
 import { drawFlagCastle, FLAG_CASTLE } from "./flag-castle";
 import { createPuffShape, drawMeadow, drawPuff, drawWoods, type PuffShape } from "./meadow-art";
-import { PuffField } from "./puff-field";
+import type { Rgb } from "./color";
+import { PuffField, type Puff } from "./puff-field";
 import { createRandom } from "./random";
 import {
   castleBaseline,
@@ -13,6 +14,15 @@ import {
 const SHAPE_COUNT = 14;
 // 덤불은 위아래로 납작하게 퍼집니다.
 const FLATNESS = 1.22;
+/** 덤불 그림의 여백까지 담는 크기(반지름의 배수) */
+const SPRITE_REACH = 1.15;
+/** 색이 이만큼 넘게 달라졌을 때만 덤불 그림을 새로 그립니다. */
+const COLOR_GAP = 14;
+
+type Sprite = { canvas: Canvas; color: Rgb; deep: Rgb };
+
+const colorGap = (a: Rgb, b: Rgb) =>
+  Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
 
 /** 몽글몽글한 덤불을 쌓아 숲 지도를 그립니다. 기본 디자인에서 씁니다. */
 export class PuffRenderer extends GardenRenderer {
@@ -22,10 +32,12 @@ export class PuffRenderer extends GardenRenderer {
   private meadow!: Canvas;
   private woods!: Canvas;
   private unit = 40;
+  private sprites = new Map<number, Sprite>();
 
   protected prepare(scene: GardenScene) {
     const { width, height, members, castleScale, pixelRatio } = scene;
     this.unit = Math.min(66, Math.max(26, Math.sqrt(width * height) / 17));
+    this.sprites.clear();
     this.field = new PuffField(width, height, members, this.unit, SHAPE_COUNT);
     if (this.shapes.length === 0) {
       const random = createRandom(3);
@@ -68,12 +80,47 @@ export class PuffRenderer extends GardenRenderer {
     return (Math.max(0, radius ** 2 - seed ** 2) * Math.PI) / (width * height * FLATNESS);
   }
 
+  /** 덤불은 그리는 데 오래 걸려서, 한 번 그린 그림을 크기만 바꿔 다시 씁니다. */
+  private spriteOf(puff: Puff): Canvas {
+    const saved = this.sprites.get(puff.id);
+    if (
+      saved &&
+      colorGap(saved.color, puff.color) < COLOR_GAP &&
+      colorGap(saved.deep, puff.deep) < COLOR_GAP
+    ) {
+      return saved.canvas;
+    }
+    const reach = puff.fullRadius * SPRITE_REACH;
+    const canvas = this.createLayer(reach * 2, reach * 2, this.scene.pixelRatio, (context) =>
+      drawPuff(context, this.shapes[puff.shape], {
+        ...puff,
+        x: reach,
+        y: reach,
+        radius: puff.fullRadius,
+      }),
+    );
+    this.sprites.set(puff.id, { canvas, color: puff.color, deep: puff.deep });
+    return canvas;
+  }
+
   protected paint() {
     const { context } = this;
     const { width, height, members, castleScale } = this.scene;
     context.drawImage(this.meadow, 0, 0, width, height);
     const puffs = this.field.puffs(this.radii);
-    for (const puff of puffs) drawPuff(context, this.shapes[puff.shape], puff);
+    for (const puff of puffs) {
+      const bounce = this.bounceAt(puff.owner, puff.distance);
+      const { x, y } = members[puff.owner];
+      // 부풀 때 바깥으로 밀리면서 살짝 떠오릅니다.
+      const reach = puff.radius * (1 + bounce * 0.32) * SPRITE_REACH;
+      context.drawImage(
+        this.spriteOf(puff),
+        puff.x + (puff.x - x) * bounce * 0.05 - reach,
+        puff.y + (puff.y - y) * bounce * 0.05 - bounce * this.unit * 0.3 - reach,
+        reach * 2,
+        reach * 2,
+      );
+    }
 
     for (const i of this.backToFront()) {
       const { x, y } = members[i];
@@ -84,13 +131,7 @@ export class PuffRenderer extends GardenRenderer {
         [0.55, "rgba(255,250,232,.3)"],
         [1, "rgba(255,250,232,0)"],
       ]);
-      context.drawImage(
-        this.castles[i],
-        x - FLAG_CASTLE.originX * scale,
-        baseline - FLAG_CASTLE.originY * scale,
-        FLAG_CASTLE.width * scale,
-        FLAG_CASTLE.height * scale,
-      );
+      this.drawCastle(this.castles[i], i, x, baseline, FLAG_CASTLE);
     }
     context.drawImage(this.woods, 0, 0, width, height);
   }

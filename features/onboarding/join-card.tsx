@@ -66,11 +66,11 @@ export function JoinCard({ design, code, study, adminName, memberCount }: JoinCa
           </section>
         )}
         {isFull ? (
-          <p className="text-center text-danger">인원이 다 차서 지금은 들어갈 수 없어요.</p>
+          <p className="text-center text-danger">모집 인원이 모두 차서 지금은 참여할 수 없어요.</p>
         ) : (
           <AcceptInvitationButton
             code={code}
-            label={rules ? "규칙을 읽었고, 참여할게요" : "참여하기"}
+            label={rules ? "규칙을 확인하고 참여하기" : "참여하기"}
           />
         )}
       </Card>
