@@ -23,9 +23,9 @@ export default async function InvitePage({ params }: PageProps) {
     return (
       <main className="mx-auto grid min-h-(--page-height) max-w-lg content-center px-4">
         <Card className="text-center">
-          <h1 className="text-heading">쓸 수 없는 초대 링크예요</h1>
+          <h1 className="text-heading">사용할 수 없는 초대 링크예요</h1>
           <p className="mt-3 text-muted">
-            이미 쓴 링크이거나 기한이 지났어요. 방장에게 새 링크를 받아 주세요.
+            이미 사용했거나 기한이 지난 링크예요. 방장에게 새 링크를 받아 주세요.
           </p>
         </Card>
       </main>

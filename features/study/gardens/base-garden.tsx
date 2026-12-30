@@ -9,7 +9,8 @@ import { GardenMap } from "@/features/garden/garden-map";
 import { SeasonBar } from "@/features/garden/season-bar";
 import { useSeason } from "@/features/garden/use-season";
 import { MonthCalendar } from "../month-calendar";
-import { RankingLink } from "../ranking-link";
+import { rankingHref, RankingLink } from "../ranking-link";
+import { RoomButtons } from "../room-buttons";
 import { TodoList } from "../todo-list";
 import { recordHref, type GardenProps } from "./garden-props";
 
@@ -21,23 +22,36 @@ function insets({ width }: { width: number }) {
 }
 
 /** 수채화 숲 지도 위에서 멤버마다 덤불이 번지는 메인 화면입니다. */
-export function BaseGarden({ studyName, month, today, marks, members, me, progress }: GardenProps) {
-  const season = useSeason(members, today);
+export function BaseGarden({
+  studyName,
+  month,
+  today,
+  dayCount,
+  marks,
+  members,
+  me,
+  progress,
+  room,
+}: GardenProps) {
+  const season = useSeason(members, today, marks);
   const { remaining, todayProblems, retryCount } = progress;
   const href = recordHref(progress);
 
   return (
-    <main className="relative -mt-(--page-top) -mb-(--switch-height) grid gap-4 pb-6 min-[56rem]:h-dvh min-[56rem]:min-h-[820px] min-[56rem]:overflow-hidden min-[56rem]:pb-0">
+    <main className="relative -mt-(--page-top) -mb-(--switch-height) grid gap-4 pb-6 max-sm:pb-24 min-[56rem]:h-dvh min-[56rem]:min-h-[850px] min-[56rem]:overflow-hidden min-[56rem]:pb-0">
+      <AppNav current="정원" retryCount={retryCount} />
       <section className="relative overflow-hidden max-[56rem]:h-[680px] max-[56rem]:pt-16 min-[56rem]:absolute min-[56rem]:inset-0">
         <GardenMap
           design="base"
           members={members}
           shares={season.shares}
-          title={`${month}월 ${Math.floor(season.day)}일의 숲 지도`}
+          pulse={season.beat}
+          title={`${month}월 ${season.day}일의 숲 지도`}
           insets={insets}
           labelClass="sign rounded-xl px-4 py-1.5 text-caption lg:text-[1.1875rem]"
+          hrefOf={rankingHref}
         />
-        <div className="relative grid justify-items-center gap-3 px-3 pt-4 min-[56rem]:mr-[26.5rem] min-[56rem]:pt-6">
+        <div className="relative grid justify-items-center gap-3 px-3 pt-4 min-[56rem]:mr-[26.5rem] min-[56rem]:pt-22 min-[78rem]:pt-6">
           <h1 className="flex max-w-full items-center gap-3 text-[1.25rem] font-extrabold max-[56rem]:rounded-full max-[56rem]:px-5 max-[56rem]:py-2.5 max-[56rem]:sign min-[56rem]:text-[2.5rem] min-[56rem]:halo-text">
             <span className="min-[56rem]:hidden">
               <CloverIcon />
@@ -61,13 +75,14 @@ export function BaseGarden({ studyName, month, today, marks, members, me, progre
           season={season}
           month={month}
           today={today}
+          dayCount={dayCount}
           marks={marks}
-          className="absolute inset-x-3 bottom-3 rounded-3xl sign sm:inset-x-auto sm:bottom-5 sm:left-1/2 sm:w-[min(32rem,90%)] sm:-translate-x-1/2 min-[56rem]:left-[calc(50%-13.25rem)] min-[56rem]:w-[min(32rem,calc(100%-29rem))]"
+          className="absolute inset-x-3 bottom-3 rounded-3xl sign sm:inset-x-auto sm:bottom-5 sm:left-1/2 sm:w-[min(32rem,90%)] sm:-translate-x-1/2 min-[56rem]:left-[calc(50%-13.25rem)] min-[56rem]:w-[calc((100%-26.5rem)*0.75)]"
         />
       </section>
 
       <aside className="relative grid content-start gap-4 px-4 min-[56rem]:absolute min-[56rem]:top-[calc(var(--menu-top)+4.25rem)] min-[56rem]:right-13.5 min-[56rem]:bottom-4 min-[56rem]:w-92 min-[56rem]:overflow-y-auto min-[56rem]:px-0.5">
-        <AppNav current="정원" isAdmin={me.isAdmin} retryCount={retryCount} />
+        <RoomButtons room={room} isAdmin={me.isAdmin} />
         <Card>
           <h2 className="text-heading">오늘 할 일</h2>
           <TodoList progress={progress} />

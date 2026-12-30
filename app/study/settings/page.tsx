@@ -11,7 +11,7 @@ export default async function StudySettingsPage() {
   const { me, study, today } = await loadStudy();
   if (me.role !== "ADMIN") redirect("/study/rules");
   return (
-    <RoomScreen tab="설정" title="방 설정" note="이미 끝난 주기는 바꿀 수 없어요.">
+    <RoomScreen tab="설정" title="방 설정" note="이미 종료된 주기는 변경할 수 없어요.">
       <StudySettingsForm study={study} today={today} />
     </RoomScreen>
   );

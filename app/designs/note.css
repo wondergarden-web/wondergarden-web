@@ -129,32 +129,15 @@
   }
 
   & .app-nav {
-    height: 3.875rem;
-    border: 3px solid #fff;
+    --nav-line: 3px solid #fff;
     border-radius: 2rem;
     box-shadow:
       0 0 0 2.5px #8ea9c4,
-      0 8px 0 2px rgb(70 105 135 / 0.3);
-    font-size: 1.25rem;
+      0 6px 0 2px rgb(70 105 135 / 0.3);
     font-weight: 800;
 
     & .slide-button {
       background: linear-gradient(#fff, #e9eff5);
-    }
-
-    & .slide-button-cell + .slide-button-cell {
-      border-left: 2.5px solid #9fb6ce;
-    }
-
-    &:has(.slide-button-cell:nth-child(4)) {
-      font-size: 1.25rem;
-    }
-
-    @media (width < 40rem) {
-      &,
-      &:has(.slide-button-cell:nth-child(4)) {
-        font-size: 1rem;
-      }
     }
   }
 
@@ -172,13 +155,13 @@
     &::-webkit-slider-runnable-track {
       height: 12px;
       border: 2px solid var(--ink-strong);
-      background: var(--holo);
+      background: var(--rest), var(--holo);
     }
 
     &::-moz-range-track {
       height: 8px;
       border: 2px solid var(--ink-strong);
-      background: var(--holo);
+      background: var(--rest), var(--holo);
     }
 
     &::-webkit-slider-thumb {

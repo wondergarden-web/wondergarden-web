@@ -10,12 +10,14 @@ type GardenCanvasProps = {
   shares: number[];
   /** 자라는 과정 없이 바로 보여 줍니다. */
   instant?: boolean;
+  /** 값이 커질 때마다 숲이 한 번 출렁입니다. */
+  pulse?: number;
   label: string;
 };
 
 type Painter = {
   setScene: (scene: GardenScene) => void;
-  setShares: (shares: number[], instant: boolean) => void;
+  setShares: (shares: number[], instant: boolean, pulse: number) => void;
   dispose: () => void;
 };
 
@@ -33,7 +35,7 @@ function createPainter(canvas: HTMLCanvasElement): Painter {
         });
         renderer.setScene(scene);
       },
-      setShares: (shares, instant) => renderer?.setShares(shares, instant),
+      setShares: (shares, instant, pulse) => renderer?.setShares(shares, instant, pulse),
       dispose: () => renderer?.dispose(),
     };
   }
@@ -45,12 +47,18 @@ function createPainter(canvas: HTMLCanvasElement): Painter {
   send({ type: "init", canvas: offscreen }, [offscreen]);
   return {
     setScene: (scene) => send({ type: "scene", scene }),
-    setShares: (shares, instant) => send({ type: "shares", shares, instant }),
+    setShares: (shares, instant, pulse) => send({ type: "shares", shares, instant, pulse }),
     dispose: () => worker.terminate(),
   };
 }
 
-export function GardenCanvas({ scene, shares, instant = false, label }: GardenCanvasProps) {
+export function GardenCanvas({
+  scene,
+  shares,
+  instant = false,
+  pulse = 0,
+  label,
+}: GardenCanvasProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const painterRef = useRef<Painter | null>(null);
 
@@ -73,8 +81,8 @@ export function GardenCanvas({ scene, shares, instant = false, label }: GardenCa
 
   useEffect(() => {
     // 장면이 준비된 뒤에 보낸 점유율만 그려지므로 scene이 생길 때도 다시 보냅니다.
-    if (scene) painterRef.current?.setShares(shares, instant);
-  }, [shares, instant, scene]);
+    if (scene) painterRef.current?.setShares(shares, instant, pulse);
+  }, [shares, instant, pulse, scene]);
 
   return <div ref={hostRef} role="img" aria-label={label} className="absolute inset-0" />;
 }

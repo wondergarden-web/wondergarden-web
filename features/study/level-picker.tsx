@@ -25,10 +25,14 @@ export function LevelPicker({ level, retryAfterDays, onChange }: LevelPickerProp
           aria-expanded={isOpen}
           aria-controls={`${id}-list`}
           onClick={() => setIsOpen(!isOpen)}
-          className="flex min-h-14 w-full items-center gap-3 px-4 text-left font-bold"
+          className="focus-inset flex min-h-14 w-full items-center gap-3 px-4 text-left font-bold"
         >
-          <span className="flex-1">{picked?.label ?? "골라 주세요"}</span>
-          {picked && <LevelMark level={picked.value} size={24} />}
+          <span className="flex-1">{picked?.label ?? "선택해 주세요"}</span>
+          {picked && (
+            <span key={picked.value} className="boing">
+              <LevelMark level={picked.value} size={24} />
+            </span>
+          )}
           <svg
             width="18"
             height="18"
@@ -60,7 +64,7 @@ export function LevelPicker({ level, retryAfterDays, onChange }: LevelPickerProp
                   onChange(option.value);
                   setIsOpen(false);
                 }}
-                className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-(--color-surface) aria-pressed:bg-(--color-surface)"
+                className="focus-inset flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-(--color-surface) aria-pressed:bg-(--color-surface)"
               >
                 <span className="min-w-0 flex-1">
                   <span className="block font-bold break-keep">{option.label}</span>

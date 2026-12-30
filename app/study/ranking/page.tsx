@@ -9,7 +9,9 @@ import { RankingBoard } from "@/features/study/ranking-board";
 
 export const metadata: Metadata = { title: "순위 | WonderGarden" };
 
-type PageProps = { searchParams: Promise<{ month?: string | string[] }> };
+type PageProps = {
+  searchParams: Promise<{ month?: string | string[]; member?: string | string[] }>;
+};
 
 // 한 달 동안 땅을 가장 많이 넓힌 순서를 보여주는 화면입니다.
 export default async function RankingPage({ searchParams }: PageProps) {
@@ -24,13 +26,13 @@ export default async function RankingPage({ searchParams }: PageProps) {
   const asked = typeof params.month === "string" ? params.month : "";
   const isValid = /^\d{4}-(0[1-9]|1[0-2])$/.test(asked);
   const month = isValid && asked >= firstMonth && asked < currentMonth ? asked : currentMonth;
+  const rows = buildRanking({ ...data, design, month });
 
   return (
     <StudyShell
       design={design}
       current="정원"
       isSubpage
-      isAdmin={me.role === "ADMIN"}
       retryCount={buildMyProgress({ ...data, records: myRecords }).retryCount}
     >
       <RankingBoard
@@ -38,7 +40,8 @@ export default async function RankingPage({ searchParams }: PageProps) {
         firstMonth={firstMonth}
         currentMonth={currentMonth}
         daysLeft={daysInMonth(today) - Number(today.slice(8))}
-        rows={buildRanking({ ...data, design, month })}
+        rows={rows}
+        openId={rows.find(({ id }) => id === params.member)?.id}
         myId={me.githubId}
       />
     </StudyShell>

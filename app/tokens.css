@@ -30,6 +30,8 @@
   --color-button-line: #8c5740; /* 버튼 테두리 */
   --color-pick: #5e3e2f; /* 고른 카드의 테두리 */
 
+  --color-focus: #1f5fd6; /* 키보드로 고른 곳의 테 */
+
   /* 글자 */
   --font-sans: "나눔스퀘어라운드", "Pretendard Variable", system-ui, sans-serif;
   --text-hero: clamp(2.75rem, 5.6vw, 4.5rem);
@@ -85,6 +87,20 @@
   --switch-height: 1rem;
   --page-top: 1.5rem;
   --page-height: calc(100dvh - var(--page-top) - var(--switch-height));
+
+  /* 오른쪽 위의 메뉴와 화면 제목이 한 줄에 들어가지 않으면 메뉴 아래에서 시작합니다. */
+  @media (40rem <= width < 78rem) {
+    &:has(.app-nav) {
+      --page-top: 5.5rem !important;
+    }
+  }
+
+  /* 폰은 아래에 고정된 메뉴만큼 비워 둡니다. */
+  @media (width < 40rem) {
+    &:has(.app-nav) {
+      --switch-height: 5.25rem;
+    }
+  }
 
   /* 폭이 좁으면 가운데 카드가 메뉴 버튼에 닿아서 아래로 내립니다. */
   @media (width < 70rem) {

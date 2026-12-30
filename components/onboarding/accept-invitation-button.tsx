@@ -26,7 +26,7 @@ export function AcceptInvitationButton({ code, label }: { code: string; label: s
         </p>
       )}
       <Button variant="wide" onClick={accept} disabled={isSaving} className="w-full">
-        {isSaving ? "들어가는 중" : label}
+        {isSaving ? "참여하는 중" : label}
       </Button>
     </div>
   );

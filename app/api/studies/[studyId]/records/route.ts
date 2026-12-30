@@ -22,7 +22,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ stu
   if (!body.problemId || !body.studyLevel) return failure(API_ERRORS.INVALID_INPUT, "문제와 학습 단계는 필수입니다.");
   if (!await problemRepository.findById(studyId, body.problemId)) return failure(API_ERRORS.NOT_FOUND, "문제가 없습니다.");
   const today = kstToday();
-  if (body.solvedDate !== undefined && (!isDateString(body.solvedDate) || body.solvedDate > today)) return failure(API_ERRORS.INVALID_INPUT, "푼 날은 오늘까지만 고를 수 있습니다.");
+  if (body.solvedDate !== undefined && (!isDateString(body.solvedDate) || body.solvedDate > today)) return failure(API_ERRORS.INVALID_INPUT, "푼 날은 오늘까지만 선택할 수 있습니다.");
   const record: StudyRecord = { id: crypto.randomUUID(), memberId: result.user.id, problemId: body.problemId, studyLevel: body.studyLevel, solutionUrl: body.solutionUrl, proofMemo: body.proofMemo, codePath: body.codePath, recordedAt: new Date().toISOString(), solvedDate: body.solvedDate ?? today, isRetry: body.isRetry ?? false };
   const saved = await studyRecordRepository.create(studyId, record);
   await recommendationRepository.pullForward(studyId, result.user.id, body.problemId, record.solvedDate ?? today);

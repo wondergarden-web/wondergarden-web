@@ -29,9 +29,85 @@
     cursor: pointer;
   }
 
-  :focus-visible {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
+  html {
+    scroll-padding-top: 1.5rem;
+
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+/*
+ * 키보드로 옮길 때의 표시. 밝은 띠와 파란 테를 겹쳐서 어떤 바탕에서도 보입니다.
+ * 버튼 그림자보다 앞서야 해서 레이어 밖에 둡니다.
+ */
+:focus-visible:not(.slide-button-item) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fffdf7;
+}
+
+/* 넘치는 부분을 자르는 상자 안에서는 테를 안쪽에 그립니다. */
+.focus-inset:focus-visible {
+  outline-offset: -4px;
+  box-shadow: none;
+}
+
+/*
+ * 다시 풀기를 누르면 목록이 왼쪽으로 비켜나고, 빈자리로 기록 칸이 미끄러져 들어옵니다.
+ * 이름이 같은 앞뒤 모습을 브라우저가 이어서 움직입니다.
+ */
+[data-moving="panel"] {
+  & .retry-lists {
+    view-transition-name: retry-lists;
+  }
+
+  & .retry-panel {
+    view-transition-name: retry-panel;
+  }
+
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation-duration: 260ms;
+  }
+
+  &::view-transition-group(retry-lists) {
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(0.3, 1.2, 0.4, 1);
+  }
+
+  &::view-transition-old(retry-lists),
+  &::view-transition-new(retry-lists) {
+    height: 100%;
+    object-fit: cover;
+    object-position: left top;
+  }
+
+  &::view-transition-new(retry-panel) {
+    animation: retry-panel-in 420ms cubic-bezier(0.3, 1.2, 0.4, 1) both;
+  }
+
+  &::view-transition-old(retry-panel) {
+    animation: retry-panel-in 220ms ease-in reverse both;
+  }
+}
+
+@keyframes retry-panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(5rem);
+  }
+}
+
+/* 디자인을 바꿀 때 앞 화면과 새 화면이 겹치며 천천히 바뀝니다. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 650ms;
+  animation-timing-function: ease-in-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 150ms;
   }
 }
 
@@ -73,9 +149,13 @@
   user-select: none;
   touch-action: pan-y;
 
-  &:has(:focus-visible) {
-    outline: 3px solid var(--color-foreground);
-    outline-offset: 4px;
+  /* 어느 칸에 있는지 보이도록 그 칸 안쪽에 테를 두릅니다. */
+  & .slide-button-cell:has(:focus-visible) {
+    z-index: 1;
+    outline: 3px solid var(--color-focus);
+    outline-offset: -5px;
+    box-shadow: inset 0 0 0 2px #fffdf7;
+    border-radius: inherit;
   }
 
   &[data-dragging] * {
@@ -123,9 +203,9 @@
   }
 }
 
-/* 디자인 버전을 고르는 메뉴 버튼. 오른쪽 위에 둡니다. */
+/* 디자인 버전을 고르는 메뉴 버튼. 화면을 내려도 오른쪽 위에 남습니다. */
 @utility design-menu-button {
-  position: absolute;
+  position: fixed;
   top: var(--menu-top);
   right: var(--menu-right);
   z-index: 51;
@@ -149,7 +229,7 @@
 
 /* 메뉴 버튼 둘레로 펼쳐지는 디자인 버전 동그라미. 메뉴 버튼의 가운데가 기준입니다. */
 @utility design-menu {
-  position: absolute;
+  position: fixed;
   top: calc(var(--menu-top) + 1.5rem);
   right: calc(var(--menu-right) + 1.5rem);
   z-index: 50;
@@ -202,16 +282,17 @@
   [data-open] > & {
     visibility: visible;
     opacity: 1;
-    transform: translate(-5.5rem, 0);
+    /* 고른 동그라미는 커지므로, 화면 위로 잘리지 않게 조금 내립니다. */
+    transform: translate(-5.5rem, 0.5rem);
   }
 
   [data-open] > &:nth-child(2) {
-    transform: translate(-3.9rem, 3.9rem);
+    transform: translate(-4.1rem, 4.4rem);
     transition-delay: 40ms;
   }
 
   [data-open] > &:nth-child(3) {
-    transform: translate(0, 5.5rem);
+    transform: translate(0, 5.75rem);
     transition-delay: 80ms;
   }
 
@@ -220,18 +301,34 @@
   }
 }
 
-/* 메뉴 */
+/*
+ * 메뉴. 어느 화면에서나 오른쪽 위, 알림 버튼 왼쪽에 고정합니다. 폰은 자리가 좁아 아래에 고정합니다.
+ * 테두리(--nav-line)는 고른 칸의 색 위에 덮어 그려서, 모서리에 바탕색이 비치지 않게 합니다.
+ */
 @utility app-nav {
-  width: 100%;
+  position: fixed;
+  top: calc(var(--menu-top) - 0.25rem);
+  right: calc(var(--menu-right) + 7.5rem);
+  z-index: 48;
+  width: 23rem;
   height: 3.5rem;
-  font-size: 1.1875rem;
+  font-size: 1.125rem;
 
-  /* 방장은 칸이 하나 더 있습니다. */
-  &:has(.slide-button-cell:nth-child(4)) {
-    font-size: 1rem;
+  &::after {
+    position: absolute;
+    inset: 0;
+    border: var(--nav-line, 0);
+    border-radius: inherit;
+    content: "";
+    pointer-events: none;
   }
 
   @media (width < 40rem) {
+    top: auto;
+    right: 1rem;
+    bottom: 0.75rem;
+    left: 1rem;
+    width: auto;
     font-size: 1rem;
   }
 }
@@ -344,7 +441,7 @@
 /* 문제를 옮긴 뒤에 뜨는 알림 */
 @utility move-toast {
   position: fixed;
-  z-index: 40;
+  z-index: 49;
   bottom: 1.25rem;
   left: 50%;
   display: flex;
@@ -357,6 +454,11 @@
   box-shadow: var(--shadow-float);
   color: var(--color-on-primary);
   transform: translateX(-50%);
+
+  /* 폰에서는 아래에 고정된 메뉴 위로 올립니다. */
+  @media (width < 40rem) {
+    bottom: 5.25rem;
+  }
 }
 
 /* 왼쪽 위 제목과 오른쪽 위 버튼 아래에서 판이 시작합니다. */
@@ -405,8 +507,103 @@
   }
 }
 
-/* 시즌 날짜 막대 */
+/*
+ * 뽀잉뽀잉: 값이 바뀔 때 한 번 튕깁니다. 정원이 출렁이는 움직임(features/garden/bounce.ts)과 짝입니다.
+ */
+@keyframes boing {
+  0% {
+    transform: scale(1);
+  }
+  28% {
+    transform: scale(1.28, 0.8);
+  }
+  50% {
+    transform: scale(0.86, 1.18);
+  }
+  72% {
+    transform: scale(1.08, 0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* 이름만 다른 같은 움직임. data-beat가 바뀔 때마다 처음부터 다시 재생되게 합니다. */
+@keyframes boing-again {
+  0% {
+    transform: scale(1);
+  }
+  28% {
+    transform: scale(1.28, 0.8);
+  }
+  50% {
+    transform: scale(0.86, 1.18);
+  }
+  72% {
+    transform: scale(1.08, 0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes boing-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes petal-burst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.3);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(200deg) scale(1);
+  }
+}
+
+@utility boing {
+  animation: boing 300ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility boing-in {
+  animation: boing-in 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* 문제를 풀었을 때 성에서 튀어나오는 꽃잎 */
+@utility petal-burst {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 80% 20% 80% 20%;
+  opacity: 0;
+  animation: petal-burst 650ms cubic-bezier(0.2, 0.8, 0.4, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* 시즌 날짜 막대. --at(0~1)까지만 색을 채우고 나머지 날은 비워 둡니다. */
 @utility season-range {
+  --filled: calc(12px + (100% - 24px) * var(--at));
+  --rest: linear-gradient(90deg, transparent var(--filled), var(--color-surface) var(--filled));
+  position: relative;
+  display: block;
   flex: 1;
   min-width: 0;
   height: 2.75rem;
@@ -415,17 +612,33 @@
   background: none;
   cursor: pointer;
 
+  &::-webkit-slider-thumb {
+    [data-beat="0"] & {
+      animation: boing 300ms ease-out;
+    }
+
+    [data-beat="1"] & {
+      animation: boing-again 300ms ease-out;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      [data-beat] & {
+        animation: none;
+      }
+    }
+  }
+
   &::-webkit-slider-runnable-track {
     height: 12px;
     border-radius: 9px;
-    background: linear-gradient(90deg, #cfe3a0, #8fbf6a);
+    background: var(--rest), linear-gradient(90deg, #cfe3a0, #8fbf6a);
     border: 2px solid var(--color-outline);
   }
 
   &::-moz-range-track {
     height: 12px;
     border-radius: 9px;
-    background: linear-gradient(90deg, #cfe3a0, #8fbf6a);
+    background: var(--rest), linear-gradient(90deg, #cfe3a0, #8fbf6a);
     border: 2px solid var(--color-outline);
   }
 
@@ -457,7 +670,8 @@
   left: calc(12px + (100% - 24px) * var(--at));
   width: 2.5rem;
   margin-left: -1.25rem;
-  padding-top: 0.75rem;
+  /* 손잡이(반지름 13px) 아래로 숫자를 내립니다. */
+  padding-top: 1.1875rem;
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 1;
@@ -472,7 +686,30 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--color-outline);
+    background: var(--season-dot, var(--color-outline));
+  }
+
+  /* 손잡이가 지나는 동안에는 점을 숨깁니다. */
+  &[data-covered]::before {
+    display: none;
+  }
+}
+
+/* 주기 날짜가 아닌 하루하루의 작은 점 */
+@utility season-day {
+  &::before {
+    top: 1.5px;
+    left: calc(50% - 1.5px);
+    width: 3px;
+    height: 3px;
+    opacity: 0.5;
+  }
+
+  /* 막대가 짧으면 손잡이가 이틀 앞뒤까지 덮습니다. */
+  @media (width < 78rem) {
+    &[data-near]::before {
+      display: none;
+    }
   }
 }
 
@@ -483,12 +720,30 @@
   paint-order: stroke fill;
 }
 
+/* 들판 위에 놓인 안내 글. 꽃무늬와 겹쳐도 읽히도록, 들판이 있는 기본 디자인에서만 테두리를 두릅니다. */
+@utility meadow-text {
+  [data-design="base"] & {
+    -webkit-text-stroke: 4px #fbf8dc;
+    paint-order: stroke fill;
+  }
+}
+
 /* 두세 칸짜리 고르기 버튼 (slide-button을 감쌉니다) */
 @utility segment {
+  position: relative;
   height: 3.25rem;
   overflow: hidden;
-  border: var(--outline-width) solid var(--color-outline);
   border-radius: var(--radius-control);
+
+  /* 메뉴처럼 테두리를 위에 덮어 그립니다. */
+  &::after {
+    position: absolute;
+    inset: 0;
+    border: var(--outline-width) solid var(--color-outline);
+    border-radius: inherit;
+    content: "";
+    pointer-events: none;
+  }
 }
 
 /* 풀이 기록에서 내 숲이 자라는 모습 (features/study/grove-view.tsx) */
@@ -546,5 +801,136 @@
     width: 2.25rem;
     height: 2.25rem;
     border-radius: 50%;
+  }
+}
+
+/* 오늘 문제를 모두 풀었을 때의 축하 (features/study/all-done.tsx) */
+@utility all-done {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@utility all-done-sign {
+  animation: all-done-sign 3000ms both;
+}
+
+@utility all-done-castle {
+  transform-origin: bottom;
+  animation: all-done-hop 480ms ease-out 260ms 3;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility all-done-petal {
+  position: absolute;
+  bottom: -2rem;
+  border-radius: 80% 20% 80% 20%;
+  opacity: 0;
+  animation: all-done-petal 2300ms cubic-bezier(0.15, 0.7, 0.4, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+@keyframes all-done-sign {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  8% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+  13% {
+    transform: scale(0.95);
+  }
+  17%,
+  88% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes all-done-hop {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.18, 0.78);
+  }
+  55% {
+    transform: translateY(-14px) scale(0.88, 1.18);
+  }
+  82% {
+    transform: scale(1.08, 0.93);
+  }
+}
+
+@keyframes all-done-petal {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+  45% {
+    opacity: 1;
+    transform: translate(calc(var(--drift) * 0.6), var(--rise)) rotate(220deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift), calc(var(--rise) * 0.35)) rotate(520deg);
+  }
+}
+
+/* 시상식 (features/study/award-show.tsx) */
+@utility award-winner {
+  transform-origin: bottom;
+  animation: all-done-hop 420ms ease-out 2;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility award-drum {
+  animation: award-drum 160ms ease-in-out infinite alternate;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes award-drum {
+  from {
+    transform: rotate(-1.5deg) scale(0.98);
+  }
+  to {
+    transform: rotate(1.5deg) scale(1.02);
+  }
+}
+
+/* 성 아래 이름표. 올리면 살짝 떠서 누를 수 있다는 것을 알려 줍니다. */
+.name-tag {
+  transition: transform 160ms ease-out;
+
+  &:hover,
+  &:focus-visible {
+    transform: translateY(-3px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }

@@ -125,7 +125,16 @@ export function findRetries(
     }
   }
 
+  // 같은 링크로 두 번 등록된 문제는 가장 최근에 푼 것 하나만 남깁니다.
+  const newest = new Map<string, string>();
+  for (const { id, normalizedUrl } of problems) {
+    const record = latest.get(id);
+    const kept = latest.get(newest.get(normalizedUrl) ?? "");
+    if (record && (!kept || kept.recordedAt < record.recordedAt)) newest.set(normalizedUrl, id);
+  }
+
   return problems
+    .filter(({ id, normalizedUrl }) => newest.get(normalizedUrl) === id)
     .flatMap((problem): RetryItem[] => {
       const record = latest.get(problem.id);
       if (!record || record.studyLevel === "MASTERED") return [];

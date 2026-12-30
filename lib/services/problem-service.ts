@@ -39,7 +39,7 @@ export async function registerProblem(input: {
 
   if (!title || !url) throw new ProblemServiceError(API_ERRORS.INVALID_INPUT, "문제명과 링크는 필수입니다.");
   if (isCommon && input.userRole !== "ADMIN") throw new ProblemServiceError(API_ERRORS.FORBIDDEN, "공통 문제는 방장만 등록할 수 있습니다.");
-  if (title.length > 100) throw new ProblemServiceError(API_ERRORS.INVALID_INPUT, "문제 이름은 100자까지 쓸 수 있습니다.");
+  if (title.length > 100) throw new ProblemServiceError(API_ERRORS.INVALID_INPUT, "문제 이름은 100자까지 입력할 수 있습니다.");
   if (input.platform && !PLATFORMS.includes(input.platform)) throw new ProblemServiceError(API_ERRORS.INVALID_INPUT, "지원하지 않는 문제 플랫폼입니다.");
   if (input.difficulty && (!input.platform || !isDifficultyForPlatform(input.platform, input.difficulty))) throw new ProblemServiceError(API_ERRORS.INVALID_INPUT, "플랫폼에 맞는 난이도를 선택해야 합니다.");
   if (input.level !== undefined && ![1, 2, 3, 4, 5].includes(input.level)) throw new ProblemServiceError(API_ERRORS.INVALID_INPUT, "문제 난이도는 1에서 5 사이여야 합니다.");
@@ -58,7 +58,7 @@ export async function registerProblem(input: {
     const periods = getPeriods({ ...study, startDate: study.startDate ?? undefined, milestones: (study.milestones as Study["milestones"]) ?? undefined }, today);
     const target = dueDate ?? today;
     const period = periods.find((item) => item.startDate <= target && target <= item.endDate);
-    if (!period || period.endDate < today) throw new ProblemServiceError(API_ERRORS.INVALID_INPUT, "진행 중이거나 앞으로 올 주기를 골라 주세요.");
+    if (!period || period.endDate < today) throw new ProblemServiceError(API_ERRORS.INVALID_INPUT, "진행 중이거나 앞으로 올 주기를 선택해 주세요.");
     if (countCommon(await problemRepository.findByStudyId(input.studyId), period) >= period.commonCount) throw new ProblemServiceError(API_ERRORS.CONFLICT, `${period.name}의 공통 문제는 ${period.commonCount}개까지 등록할 수 있습니다.`);
     dueDate = period.endDate;
   }

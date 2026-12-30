@@ -38,6 +38,7 @@ export class PetalRenderer extends GardenRenderer {
 
     const blooms = this.field
       .blooms(this.radii)
+      .map((bloom) => this.shake(bloom))
       .filter(
         (b) =>
           !clear || b.y > clear.bottom + b.order * 16 || b.x > clear.right + (1 - b.order) * 16,
@@ -48,6 +49,22 @@ export class PetalRenderer extends GardenRenderer {
 
     // 뒤쪽(위쪽)에 있는 성부터 그리고, 발치는 앞쪽 꽃잎으로 덮습니다.
     for (const i of this.backToFront()) this.paintCastleAt(i, blooms);
+  }
+
+  /** 부풀 때 꽃잎이 바깥으로 밀리면서 커집니다. */
+  private shake(bloom: Bloom): Bloom {
+    const { x, y } = this.scene.members[bloom.owner];
+    const dx = bloom.x - x;
+    const dy = bloom.y - y;
+    const bounce = this.bounceAt(bloom.owner, Math.hypot(dx, dy));
+    if (bounce === 0) return bloom;
+    return {
+      ...bloom,
+      x: bloom.x + dx * bounce * 0.07,
+      y: bloom.y + dy * bounce * 0.07 - bounce * 9,
+      length: bloom.length * (1 + bounce * 0.3),
+      width: bloom.width * (1 + bounce * 0.3),
+    };
   }
 
   private paintCastleAt(index: number, blooms: Bloom[]) {
@@ -62,13 +79,7 @@ export class PetalRenderer extends GardenRenderer {
       [0.5, `rgba(${theme.halo},.34)`],
       [1, `rgba(${theme.halo},0)`],
     ]);
-    this.context.drawImage(
-      this.castles[index],
-      member.x - CASTLE.originX * scale,
-      baseline - CASTLE.originY * scale,
-      CASTLE.width * scale,
-      CASTLE.height * scale,
-    );
+    this.drawCastle(this.castles[index], index, member.x, baseline, CASTLE);
     for (const bloom of blooms) {
       const dx = Math.abs(bloom.x - member.x - 2) / (64 * scale);
       const dy = (bloom.y - baseline) / scale;

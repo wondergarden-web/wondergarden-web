@@ -21,6 +21,10 @@ type Seed = {
 };
 
 export type Puff = {
+  /** 자리마다 다른 번호. 그려 둔 그림을 다시 쓸 때 씁니다. */
+  id: number;
+  /** 다 자랐을 때의 반지름 */
+  fullRadius: number;
   x: number;
   y: number;
   radius: number;
@@ -28,6 +32,9 @@ export type Puff = {
   deep: Rgb;
   flower: Rgb | null;
   shape: number;
+  /** 이 덤불이 속한 숲과, 그 성까지의 거리 */
+  owner: number;
+  distance: number;
 };
 
 /**
@@ -78,7 +85,7 @@ export class PuffField {
 
   puffs(radii: number[]): Puff[] {
     const result: Puff[] = [];
-    for (const seed of this.seeds) {
+    for (const [id, seed] of this.seeds.entries()) {
       // 이 자리에 가장 가까운 숲(owner)과 그다음 숲(next)을 찾습니다.
       let owner = -1;
       let next = -1;
@@ -121,6 +128,8 @@ export class PuffField {
         tint < 0.3 ? mix(base, MILK, 0.5) : tint > 0.6 && !isMate ? mix(base, dark, 0.3) : base;
       const deep = tint < 0.3 ? mix(shade, main, 0.55) : shade;
       result.push({
+        id,
+        fullRadius: this.unit * seed.size,
         x: seed.x,
         y: seed.y,
         radius: this.unit * seed.size * (1 - Math.pow(1 - grown, 3)),
@@ -128,6 +137,8 @@ export class PuffField {
         deep,
         flower: seed.hasFlower ? FLOWER : null,
         shape: seed.shape,
+        owner,
+        distance: Math.hypot(seed.x - this.members[owner].x, seed.y - this.members[owner].y),
       });
     }
     return result;

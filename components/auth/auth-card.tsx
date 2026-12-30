@@ -14,8 +14,8 @@ export function AuthCard({ title, note, isCentered = false, children }: AuthCard
         >
           <Logo size={60} />
         </span>
-        <h1 className="mt-6 text-[1.625rem] leading-snug font-bold">{title}</h1>
-        <p className="mt-2 text-muted">{note}</p>
+        <h1 className="mt-6 text-[1.625rem] leading-snug font-bold text-balance">{title}</h1>
+        <p className="mt-2 break-keep text-muted">{note}</p>
         {children}
       </Card>
     </main>

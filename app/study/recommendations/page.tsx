@@ -23,12 +23,7 @@ export default async function RecommendationsPage() {
   const settings = buildRecordSettings({ study, me, members, problems, records, today, design });
 
   return (
-    <StudyShell
-      design={design}
-      current="다시 풀기"
-      isAdmin={me.role === "ADMIN"}
-      retryCount={retryCount}
-    >
+    <StudyShell design={design} current="다시 풀기" retryCount={retryCount}>
       <RetryProblems
         studyId={study.id}
         calendar={calendar}

@@ -1,11 +1,15 @@
 "use client";
 
-import { useMemo, useRef, type ReactNode } from "react";
+import { useMemo, useRef, type CSSProperties, type ReactNode } from "react";
+import Link from "next/link";
+import type { Route } from "next";
 import type { Design } from "@/features/design/design";
 import { GardenCanvas } from "./garden-canvas";
 import { GARDEN_THEMES } from "./garden-theme";
 import { MemberMark } from "./member-mark";
+import { PetalBurst } from "./petal-burst";
 import { placeMembers } from "./layout";
+import { prefersCalm } from "./prefers-calm";
 import { castleBaseline, type GardenScene } from "./renderer";
 import { useElementSize } from "./use-element-size";
 import type { StageMember } from "./use-season";
@@ -24,12 +28,18 @@ type GardenMapProps = {
   clear?: { right: number; bottom: number } | null;
   /** 성 아래 이름표의 모양. 없으면 이름표를 붙이지 않습니다. */
   labelClass?: string;
+  /** 이름표를 누르면 갈 곳. 없으면 누를 수 없습니다. */
+  hrefOf?: (memberId: string) => Route;
   /** 이 순서의 멤버만 성을 그립니다. */
   onlyCastle?: number;
   /** 자라는 과정 없이 바로 보여 줍니다. */
   instant?: boolean;
+  /** 값이 커질 때마다 숲이 한 번 출렁입니다. */
+  pulse?: number;
   /** 이 멤버의 성 위에 띄울 말풍선 */
   note?: { memberId: string; text: ReactNode };
+  /** 이 멤버의 성에서 꽃잎을 터뜨립니다. count가 바뀔 때마다 한 번씩 터집니다. */
+  cheer?: { memberId: string; count: number };
 };
 
 const WIDE = 900;
@@ -47,9 +57,12 @@ export function GardenMap({
   insets,
   clear = null,
   labelClass,
+  hrefOf,
   onlyCastle,
   instant,
+  pulse = 0,
   note,
+  cheer,
 }: GardenMapProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const size = useElementSize(hostRef);
@@ -78,6 +91,7 @@ export function GardenMap({
       clear,
       theme: GARDEN_THEMES[design],
       onlyCastle,
+      isCalm: prefersCalm(),
     };
     // insets와 clear는 매번 새로 만들어지므로 값으로 비교합니다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -94,21 +108,36 @@ export function GardenMap({
         scene={scene}
         shares={visibleShares}
         instant={instant}
+        pulse={pulse}
         label={`${title}. ${summary}`}
       />
       {scene?.members.map((point, i) => {
         const base = castleBaseline(point.y, scene.castleScale);
         return (
-          <div key={members[i].id} aria-hidden className="pointer-events-none">
+          <div key={members[i].id} aria-hidden={!hrefOf} className="pointer-events-none">
             {labelClass && (
-              <p
+              <NameTag
+                href={hrefOf?.(members[i].id)}
                 className={`absolute flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap ${labelClass}`}
                 style={{ left: point.x, top: base + 10 }}
               >
                 <MemberMark color={members[i]} />
                 <b>{members[i].name}</b>
-                <span className="tabular-nums">{formatShare(shares[i])}</span>
-              </p>
+                <span
+                  key={pulse}
+                  className={`inline-block tabular-nums ${pulse > 0 ? "boing" : ""}`}
+                >
+                  {formatShare(shares[i])}
+                </span>
+              </NameTag>
+            )}
+            {cheer?.memberId === members[i].id && (
+              <PetalBurst
+                count={cheer.count}
+                color={members[i].deep}
+                x={point.x}
+                y={base - 70 * scene.castleScale}
+              />
             )}
             {note?.memberId === members[i].id && scene.width >= WIDE && (
               <p
@@ -122,5 +151,29 @@ export function GardenMap({
         );
       })}
     </div>
+  );
+}
+
+type NameTagProps = {
+  href?: Route;
+  className: string;
+  style: CSSProperties;
+  children: ReactNode;
+};
+
+/** 성 아래 이름표. 갈 곳이 있으면 링크가 됩니다. */
+function NameTag({ href, className, style, children }: NameTagProps) {
+  if (!href) {
+    return (
+      <p className={className} style={style}>
+        {children}
+      </p>
+    );
+  }
+  return (
+    <Link href={href} className={`${className} name-tag pointer-events-auto z-1`} style={style}>
+      {children}
+      <span className="sr-only">, 순위에서 자세히 보기</span>
+    </Link>
   );
 }

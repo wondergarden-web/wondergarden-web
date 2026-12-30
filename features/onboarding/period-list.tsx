@@ -70,7 +70,7 @@ export function PeriodList(props: PeriodListProps) {
                   <span className="block font-bold">{i + 1}주기</span>
                   <span className="block text-small text-muted">
                     {dayLabel(starts[i])} ~ {dayLabel(period.endDate)}
-                    {locked && " · 끝남"}
+                    {locked && " · 종료"}
                   </span>
                 </button>
                 <div className="flex gap-4">
@@ -112,7 +112,7 @@ export function PeriodList(props: PeriodListProps) {
                       />
                     </label>
                   ) : (
-                    <p className="text-caption text-muted">마지막 주기는 최종 목표일에 끝나요.</p>
+                    <p className="text-caption text-muted">마지막 주기는 최종 목표일에 종료돼요.</p>
                   )}
                   <button
                     type="button"

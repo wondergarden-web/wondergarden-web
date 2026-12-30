@@ -7,10 +7,10 @@ import type { Invitation } from "@/types/study";
 import { dayLabel, toKstDate } from "./date";
 import { postJson } from "./post-json";
 
-const STATUS = { PENDING: "기다리는 중", ACCEPTED: "들어왔어요", CANCELLED: "취소함" };
+const STATUS = { PENDING: "수락 대기", ACCEPTED: "참여 완료", CANCELLED: "취소됨" };
 
 function statusOf({ status, expiresAt }: Invitation) {
-  return status === "PENDING" && new Date(expiresAt) < new Date() ? "기간 지남" : STATUS[status];
+  return status === "PENDING" && new Date(expiresAt) < new Date() ? "기한 만료" : STATUS[status];
 }
 
 export function InvitationManagement({ studyId }: { studyId: string }) {
@@ -47,7 +47,7 @@ export function InvitationManagement({ studyId }: { studyId: string }) {
       await navigator.clipboard.writeText(link);
       setMessage("초대 링크를 복사했어요.");
     } catch {
-      setMessage(`복사하지 못했어요. 이 주소를 보내 주세요: ${link}`);
+      setMessage(`복사하지 못했어요. 아래 주소를 직접 전달해 주세요: ${link}`);
     }
   }
 

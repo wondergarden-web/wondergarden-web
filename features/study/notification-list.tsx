@@ -18,21 +18,21 @@ export function NotificationList({ todo, news }: NotificationListProps) {
         <h1 className="text-title">
           {todo.length > 0 ? (
             <>
-              확인할 알림이 <br className="sm:hidden" />
-              <b>{todo.length}개</b> 있어요
+              오늘 할 일이 <br className="sm:hidden" />
+              <b>{todo.length}개</b> 남았어요
             </>
           ) : (
             <>
               오늘 할 일을 <br className="sm:hidden" />
-              <b>다 했어요</b>
+              <b>모두 마쳤어요</b>
             </>
           )}
         </h1>
-        <p className="mt-3 text-muted">할 일을 끝내면 알림이 저절로 사라져요.</p>
+        <p className="mt-3 text-muted meadow-text">할 일을 끝내면 알림이 자동으로 사라져요.</p>
       </header>
       <div className="workspace-pair">
         <Group title="오늘 할 일" items={todo} empty="남은 할 일이 없어요." isTodo />
-        <Group title="스터디 소식" items={news} empty="멤버가 문제를 풀면 여기에 나와요." />
+        <Group title="스터디 소식" items={news} empty="멤버가 문제를 풀면 여기에 표시돼요." />
       </div>
     </div>
   );
@@ -43,7 +43,9 @@ type GroupProps = { title: string; items: Notification[]; empty: string; isTodo?
 function Group({ title, items, empty, isTodo = false }: GroupProps) {
   return (
     <section>
-      <h2 className="mb-3 text-heading">{title}</h2>
+      <h2 className="mb-3 text-heading">
+        {title} <span className="text-caption text-muted">{items.length}</span>
+      </h2>
       {items.length === 0 && <p className="rounded-card surface p-6 text-muted">{empty}</p>}
       <ul className="grid gap-3">
         {items.map(({ id, kind, title, detail, href }) => (

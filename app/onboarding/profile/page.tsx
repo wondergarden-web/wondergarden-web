@@ -27,7 +27,7 @@ export default function ProfileOnboardingPage() {
   }
 
   return (
-    <AuthCard title="어떻게 불러드릴까요?" note="스터디 친구들에게 보일 이름이에요.">
+    <AuthCard title="어떻게 불러드릴까요?" note="스터디 멤버에게 표시되는 이름이에요.">
       <form onSubmit={submit} className="mt-7 grid gap-6">
         <Field label="이름 (2~20자)">
           <Input

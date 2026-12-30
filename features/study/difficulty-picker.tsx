@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Chip } from "@/components/ui/chip";
 
 // 사이트마다 다른 난이도를 견주어 볼 수 있는 기준
@@ -11,19 +12,31 @@ const GUIDE = [
 
 type DifficultyPickerProps = { level?: number; onChange: (level?: number) => void };
 
-/** 사이트와 상관없이 1~5단계로 난이도를 고릅니다. 고른 것을 다시 누르면 취소됩니다. */
+/** 사이트와 상관없이 1~5단계 중 하나를 고릅니다. 모르면 고르지 않아도 됩니다. */
 export function DifficultyPicker({ level, onChange }: DifficultyPickerProps) {
+  const name = useId();
   return (
     <fieldset>
       <legend className="text-caption font-bold">문제 난이도 (선택)</legend>
       <div className="mt-3 flex flex-wrap gap-2">
+        <Chip
+          type="radio"
+          name={name}
+          shape="square"
+          checked={level === undefined}
+          onChange={() => onChange(undefined)}
+        >
+          선택 안 함
+        </Chip>
         {GUIDE.map((_, i) => (
           <Chip
             key={i}
+            type="radio"
+            name={name}
             shape="square"
             aria-label={`난이도 ${i + 1}`}
             checked={level === i + 1}
-            onChange={() => onChange(level === i + 1 ? undefined : i + 1)}
+            onChange={() => onChange(i + 1)}
           >
             {i + 1}
           </Chip>

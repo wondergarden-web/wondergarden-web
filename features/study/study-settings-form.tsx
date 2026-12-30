@@ -37,7 +37,7 @@ export function StudySettingsForm({ study, today }: { study: Study; today: strin
   }
 
   async function remove() {
-    if (!confirm("스터디와 문제, 풀이 기록이 모두 지워지고 되돌릴 수 없어요. 삭제할까요?")) return;
+    if (!confirm("스터디와 문제, 풀이 기록이 모두 삭제되며 복구할 수 없어요. 삭제할까요?")) return;
     setIsSaving(true);
     const { error } = await postJson(`/api/studies/${study.id}`, {}, "DELETE");
     if (error === null) return window.location.assign("/");
@@ -50,7 +50,8 @@ export function StudySettingsForm({ study, today }: { study: Study; today: strin
       <IntroStep draft={draft} onChange={change} />
       <GoalStep draft={draft} onChange={change} lockedBefore={today} />
       <SetupStep draft={draft} onChange={change} />
-      <div className="grid gap-3">
+      {/* 설정이 길어서, 어디까지 내려가도 저장 버튼이 보이게 붙여 둡니다. */}
+      <div className="sticky bottom-22 z-2 grid gap-3 surface pt-3 shadow-[0_2rem_0_var(--color-surface)] min-[56rem]:bottom-4">
         {message && (
           <p
             role={message.isError ? "alert" : "status"}
@@ -62,15 +63,15 @@ export function StudySettingsForm({ study, today }: { study: Study; today: strin
         <Button type="submit" variant="wide" disabled={isSaving}>
           {isSaving ? "저장하는 중" : "설정 저장"}
         </Button>
-        <button
-          type="button"
-          onClick={remove}
-          disabled={isSaving}
-          className="min-h-11 w-fit justify-self-center text-caption text-danger underline underline-offset-4"
-        >
-          스터디 삭제
-        </button>
       </div>
+      <button
+        type="button"
+        onClick={remove}
+        disabled={isSaving}
+        className="min-h-11 w-fit justify-self-center text-caption text-danger underline underline-offset-4"
+      >
+        스터디 삭제
+      </button>
     </form>
   );
 }

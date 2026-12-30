@@ -2,6 +2,7 @@ import type { Design } from "@/features/design/design";
 import type { FlowerColor } from "@/features/garden/palette";
 import type { Member, Problem, Study, StudyRecord } from "@/types/study";
 import { daysInMonth, solvedOn } from "./date";
+import { buildMemberStats, type MemberStats } from "./member-stats";
 import { buildSeason } from "./season";
 
 export type RankRow = {
@@ -14,6 +15,7 @@ export type RankRow = {
   solved: number;
   /** 지도에서 차지한 넓이(%) */
   percent: number;
+  stats: MemberStats;
 };
 
 type RankingInput = {
@@ -40,6 +42,12 @@ export function buildRanking({ month, today, ...input }: RankingInput): RankRow[
       rank: totals.filter((total) => total > totals[i]).length + 1,
       solved: counts[i],
       percent: Math.round((member.shares.at(-1) ?? 0) * 100),
+      stats: buildMemberStats({
+        records: input.records.filter(({ memberId }) => memberId === member.id),
+        problems: input.problems,
+        from: `${month}-01`,
+        until,
+      }),
     }))
     .sort((a, b) => a.rank - b.rank);
 }

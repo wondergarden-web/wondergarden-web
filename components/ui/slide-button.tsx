@@ -73,8 +73,11 @@ export function SlideButton({
     lastClips.delete(name);
     if (from && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       pick.animate([{ clipPath: from }, { clipPath: getComputedStyle(pick).clipPath }], {
-        duration: 300,
-        easing: "cubic-bezier(0.3, 0.9, 0.3, 1)",
+        // 새 화면이 보인 다음에 미끄러지도록 잠깐 기다립니다.
+        delay: 90,
+        duration: 320,
+        easing: "cubic-bezier(0.3, 1.25, 0.4, 1)",
+        fill: "backwards",
       });
     }
     return () => {

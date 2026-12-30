@@ -55,7 +55,7 @@ export function RoomForm({ today }: { today: string }) {
     if (isSaving) return;
     if (!draft.name.trim()) return setError("스터디 이름을 입력해 주세요.");
     if (!isValidRange(draft.startDate, draft.endDate)) {
-      return setError("최종 목표일은 시작날짜부터 1년 안으로 골라 주세요.");
+      return setError("최종 목표일은 시작날짜부터 1년 이내로 선택해 주세요.");
     }
     if (!isLast) return go(step + 1);
 
@@ -172,7 +172,7 @@ export function IntroStep({ draft, onChange }: StepProps) {
       <div className="grid gap-2">
         <Field
           label="스터디 규칙"
-          hint="{방 이름}과 {목표}에는 정한 값이 자동으로 들어가요. 들어오는 사람이 먼저 읽어요."
+          hint="{방 이름}과 {목표}에는 설정한 값이 자동으로 들어가요. 새로 참여하는 멤버에게 먼저 표시돼요."
         >
           <TextArea
             rows={14}
@@ -187,7 +187,7 @@ export function IntroStep({ draft, onChange }: StepProps) {
             onClick={() => onChange({ rules: RULES_TEMPLATE })}
             className="min-h-11 w-fit text-caption underline underline-offset-4"
           >
-            처음 예시로 되돌리기
+            기본 예시로 되돌리기
           </button>
         )}
       </div>
@@ -288,13 +288,13 @@ export function GoalStep({ draft, onChange, lockedBefore }: GoalStepProps) {
                 onPick={(date) => move(selected, date)}
               />
               <p className="text-caption text-muted">
-                주기를 고른 뒤 달력의 날짜를 누르면 목표일이 바뀌어요.
+                주기를 선택한 뒤 달력의 날짜를 누르면 목표일이 변경돼요.
               </p>
               <Toggle
                 checked={usesCommon}
                 onChange={(next) => onChange({ usesCommon: next })}
                 label="공통 문제 사용"
-                hint="방장이 고른 문제를 모두 함께 풀어요."
+                hint="방장이 선정한 문제를 모든 멤버가 함께 풀어요."
               />
             </div>
             <PeriodList
@@ -328,7 +328,7 @@ export function GoalStep({ draft, onChange, lockedBefore }: GoalStepProps) {
         </>
       ) : (
         <p className="text-caption text-danger">
-          최종 목표일은 시작날짜부터 1년 안으로 골라 주세요.
+          최종 목표일은 시작날짜부터 1년 이내로 선택해 주세요.
         </p>
       )}
     </div>
@@ -360,7 +360,7 @@ export function SetupStep({ draft, onChange }: StepProps) {
           checked={draft.usesRetry}
           onChange={(usesRetry) => onChange({ usesRetry })}
           label={<span className="text-heading">다시 풀기 추천 사용</span>}
-          hint="도움을 받았거나 더 풀어볼 문제를 며칠 뒤에 다시 알려 줘요."
+          hint="도움을 받았거나 더 풀어볼 문제를 며칠 뒤에 다시 추천해요."
         />
         {draft.usesRetry && (
           <label className="flex items-center gap-3">

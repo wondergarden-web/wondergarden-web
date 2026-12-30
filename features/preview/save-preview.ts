@@ -7,7 +7,7 @@ import { getPreviewStore, getPreviewUserId } from "./preview-store";
 /** 미리보기에서 저장한 문제와 기록을 서버 메모리에만 담아 둡니다. */
 export async function savePreview(url: string, body: unknown): Promise<unknown> {
   const userId = await getPreviewUserId();
-  if (!userId) throw new Error("미리보기에서만 쓸 수 있습니다.");
+  if (!userId) throw new Error("미리보기에서만 사용할 수 있습니다.");
   const store = getPreviewStore();
   const id = crypto.randomUUID();
 
