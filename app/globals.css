@@ -10,7 +10,11 @@
     background: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    font-size: var(--text-body);
+    letter-spacing: 0.01em;
     font-weight: 700;
+    /* Jua는 굵기가 하나뿐이라, 브라우저가 억지로 두껍게 만들면 글자가 뭉개집니다. */
+    font-synthesis: none;
   }
 
   h1,
@@ -119,13 +123,61 @@
   color: var(--ink);
 }
 
+/*
+ * 첫 화면의 로그인 판과 게임 판. 1440x860 화면을 1로 보고 화면에 맞춰 통째로 커지거나 작아집니다.
+ * 성의 크기(features/garden/garden-hero.tsx의 stageScale)와 같은 비율입니다.
+ */
+@utility stage-zoom {
+  @media (width >= 64rem) {
+    zoom: clamp(0.85, min(tan(atan2(100vw, 1440px)), tan(atan2(100vh, 860px))), 1.7);
+  }
+}
+
 /* 디자인마다 값이 바뀌어야 해서 Tailwind 기본 그림자 대신 변수를 그대로 씁니다. */
 @utility shadow-float {
   box-shadow: var(--shadow-float);
 }
 
-@utility shadow-button {
-  box-shadow: var(--shadow-button);
+/*
+ * 누를 수 있는 도톰한 버튼. 윗면 아래에 조금 더 어두운 옆면을 두고, 누르면 옆면만큼 내려갑니다.
+ * 옆면은 윗면 바깥에 그려서, 지나가는 빛(sheen)은 윗면에만 보입니다.
+ */
+@utility push-button {
+  box-shadow: 0 5px 0 var(--button-side);
+
+  &:active:not(:disabled) {
+    background-color: color-mix(in srgb, var(--color-primary), #000 28%);
+    box-shadow: 0 1px 0 var(--button-side);
+    transform: translateY(4px);
+  }
+}
+
+/* 올리면 왼쪽에서 오른쪽으로 빛이 한 번 지나갑니다. */
+@utility sheen {
+  &:hover:not(:disabled) {
+    background-image: linear-gradient(
+      105deg,
+      transparent 43%,
+      rgb(255 255 255 / 0.38) 50%,
+      transparent 57%
+    );
+    background-size: 250% 100%;
+    animation: sheen 700ms ease-out both;
+
+    @media (prefers-reduced-motion: reduce) {
+      background-image: none;
+      animation: none;
+    }
+  }
+}
+
+@keyframes sheen {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
 }
 
 @utility shadow-pick {
@@ -547,6 +599,212 @@
   }
 }
 
+/* 노트와 산타에서는 튕기지 않고 부드럽게 떠오릅니다. */
+[data-design="note"],
+[data-design="bush"] {
+  --boing: settle;
+  --boing-again: settle-again;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0.35;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes settle-again {
+  from {
+    opacity: 0.35;
+    transform: translateY(4px);
+  }
+}
+
+/*
+ * 받기 게임의 바구니. 평소에는 성 안에 숨어 있다가, 게임을 시작하면(data-docked) 튀어나와 제자리에 섭니다.
+ * 자리를 조금 지나쳤다가 돌아오고, 닿을 때 젤리처럼 눌렸다 펴집니다.
+ */
+@utility basket-dock {
+  transform: translate(-50%, -120%) scale(0.2);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 620ms cubic-bezier(0.34, 1.55, 0.5, 1),
+    opacity 160ms;
+
+  &[data-docked] {
+    transform: translate(
+      calc(-50% + var(--dock-x) + var(--move-x, 0px)),
+      calc(-100% + var(--dock-y) + var(--move-y, 0px))
+    );
+    opacity: 1;
+    transition-delay: var(--dock-delay);
+  }
+
+  /* 움직이는 동안에는 누르는 대로 바로 따라옵니다. */
+  &[data-live] {
+    transition: none;
+  }
+
+  &[data-docked] > * {
+    animation: dock-jelly 760ms ease-out calc(var(--dock-delay) + 240ms) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &[data-docked] > * {
+      animation: none;
+    }
+  }
+}
+
+/* 조이스틱과 화살표를 함께 올린 조종판. 버튼(push-button)처럼 옆면이 있는 도톰한 판입니다. */
+@utility control-pad {
+  border: 3px solid var(--color-wide-line);
+  border-radius: 1.75rem;
+  background: var(--color-wide);
+  box-shadow:
+    inset 0 3px 0 color-mix(in srgb, var(--color-wide), #fff 65%),
+    0 7px 0 color-mix(in srgb, var(--color-wide-line), var(--button-side) 45%),
+    0 14px 22px rgb(0 0 0 / 0.16);
+}
+
+/* 조종판의 도트 화살표 버튼. 평소에는 디자인의 버튼 색을 밝게 풀어 쓰고, 누르면 진해집니다. */
+@utility arrow-key {
+  --color-arrow: var(--arrow-face);
+  --color-arrow-light: color-mix(in srgb, var(--arrow-face), #fff 45%);
+  --color-arrow-side: color-mix(in srgb, var(--arrow-face), var(--color-primary) 60%);
+  --color-arrow-top: var(--arrow-face);
+  --color-arrow-line: color-mix(in srgb, var(--button-side), #000 40%);
+  touch-action: none;
+  cursor: pointer;
+  transition: transform 80ms;
+
+  &:active,
+  &[data-pressed] {
+    /* 판 안으로 눌려 들어간 것처럼, 밝은 면 없이 중간색 바닥과 어두운 그늘만 남깁니다. */
+    --color-arrow: color-mix(in srgb, var(--arrow-face), var(--color-primary) 72%);
+    --color-arrow-light: var(--color-arrow);
+    --color-arrow-side: var(--color-arrow);
+    --color-arrow-top: color-mix(in srgb, var(--button-side), #000 38%);
+    transform: translateY(3px) scale(0.95);
+  }
+}
+
+@keyframes dock-jelly {
+  0% {
+    transform: scale(0.94, 1.14);
+  }
+  30% {
+    transform: scale(1.22, 0.76);
+  }
+  50% {
+    transform: scale(0.9, 1.14);
+  }
+  70% {
+    transform: scale(1.07, 0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* 문제를 받으면 성으로 날아와 기울어져 물을 주는 물뿌리개 (features/garden/watering-can.tsx) */
+@utility watering-can {
+  transform-origin: 65% 60%;
+  animation: watering-can 1000ms ease-out both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+@keyframes watering-can {
+  0% {
+    opacity: 0;
+    transform: translate(46px, 70px) scale(0.4) rotate(14deg);
+  }
+  24% {
+    opacity: 1;
+    transform: translate(0, -6px) scale(1.08) rotate(6deg);
+  }
+  36%,
+  74% {
+    opacity: 1;
+    transform: rotate(-30deg);
+  }
+  86% {
+    opacity: 1;
+    transform: rotate(4deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(20px, -18px) scale(0.8);
+  }
+}
+
+@utility water-drop {
+  position: absolute;
+  top: 46px;
+  width: 7px;
+  height: 11px;
+  border-radius: 60% 60% 50% 50% / 80% 80% 40% 40%;
+  background: #7cc7f2;
+  box-shadow: inset 1.5px 1.5px 0 rgb(255 255 255 / 0.75);
+  opacity: 0;
+  animation: water-drop 420ms ease-in;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes water-drop {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.6);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-14px, 74px) scale(1);
+  }
+}
+
+/* 폰에서는 로그인 판이 하늘을 가려서, 게임을 하는 동안 비켜 둡니다. */
+main:has([data-playing]) > .stage-zoom {
+  transition: opacity 240ms;
+
+  @media (width < 64rem) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* 받기 게임에서 문제를 받았는지 알려 주는 글자 */
+@utility catch-judge {
+  animation: catch-judge 520ms ease-out both;
+}
+
+@keyframes catch-judge {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.8);
+  }
+  25%,
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 @keyframes boing-in {
   from {
     opacity: 0;
@@ -569,7 +827,7 @@
 }
 
 @utility boing {
-  animation: boing 300ms ease-out;
+  animation: var(--boing, boing) 300ms ease-out;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
@@ -614,11 +872,11 @@
 
   &::-webkit-slider-thumb {
     [data-beat="0"] & {
-      animation: boing 300ms ease-out;
+      animation: var(--boing, boing) 300ms ease-out;
     }
 
     [data-beat="1"] & {
-      animation: boing-again 300ms ease-out;
+      animation: var(--boing-again, boing-again) 300ms ease-out;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -837,6 +1095,63 @@
 
   @media (prefers-reduced-motion: reduce) {
     display: none;
+  }
+}
+
+/* 받기 게임에서 1등 했을 때의 빵빠레 (features/landing/fanfare.tsx). 양쪽 아래 구석에서 터져 나옵니다. */
+@utility fanfare-paper {
+  position: absolute;
+  bottom: 9rem;
+  opacity: 0;
+  animation: fanfare-paper 3000ms cubic-bezier(0.12, 0.75, 0.35, 1) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+@utility fanfare-rays {
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(
+    from 0deg at 50% 50%,
+    rgb(255 233 150 / 0.5) 0 11deg,
+    transparent 11deg 22deg
+  );
+  mask: radial-gradient(circle, #000 8rem, transparent min(60vw, 40rem));
+  animation: fanfare-rays 3600ms linear both;
+}
+
+@keyframes fanfare-paper {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.3);
+  }
+  38% {
+    opacity: 1;
+    transform: translate(var(--dx), var(--dy)) rotate(260deg);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--dx) * 1.15), calc(var(--dy) + 62vh)) rotate(820deg);
+  }
+}
+
+@keyframes fanfare-rays {
+  0% {
+    opacity: 0;
+    transform: scale(1.6) rotate(0);
+  }
+  14%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6) rotate(50deg);
   }
 }
 

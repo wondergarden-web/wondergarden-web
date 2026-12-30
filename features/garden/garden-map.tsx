@@ -10,6 +10,7 @@ import { MemberMark } from "./member-mark";
 import { PetalBurst } from "./petal-burst";
 import { placeMembers } from "./layout";
 import { prefersCalm } from "./prefers-calm";
+import { pushApart, type Places } from "./push";
 import { castleBaseline, type GardenScene } from "./renderer";
 import { useElementSize } from "./use-element-size";
 import type { StageMember } from "./use-season";
@@ -32,6 +33,8 @@ type GardenMapProps = {
   hrefOf?: (memberId: string) => Route;
   /** 이 순서의 멤버만 성을 그립니다. */
   onlyCastle?: number;
+  /** 이 순서의 멤버만 출렁입니다. */
+  onlyBounce?: number;
   /** 자라는 과정 없이 바로 보여 줍니다. */
   instant?: boolean;
   /** 값이 커질 때마다 숲이 한 번 출렁입니다. */
@@ -59,6 +62,7 @@ export function GardenMap({
   labelClass,
   hrefOf,
   onlyCastle,
+  onlyBounce,
   instant,
   pulse = 0,
   note,
@@ -83,6 +87,7 @@ export function GardenMap({
         color: members[i].color,
         deep: members[i].deep,
         mate: members[i].mate,
+        swing: members[i].swing,
         castle: members[i].castle,
         blossom: members[i].blossom,
         emblem: members[i].emblem,
@@ -91,15 +96,25 @@ export function GardenMap({
       clear,
       theme: GARDEN_THEMES[design],
       onlyCastle,
+      onlyBounce,
       isCalm: prefersCalm(),
     };
     // insets와 clear는 매번 새로 만들어지므로 값으로 비교합니다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [size, members, design, areaKey, onlyCastle]);
+  }, [size, members, design, areaKey, onlyCastle, onlyBounce]);
 
   // 가려진 만큼 꽃이 덮는 넓이도 줄입니다.
   const spread = size && area ? (size.width - area.left - area.right) / size.width : 1;
   const visibleShares = useMemo(() => shares.map((share) => share * spread), [shares, spread]);
+  // 한 정원이 벽에 닿을 만큼 커지면 나머지 정원이 밀려납니다. 내 성 둘레만 잘라 보여 주는 화면에서는 밀지 않습니다.
+  const places = useMemo<Places>(() => {
+    if (!scene) return { castles: [], groves: [] };
+    const homes = scene.members.map(({ x, y }) => ({ x, y }));
+    if (!area || onlyCastle !== undefined) return { castles: homes, groves: homes };
+    return pushApart(homes, visibleShares, { ...scene, ...area });
+    // area는 매번 새로 만들어지므로 장면이 바뀔 때 함께 다시 계산합니다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scene, visibleShares, onlyCastle]);
   const summary = members.map((m, i) => `${m.name} ${formatShare(shares[i])}`).join(", ");
 
   return (
@@ -107,19 +122,26 @@ export function GardenMap({
       <GardenCanvas
         scene={scene}
         shares={visibleShares}
+        places={places}
         instant={instant}
         pulse={pulse}
         label={`${title}. ${summary}`}
       />
-      {scene?.members.map((point, i) => {
-        const base = castleBaseline(point.y, scene.castleScale);
+      {scene?.members.map((home, i) => {
+        const base = castleBaseline(home.y, scene.castleScale);
         return (
-          <div key={members[i].id} aria-hidden={!hrefOf} className="pointer-events-none">
+          <div
+            key={members[i].id}
+            aria-hidden={!hrefOf}
+            data-castle={i}
+            className="pointer-events-none absolute"
+            style={{ left: home.x, top: base }}
+          >
             {labelClass && (
               <NameTag
                 href={hrefOf?.(members[i].id)}
                 className={`absolute flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap ${labelClass}`}
-                style={{ left: point.x, top: base + 10 }}
+                style={{ left: 0, top: 10 }}
               >
                 <MemberMark color={members[i]} />
                 <b>{members[i].name}</b>
@@ -135,14 +157,14 @@ export function GardenMap({
               <PetalBurst
                 count={cheer.count}
                 color={members[i].deep}
-                x={point.x}
-                y={base - 70 * scene.castleScale}
+                x={0}
+                y={-70 * scene.castleScale}
               />
             )}
             {note?.memberId === members[i].id && scene.width >= WIDE && (
               <p
                 className="absolute -translate-x-1/4 -translate-y-full rounded-full bg-white px-5 py-2.5 font-bold whitespace-nowrap shadow-float"
-                style={{ left: point.x, top: base - 168 * scene.castleScale }}
+                style={{ left: 0, top: -168 * scene.castleScale }}
               >
                 {note.text}
               </p>

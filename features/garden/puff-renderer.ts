@@ -4,6 +4,7 @@ import type { Rgb } from "./color";
 import { PuffField, type Puff } from "./puff-field";
 import { createRandom } from "./random";
 import {
+  CASTLE_SHARPNESS,
   castleBaseline,
   GardenRenderer,
   type Canvas,
@@ -30,28 +31,31 @@ export class PuffRenderer extends GardenRenderer {
   private shapes: PuffShape[] = [];
   private castles: Canvas[] = [];
   private meadow!: Canvas;
-  private woods!: Canvas;
   private unit = 40;
   private sprites = new Map<number, Sprite>();
 
   protected prepare(scene: GardenScene) {
-    const { width, height, members, castleScale, pixelRatio } = scene;
-    this.unit = Math.min(66, Math.max(26, Math.sqrt(width * height) / 17));
+    const { width, height, members, castleScale, pixelRatio, isRound } = scene;
+    // 첫 화면은 화면이 커져도 디자인처럼 덤불이 큼직하게 보이도록 함께 키웁니다.
+    const largest = isRound ? 110 : 66;
+    this.unit = Math.min(largest, Math.max(26, Math.sqrt(width * height) / 17));
     this.sprites.clear();
-    this.field = new PuffField(width, height, members, this.unit, SHAPE_COUNT);
+    this.field = new PuffField(width, height, members, this.unit, SHAPE_COUNT, isRound);
     if (this.shapes.length === 0) {
       const random = createRandom(3);
       this.shapes = Array.from({ length: SHAPE_COUNT }, () => createPuffShape(random));
     }
     this.meadow = this.createLayer(width, height, pixelRatio, (context) => {
       drawMeadow(context, scene);
-      drawWoods(context, scene, "back");
+      drawWoods(context, scene);
     });
-    this.woods = this.createLayer(width, height, pixelRatio, (context) =>
-      drawWoods(context, scene, "front"),
-    );
     const castleLayer = (draw: (context: Context) => void) =>
-      this.createLayer(FLAG_CASTLE.width, FLAG_CASTLE.height, castleScale * pixelRatio, draw);
+      this.createLayer(
+        FLAG_CASTLE.width,
+        FLAG_CASTLE.height,
+        castleScale * pixelRatio * CASTLE_SHARPNESS,
+        draw,
+      );
     this.castles = members.map((member) => {
       const castle = castleLayer((c) => {
         c.translate(FLAG_CASTLE.originX, FLAG_CASTLE.originY);
@@ -60,11 +64,19 @@ export class PuffRenderer extends GardenRenderer {
       // 덤불과 나뉘어 보이도록 둘레에 흰빛을 두릅니다.
       return castleLayer((c) => {
         c.shadowColor = "#fffdf7";
-        c.shadowBlur = 9 * castleScale * pixelRatio;
+        c.shadowBlur = 9 * castleScale * pixelRatio * CASTLE_SHARPNESS;
         c.drawImage(castle, 0, 0, FLAG_CASTLE.width, FLAG_CASTLE.height);
         c.drawImage(castle, 0, 0, FLAG_CASTLE.width, FLAG_CASTLE.height);
       });
     });
+  }
+
+  protected reachAt(index: number, x: number, y: number) {
+    return this.field.reachAt(index, x, y);
+  }
+
+  protected settle() {
+    this.field.place(this.groves);
   }
 
   // 0%여도 성 둘레에 작은 덤불 한 무리가 있습니다.
@@ -105,12 +117,12 @@ export class PuffRenderer extends GardenRenderer {
 
   protected paint() {
     const { context } = this;
-    const { width, height, members, castleScale } = this.scene;
+    const { width, height, castleScale } = this.scene;
     context.drawImage(this.meadow, 0, 0, width, height);
-    const puffs = this.field.puffs(this.radii);
+    const puffs = this.field.puffs(this.radii, this.cores, this.spots);
     for (const puff of puffs) {
-      const bounce = this.bounceAt(puff.owner, puff.distance);
-      const { x, y } = members[puff.owner];
+      const bounce = this.bounceAt(puff.owner, puff.distance, (puff.id * 0.618034) % 1);
+      const { x, y } = this.spots[puff.owner];
       // 부풀 때 바깥으로 밀리면서 살짝 떠오릅니다.
       const reach = puff.radius * (1 + bounce * 0.32) * SPRITE_REACH;
       context.drawImage(
@@ -123,7 +135,7 @@ export class PuffRenderer extends GardenRenderer {
     }
 
     for (const i of this.backToFront()) {
-      const { x, y } = members[i];
+      const { x, y } = this.spots[i];
       const scale = this.castleScaleOf(i);
       const baseline = castleBaseline(y, castleScale);
       this.fillRadial(x, baseline - 56 * scale, 104 * scale, [
@@ -133,6 +145,6 @@ export class PuffRenderer extends GardenRenderer {
       ]);
       this.drawCastle(this.castles[i], i, x, baseline, FLAG_CASTLE);
     }
-    context.drawImage(this.woods, 0, 0, width, height);
+    return false;
   }
 }
