@@ -100,9 +100,12 @@ export function PlayGarden({ design }: { design: Design }) {
 
   const bar = (
     <div
-      className={`flex min-h-12 items-center justify-between gap-3 rounded-3xl border-(length:--outline-width) border-button-line surface py-1.5 pr-2.5 pl-7 shadow-float ${isPlaying ? "" : "w-full sm:w-3/4"}`}
+      className={`flex min-h-12 items-center justify-between gap-3 rounded-3xl border-(length:--outline-width) border-button-line surface py-1.5 pr-2.5 pl-7 shadow-float ${isPlaying ? "" : "w-full sm:w-3/4 sm:min-w-max"}`}
     >
-      <p role="status" className="text-caption font-bold text-balance break-keep">
+      <p
+        role="status"
+        className="text-caption font-bold text-balance break-keep sm:whitespace-nowrap"
+      >
         {/* 폰에서는 로그인 판이 성을 가려서 게임만 안내합니다. */}
         {game === "idle" && cheers.every((count) => count === 0) ? (
           <>
