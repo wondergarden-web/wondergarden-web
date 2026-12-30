@@ -33,24 +33,28 @@
   --color-focus: #1f5fd6; /* 키보드로 고른 곳의 테 */
 
   /* 글자 */
-  --font-sans: "나눔스퀘어라운드", "Pretendard Variable", system-ui, sans-serif;
+  /*
+   * 크기는 모두 rem이라서 브라우저의 글자 크기 설정을 따릅니다. 본문 18px, 설명 17px이 기본이고 16px보다 작게 쓰지 않습니다.
+   * Jua는 획이 굵고 빽빽해서, 고딕 16px(보고서의 12pt)만큼 편하게 읽히려면 조금 더 커야 합니다.
+   */
+  --font-sans: "Jua", "Pretendard Variable", system-ui, sans-serif;
   --text-hero: clamp(2.75rem, 5.6vw, 4.5rem);
   --text-hero--line-height: 1.22;
-  --text-hero--letter-spacing: -0.045em;
+  --text-hero--letter-spacing: -0.02em;
   --text-hero--font-weight: 800;
   --text-title: clamp(2rem, 3.2vw, 2.75rem);
   --text-title--line-height: 1.28;
-  --text-title--letter-spacing: -0.04em;
+  --text-title--letter-spacing: -0.01em;
   --text-title--font-weight: 800;
   --text-heading: 1.375rem;
   --text-heading--line-height: 1.4;
-  --text-heading--letter-spacing: -0.02em;
+  --text-heading--letter-spacing: 0;
   --text-heading--font-weight: 800;
   --text-body: 1.125rem;
   --text-body--line-height: 1.6;
-  --text-caption: 1rem;
+  --text-caption: 1.0625rem;
   --text-caption--line-height: 1.5;
-  --text-small: 0.9375rem;
+  --text-small: 1rem;
   --text-small--line-height: 1.4;
 
   /* 모서리 */
@@ -66,15 +70,17 @@
   --ink-muted: #7d5a47;
   --outline-width: 2.5px;
 
-  /* 그림자. globals.css의 shadow-float, shadow-button, shadow-pick에서 씁니다. */
+  /* 그림자. globals.css의 shadow-float, shadow-pick에서 씁니다. */
   --shadow-float: 0 3px 0 rgb(122 84 58 / 0.22), 0 8px 20px rgb(122 110 58 / 0.16);
-  --shadow-button: inset 0 -4px 0 rgb(60 28 16 / 0.28);
   --shadow-pick: 0 0 0 1px var(--color-primary), 0 6px 16px rgb(122 110 58 / 0.22);
+  /* 도톰한 버튼(push-button)의 옆면과, 누르지 않은 화살표(arrow-key) */
+  --button-side: #4a3025;
+  --arrow-face: #bd8c62;
   --shadow-late: none; /* 밀린 문제 줄 */
 
   /* 로고 */
-  --logo-heart: #ec5e84;
-  --logo-heart-shine: #fcccc8;
+  --logo-heart: #3c292b;
+  --logo-heart-shine: #8a6a62;
   --logo-leaf: #5c9640;
   --logo-leaf-light: #6fa84e;
   --logo-shine: #a9d07f;

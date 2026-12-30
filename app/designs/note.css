@@ -50,7 +50,8 @@
   --radius-button: 99px;
   --radius-tag: 99px;
   --shadow-float: 0 5px 0 rgb(70 105 135 / 0.35);
-  --shadow-button: 0 5px 0 var(--ink-strong);
+  --button-side: #142c57;
+  --arrow-face: #7f9bd0;
   --shadow-pick: 6px 6px 0 var(--pink);
   --shadow-late: var(--shadow-pick);
 

@@ -10,6 +10,8 @@ export type FlowerColor = {
   deep: string;
   /** 덤불 사이에 섞이는 이웃 색 (숲 지도에서만) */
   mate?: string;
+  /** 넓은 꽃밭에서 그라데이션으로 넘어가는 두 끝의 색상 각도. 없으면 양옆으로 같습니다. */
+  swing?: [number, number];
   /** 성의 벽과 지붕. 없으면 꽃 색을 따라갑니다. */
   castle?: { color: string; deep: string };
   /** 풀 사이에 피는 작은 꽃이나 성의 깃발 */
@@ -66,25 +68,30 @@ const VIVID_HYDRANGEA: FlowerColor[] = [
   { color: "#E0A6DC", deep: "#AC5FB4" },
 ];
 
-// 풀색끼리는 비슷해서, 성 지붕과 작은 꽃 색으로 멤버를 구분합니다.
+// 단풍과 풀을 섞습니다. 풀색끼리는 비슷해서, 성 지붕과 작은 꽃 색으로 멤버를 구분합니다.
 const bush = (color: string, deep: string, roof: string, blossom: string): FlowerColor => ({
   color,
   deep,
   castle: { color: "#F4E8C4", deep: roof },
   blossom,
 });
+/** 단풍. 붉은색이 분홍이 아니라 주황과 노랑 쪽으로 물듭니다. */
+const maple = (...colors: Parameters<typeof bush>): FlowerColor => ({
+  ...bush(...colors),
+  swing: [-8, 40],
+});
 const BUSH: FlowerColor[] = [
-  bush("#A6D93A", "#4F9A1E", "#D8452F", "#FF5A3C"),
-  bush("#D6D83A", "#8E9414", "#C98A00", "#FFF3B0"),
+  maple("#F0633A", "#B3241C", "#A81E1E", "#FFD27A"),
+  maple("#F2C23A", "#B97A12", "#C98A00", "#FFF3B0"),
   bush("#62C987", "#18805A", "#0F8F97", "#8FF0F0"),
   bush("#8FBF55", "#4A6B1C", "#B0508C", "#FF9FD0"),
   bush("#B9E36B", "#6C9A2A", "#3F6FC4", "#9CC4FF"),
   bush("#7FD0A0", "#2E7D52", "#7A4FC0", "#CDB0FF"),
-  bush("#C7C94A", "#7C7A16", "#E0702A", "#FFB066"),
+  maple("#F29A3C", "#BF5A14", "#E0702A", "#FFE0A0"),
   bush("#4FB58F", "#126A5A", "#E8B21C", "#FFE680"),
-  bush("#9CCB3C", "#3F7F1A", "#C2386B", "#FF8FB0"),
+  maple("#DB4A4A", "#8E1B2E", "#C2386B", "#FFB9A0"),
   bush("#A8C98A", "#567A3A", "#2D5E8C", "#A8DCF0"),
-  bush("#E0E26A", "#A0A024", "#8C3A22", "#FF8A60"),
+  maple("#D98A56", "#8F4526", "#8C3A22", "#FFD9A0"),
   bush("#74B84A", "#2F6420", "#5B5048", "#FFFBE0"),
 ];
 

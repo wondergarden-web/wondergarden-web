@@ -86,6 +86,7 @@ export function GroveView({
             title={`${month}월의 내 숲`}
             insets={() => INSETS}
             onlyCastle={myIndex}
+            onlyBounce={myIndex}
             instant={!isGrowing}
             pulse={pulse}
             cheer={{ memberId: members[myIndex].id, count: pulse }}

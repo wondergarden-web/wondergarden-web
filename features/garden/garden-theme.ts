@@ -6,8 +6,11 @@ export type PetalTheme = {
   kind: "petals";
   /** 아직 덜 핀 가장자리 꽃잎. 그늘 → 중간 → 빛 → 하이라이트 */
   bud: Rgb[];
-  leaf: Rgb;
+  /** 봉오리에서 제 색으로 넘어갈 때 섞는 흰색(0~1). 크면 색 사이에 뿌연 띠가 생깁니다. */
+  milk: number;
   shade: Rgb;
+  /** 빨강과 청록처럼 먼 두 색 사이에 거쳐 가는 색. 바로 섞으면 흙빛이 되기 때문입니다. */
+  bridge: { color: Rgb; deep: Rgb };
   /** 넓게 번졌을 때 그늘을 걷어 내는 정도(0~1) */
   airiness: number;
   /** 풀 사이에 작은 꽃이 피는 비율 */
@@ -38,8 +41,9 @@ export const GARDEN_THEMES: Record<Design, GardenTheme> = {
   note: {
     kind: "petals",
     bud: HYDRANGEA_BUD,
-    leaf: [203, 224, 140],
+    milk: 0.42,
     shade: [43, 47, 134],
+    bridge: { color: [196, 160, 246], deep: [124, 84, 208] },
     airiness: 0.75,
     blossom: 0,
     night: [19, 42, 85],
@@ -54,8 +58,9 @@ export const GARDEN_THEMES: Record<Design, GardenTheme> = {
       [185, 221, 85],
       [238, 251, 158],
     ],
-    leaf: [232, 247, 160],
+    milk: 0.08,
     shade: [38, 50, 26],
+    bridge: { color: [240, 200, 66], deep: [184, 132, 22] },
     airiness: 0.35,
     blossom: 0.05,
     night: [58, 42, 40],

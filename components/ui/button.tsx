@@ -2,7 +2,8 @@ import type { ComponentProps } from "react";
 
 // 언제 어떤 버튼을 쓰는지는 docs/ux-button-color.md에 있습니다.
 const variants = {
-  primary: "border-primary bg-primary text-on-primary shadow-button hover:bg-primary-hover",
+  primary:
+    "border-primary bg-primary text-on-primary push-button pt-3.5 pb-2.5 sheen hover:bg-primary-hover",
   /** 칸을 가득 채우는 긴 버튼. 진한 색으로 채우면 너무 무거워서 연하게 둡니다. */
   wide: "border-wide-line bg-wide text-(--ink) hover:bg-[color-mix(in_srgb,var(--color-wide),currentColor_8%)]",
   secondary: "surface border-button-line hover:bg-soft",

@@ -12,6 +12,8 @@
   --season-dot: #43340f; /* 초록 막대 위에서도 보이는 점 */
 
   --grove-image: linear-gradient(#4a3a38, #4a3a38);
+  --button-side: #7a2314;
+  --arrow-face: #d8735a;
   --logo-heart: #d8452f;
   --logo-heart-shine: #ffb8a0;
   --logo-leaf: #4f9a1e;
@@ -38,7 +40,7 @@
   --color-button-line: #43340f;
   --color-pick: #69b32c;
 
-  --font-display: "Black Han Sans", "나눔스퀘어라운드", sans-serif;
+  --font-display: "Black Han Sans", "Jua", sans-serif;
   --text-hero--font-weight: 400;
   --text-title--font-weight: 400;
   --text-hero--letter-spacing: 0;
@@ -66,6 +68,13 @@
     & b {
       font-weight: 400;
     }
+  }
+
+  /* 축하 팻말은 바탕이 밝아서, 제목에 테두리를 두르면 글자가 뭉개집니다. */
+  & .all-done-sign .text-title {
+    color: var(--ink-strong);
+    -webkit-text-stroke: 0;
+    filter: none;
   }
 
   & .card {
@@ -162,10 +171,16 @@
 
 /* 초록 판 */
 @utility bush-panel {
-  padding: 1rem;
-  border-radius: 1.625rem;
-  background: var(--color-outline);
-  box-shadow: 9px 11px 0 #2a1f1f;
+  /* 카드 안쪽에 가는 선을 한 줄 두른 크리스마스카드 모양 */
+  padding: 0.5rem;
+  border-radius: 1.75rem;
+  background: var(--color-surface);
+  box-shadow: 0 14px 34px rgb(20 12 12 / 0.45);
+
+  & > .surface {
+    border: 2px solid rgb(79 154 30 / 0.5);
+    border-radius: 1.3125rem;
+  }
 }
 
 /* 갈색 테두리를 두른 큰 제목 */
