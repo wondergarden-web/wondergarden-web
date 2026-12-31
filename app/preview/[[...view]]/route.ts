@@ -8,6 +8,12 @@ const VIEWS: Record<string, { path: string; role?: "admin" }> = {
   admin: { path: "/study", role: "admin" },
   problems: { path: "/study/problems/today" },
   retry: { path: "/study/recommendations" },
+  settings: { path: "/study/settings", role: "admin" },
+  invitations: { path: "/study/invitations", role: "admin" },
+  members: { path: "/study/members" },
+  notifications: { path: "/study/notifications" },
+  rules: { path: "/study/rules" },
+  "problems/new": { path: "/study/problems/new" },
 };
 
 /**

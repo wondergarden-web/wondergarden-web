@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { Input } from "@/components/ui/field";
+import { createStudy } from "@/features/study/api/study-api";
 
 export default function StudyOnboardingPage() {
   const router = useRouter();
@@ -15,14 +16,12 @@ export default function StudyOnboardingPage() {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const response = await fetch("/api/studies", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, dailyProblemCount }),
-    });
-    const result = await response.json();
-    if (!response.ok) return setError(result.error?.message ?? "팀 생성에 실패했습니다.");
-    router.push(`/onboarding/repository?studyId=${result.data.id}`);
+    try {
+      const study = await createStudy({ name, dailyProblemCount });
+      router.push(`/study?studyId=${study.id}`);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "팀 생성에 실패했습니다.");
+    }
   }
 
   return (
@@ -53,7 +52,7 @@ export default function StudyOnboardingPage() {
           </label>
           {error && <p className="mt-4 text-caption text-danger">{error}</p>}
           <Button type="submit" className="mt-8 w-full">
-            다음: Repository 연결
+            스터디 시작하기
           </Button>
         </form>
       </Card>

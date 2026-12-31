@@ -8,19 +8,19 @@ import { SlideButton } from "@/components/ui/slide-button";
 
 type NavItem = { id: string; label: string; href: Route | null; adminOnly?: boolean };
 
-// href가 null인 메뉴는 아직 화면이 없습니다. 화면을 만들면 경로를 넣어 주세요.
 const ITEMS: NavItem[] = [
   { id: "garden", label: "정원", href: "/study" },
   { id: "today", label: "문제 인증", href: "/study/problems/today" },
   { id: "retry", label: "다시 풀기", href: "/study/recommendations" },
-  { id: "settings", label: "방 설정", href: null, adminOnly: true },
+  { id: "settings", label: "방 설정", href: "/study/settings", adminOnly: true },
+  { id: "invitations", label: "초대", href: "/study/invitations", adminOnly: true },
 ];
 
 export type AppNavProps = { current: string; isAdmin: boolean; retryCount: number };
 
 export function AppNav({ current, isAdmin, retryCount }: AppNavProps) {
   const router = useRouter();
-  const [, startTransition] = useTransition();
+  const [isPending, startTransition] = useTransition();
   const items = ITEMS.filter((item) => isAdmin || !item.adminOnly).map((item) => ({
     ...item,
     badge: item.id === "retry" && retryCount > 0 ? retryCount : undefined,
@@ -44,7 +44,12 @@ export function AppNav({ current, isAdmin, retryCount }: AppNavProps) {
   }
 
   return (
-    <nav aria-label="주요 메뉴" className="app-nav">
+    <nav aria-label="주요 메뉴" aria-busy={isPending} className="app-nav">
+      {isPending && (
+        <span className="sr-only" role="status">
+          화면을 불러오는 중이에요.
+        </span>
+      )}
       <SlideButton
         name="nav"
         items={items}

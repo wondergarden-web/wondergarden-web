@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/field";
 import type { Problem, StudyRecord } from "@/types/study";
 import { postJson } from "./post-json";
 import { STUDY_LEVELS, type StudyLevel } from "./study-level";
+import { useDraftState } from "./use-draft-state";
 
 type RecordFormProps = {
   studyId: string;
@@ -16,27 +17,29 @@ type RecordFormProps = {
 };
 
 export function RecordForm({ studyId, problem, isRetry = false, onSaved }: RecordFormProps) {
-  const [level, setLevel] = useState<StudyLevel | null>(null);
-  const [codePath, setCodePath] = useState("");
-  const [solutionUrl, setSolutionUrl] = useState("");
+  const [draft, setDraft, clearDraft, restored] = useDraftState(
+    `wg-draft:record:${studyId}:${problem.id}:${isRetry ? "retry" : "today"}`,
+    { level: null as StudyLevel | null, codePath: "", solutionUrl: "" },
+  );
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (isSaving) return;
-    if (!level) return setError("얼마나 이해했는지 하나를 골라 주세요.");
+    if (!draft.level) return setError("얼마나 이해했는지 하나를 골라 주세요.");
     setError("");
     setIsSaving(true);
     const result = await postJson<StudyRecord>(`/api/studies/${studyId}/records`, {
       problemId: problem.id,
-      studyLevel: level,
+      studyLevel: draft.level,
       isRetry,
-      codePath: codePath.trim() || undefined,
-      solutionUrl: solutionUrl.trim() || undefined,
+      codePath: draft.codePath.trim() || undefined,
+      solutionUrl: draft.solutionUrl.trim() || undefined,
     });
     setIsSaving(false);
     if (result.error !== null) return setError(result.error);
+    clearDraft();
     onSaved(result.data);
   }
 
@@ -45,6 +48,11 @@ export function RecordForm({ studyId, problem, isRetry = false, onSaved }: Recor
       <div>
         <p className="text-caption text-muted">{isRetry ? "다시 풀기 기록" : "풀이 기록"}</p>
         <h2 className="mt-1 text-heading break-words">{problem.title}</h2>
+        {restored && (draft.level || draft.codePath || draft.solutionUrl) && (
+          <p role="status" className="mt-1 text-caption text-muted">
+            작성 중이던 내용을 복원했어요.
+          </p>
+        )}
       </div>
 
       <fieldset>
@@ -59,8 +67,8 @@ export function RecordForm({ studyId, problem, isRetry = false, onSaved }: Recor
                 type="radio"
                 name="studyLevel"
                 value={option.value}
-                checked={level === option.value}
-                onChange={() => setLevel(option.value)}
+                checked={draft.level === option.value}
+                onChange={() => setDraft((prev) => ({ ...prev, level: option.value }))}
                 className="sr-only"
               />
               <span className="block font-bold">{option.label}</span>
@@ -73,8 +81,8 @@ export function RecordForm({ studyId, problem, isRetry = false, onSaved }: Recor
       <label className="text-caption font-bold">
         풀이 코드 (선택)
         <Input
-          value={codePath}
-          onChange={(event) => setCodePath(event.target.value)}
+          value={draft.codePath}
+          onChange={(event) => setDraft((prev) => ({ ...prev, codePath: event.target.value }))}
           placeholder="GitHub 링크 또는 solutions/dp/lis.py"
           className="mt-2 font-normal"
         />
@@ -83,8 +91,8 @@ export function RecordForm({ studyId, problem, isRetry = false, onSaved }: Recor
         정리 글 링크 (선택)
         <Input
           type="url"
-          value={solutionUrl}
-          onChange={(event) => setSolutionUrl(event.target.value)}
+          value={draft.solutionUrl}
+          onChange={(event) => setDraft((prev) => ({ ...prev, solutionUrl: event.target.value }))}
           placeholder="https://"
           className="mt-2 font-normal"
         />

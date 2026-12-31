@@ -86,7 +86,7 @@ export function GardenMap({
         return (
           <div key={members[i].id} aria-hidden className="pointer-events-none">
             <p
-              className={`absolute -translate-x-1/2 whitespace-nowrap ${labelClass}`}
+              className={`absolute -translate-x-1/2 ${design === "note" ? "max-w-[min(70vw,14rem)] whitespace-normal text-center" : "whitespace-nowrap"} ${labelClass}`}
               style={{ left: point.x, top: base + 10 }}
             >
               <b>{members[i].name}</b>{" "}

@@ -16,6 +16,8 @@ export function DesignSwitch({ current }: { current: Design }) {
   function change(design: Design) {
     startTransition(() => {
       select(design);
+      // 서버 새로고침이 끝나기 전에도 현재 문서의 CSS 토큰을 즉시 교체합니다.
+      document.documentElement.dataset.design = design;
       document.cookie = `${DESIGN_COOKIE}=${design}; path=/; max-age=${ONE_YEAR}; samesite=lax`;
       router.refresh();
     });

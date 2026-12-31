@@ -168,11 +168,22 @@ export function TodayProblems(props: TodayProblemsProps) {
             onCancel={() => setIsAdding(false)}
           />
         ) : !selected ? (
-          <p className="py-16 text-center text-muted">
-            기록할 문제가 아직 없어요.
-            <br />
-            풀고 싶은 문제를 추가해 보세요.
-          </p>
+          <div className="grid justify-items-center gap-4 py-16 text-center text-muted">
+            <p>
+              기록할 문제가 아직 없어요.
+              <br />
+              풀고 싶은 문제를 추가해 보세요.
+            </p>
+            <Button
+              variant="primary"
+              onClick={() => {
+                setIsAdding(true);
+                revealPanel();
+              }}
+            >
+              {isAdmin ? "공통 문제 추가" : "개인 문제 추가"}
+            </Button>
+          </div>
         ) : selectedRecord ? (
           <RecordSummary
             problem={selected}

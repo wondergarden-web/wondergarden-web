@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { Button, buttonClass } from "@/components/ui/button";
 import { Tag } from "@/components/ui/tag";
 import { PagedList } from "./paged-list";
 import { MonthCalendar } from "./month-calendar";
@@ -58,9 +59,12 @@ export function RetryProblems({ studyId, calendar, retries }: RetryProblemsProps
 
       <div className="grid gap-6">
         {items.length === 0 && (
-          <p className="rounded-card surface p-8 text-center text-muted">
-            아직 다시 풀 문제가 없어요. 문제를 기록하면 여기에 모여요.
-          </p>
+          <div className="grid justify-items-center gap-4 rounded-card surface p-8 text-center text-muted">
+            <p>아직 다시 풀 문제가 없어요. 문제를 기록하면 여기에 모여요.</p>
+            <Link href="/study/problems/today" className={buttonClass("primary")}>
+              오늘 문제 기록하러 가기
+            </Link>
+          </div>
         )}
         {SECTIONS.map(({ title, groups }) => {
           const rows = items.filter((item) => groups.includes(item.group));

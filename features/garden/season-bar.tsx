@@ -27,7 +27,7 @@ export function SeasonBar({ season, month, today, className = "" }: SeasonBarPro
         aria-valuetext={`${date}일`}
         min={1}
         max={Math.max(2, today)}
-        step={0.1}
+        step={1}
         value={day}
         disabled={today === 1}
         onChange={(event) => moveTo(Number(event.target.value))}

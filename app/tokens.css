@@ -67,5 +67,5 @@
   /* 맨 위 디자인 버튼 줄의 높이 */
   --switch-height: 4.25rem;
   --page-top: 1rem;
-  --page-height: calc(100dvh - var(--page-top) - var(--switch-height));
+  --page-height: calc(100dvh - var(--page-top) - var(--switch-height) - env(safe-area-inset-bottom));
 }

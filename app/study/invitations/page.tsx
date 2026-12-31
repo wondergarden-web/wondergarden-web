@@ -1,0 +1,24 @@
+import type { Metadata } from "next";
+import { StudyShell } from "@/components/study-shell";
+import { getPreviewUserId } from "@/features/preview/preview-store";
+import { getDesign } from "@/features/design/get-design";
+import { loadStudy } from "@/features/study/load-study";
+import { buildMyProgress } from "@/features/study/my-progress";
+import { InvitationPanel } from "@/features/study/invitation-panel";
+
+export const metadata: Metadata = { title: "팀원 초대 | WonderGarden" };
+
+export default async function InvitationsPage() {
+  const [{ me, study, problems, myRecords, today }, design, previewUserId] = await Promise.all([
+    loadStudy(),
+    getDesign(),
+    getPreviewUserId(),
+  ]);
+  const { retryCount } = buildMyProgress({ study, problems, records: myRecords, today });
+
+  return (
+    <StudyShell design={design} current="초대" isAdmin={me.role === "ADMIN"} retryCount={retryCount}>
+      <InvitationPanel studyId={study.id} preview={Boolean(previewUserId)} />
+    </StudyShell>
+  );
+}

@@ -125,13 +125,15 @@
       border-left: 2.5px solid #9fb6ce;
     }
 
-    &:has(.slide-button-cell:nth-child(4)) {
+    &:has(.slide-button-cell:nth-child(4)),
+    &:has(.slide-button-cell:nth-child(5)) {
       font-size: 1.25rem;
     }
 
     @media (width < 40rem) {
       &,
-      &:has(.slide-button-cell:nth-child(4)) {
+      &:has(.slide-button-cell:nth-child(4)),
+      &:has(.slide-button-cell:nth-child(5)) {
         font-size: 1rem;
       }
     }
@@ -141,6 +143,10 @@
     border-radius: 0;
     background: none;
     box-shadow: none;
+  }
+
+  & .notebook-paper {
+    overflow-wrap: anywhere;
   }
 
   & .season-range {

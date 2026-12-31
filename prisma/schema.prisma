@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  githubId    String         @id
+  githubLogin String
+  name        String
+  email       String?
+  members     StudyMember[]
+  records     StudyRecord[]
+  studies     Study[]        @relation("StudyAdmin")
+}
+
+model Study {
+  id                 String         @id
+  name               String
+  dailyProblemCount  Int
+  weeklyProblemCount Int
+  rules              String?
+  startDate          String?
+  finalGoalDate      String?
+  milestones         Json?
+  maxMembers         Int?
+  retryIntervalDays  Int               @default(3)
+  status             StudyStatus    @default(ACTIVE)
+  repositoryOwner    String?
+  repositoryName     String?
+  repositoryBranch   String?
+  adminId            String?
+  admin              User?          @relation("StudyAdmin", fields: [adminId], references: [githubId])
+  members            StudyMember[]
+  invitations        Invitation[]
+  problems           Problem[]
+  records            StudyRecord[]
+}
+
+model StudyMember {
+  githubId    String
+  studyId     String
+  displayName String
+  role        MemberRole @default(MEMBER)
+  status      MemberStatus @default(ACTIVE)
+  color       String?
+  joinedAt    DateTime
+  user        User       @relation(fields: [githubId], references: [githubId])
+  study       Study      @relation(fields: [studyId], references: [id], onDelete: Cascade)
+  @@id([githubId, studyId])
+}
+
+model Invitation {
+  code       String           @id
+  studyId    String
+  createdBy  String
+  expiresAt  DateTime
+  status     InvitationStatus @default(PENDING)
+  acceptedBy String?
+  study      Study            @relation(fields: [studyId], references: [id], onDelete: Cascade)
+}
+
+model Problem {
+  id             String         @id
+  studyId        String
+  title          String
+  url            String
+  normalizedUrl  String
+  platform       ProblemPlatform?
+  algorithmTypes String[]
+  difficulty     String?
+  isCommon       Boolean
+  createdBy      String
+  date           String
+  study          Study          @relation(fields: [studyId], references: [id], onDelete: Cascade)
+  records        StudyRecord[]
+  @@index([studyId, date])
+}
+
+model StudyRecord {
+  id          String      @id
+  studyId     String
+  memberId    String
+  problemId   String
+  studyLevel  StudyLevel
+  solutionUrl String?
+  codePath    String?
+  recordedAt  DateTime
+  isRetry     Boolean
+  study       Study       @relation(fields: [studyId], references: [id], onDelete: Cascade)
+  member      User        @relation(fields: [memberId], references: [githubId])
+  problem     Problem     @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  @@index([studyId, memberId])
+  @@index([problemId])
+}
+
+enum StudyStatus {
+  ACTIVE
+  DELETED
+}
+
+enum MemberRole {
+  ADMIN
+  MEMBER
+}
+
+enum MemberStatus {
+  ACTIVE
+  KICKED
+  LEFT
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  CANCELLED
+}
+
+enum StudyLevel {
+  AI_HELP
+  LOW_CONFIDENCE
+  NEED_MORE_PRACTICE
+  MASTERED
+}
+
+enum ProblemPlatform {
+  BAEKJOON
+  LEETCODE
+  PROGRAMMERS
+}
