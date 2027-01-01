@@ -1,8 +1,7 @@
-import { readData } from "@/lib/github/data-repository";
 import { failure, success } from "@/lib/api-response";
 import { API_ERRORS } from "@/lib/api-error";
-import type { Problem, StudyRecord } from "@/types/study";
 import { requireStudyMember } from "@/lib/auth/require-study-member";
+import { getProblemDetail } from "@/lib/services/study-detail-service";
 
 export async function GET(
   _: Request,
@@ -12,10 +11,7 @@ export async function GET(
   const result = await requireStudyMember(studyId);
   if ("error" in result) return result.error;
 
-  const problems = await readData<Problem[]>(`problems/${studyId}.json`, []);
-  const problem = problems.find((item) => item.id === problemId);
-  if (!problem) return failure(API_ERRORS.NOT_FOUND, "문제가 없습니다.");
-
-  const records = await readData<StudyRecord[]>(`records/${studyId}.json`, []);
-  return success({ problem, records: records.filter((record) => record.problemId === problemId) });
+  const detail = await getProblemDetail(studyId, problemId);
+  if (!detail) return failure(API_ERRORS.NOT_FOUND, "문제가 없습니다.");
+  return success(detail);
 }
