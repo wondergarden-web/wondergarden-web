@@ -1,20 +1,9 @@
 const DAY_MS = 24 * 60 * 60 * 1000;
-const KST_TIME_ZONE = "Asia/Seoul";
+const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
 /** 한국 시간 기준 날짜(YYYY-MM-DD) */
 export function toKstDate(value: string | Date): string {
-  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: KST_TIME_ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date(value));
-  const year = parts.find((part) => part.type === "year")?.value;
-  const month = parts.find((part) => part.type === "month")?.value;
-  const day = parts.find((part) => part.type === "day")?.value;
-  if (!year || !month || !day) throw new Error("날짜를 변환할 수 없습니다.");
-  return `${year}-${month}-${day}`;
+  return new Date(new Date(value).getTime() + KST_OFFSET_MS).toISOString().slice(0, 10);
 }
 
 export function addDays(date: string, days: number): string {

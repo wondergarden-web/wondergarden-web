@@ -1,24 +1,18 @@
 import type { Metadata } from "next";
-import { StudyShell } from "@/components/study-shell";
-import { getPreviewUserId } from "@/features/preview/preview-store";
-import { getDesign } from "@/features/design/get-design";
+import { redirect } from "next/navigation";
 import { loadStudy } from "@/features/study/load-study";
-import { buildMyProgress } from "@/features/study/my-progress";
+import { RoomScreen } from "@/features/study/room-screen";
 import { StudySettingsForm } from "@/features/study/study-settings-form";
 
 export const metadata: Metadata = { title: "방 설정 | WonderGarden" };
 
+// 방장만 스터디 설정을 바꾸는 화면입니다.
 export default async function StudySettingsPage() {
-  const [{ me, study, problems, myRecords, today }, design, previewUserId] = await Promise.all([
-    loadStudy(),
-    getDesign(),
-    getPreviewUserId(),
-  ]);
-  const { retryCount } = buildMyProgress({ study, problems, records: myRecords, today });
-
+  const { me, study, today } = await loadStudy();
+  if (me.role !== "ADMIN") redirect("/study/rules");
   return (
-    <StudyShell design={design} current="방 설정" isAdmin={me.role === "ADMIN"} retryCount={retryCount}>
-      <StudySettingsForm study={study} preview={Boolean(previewUserId)} />
-    </StudyShell>
+    <RoomScreen tab="설정" title="방 설정" note="이미 종료된 주기는 변경할 수 없어요.">
+      <StudySettingsForm study={study} today={today} />
+    </RoomScreen>
   );
 }

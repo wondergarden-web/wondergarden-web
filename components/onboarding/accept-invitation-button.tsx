@@ -1,37 +1,32 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { postJson } from "@/features/study/post-json";
 
-export function AcceptInvitationButton({ code }: { code: string }) {
+export function AcceptInvitationButton({ code, label }: { code: string; label: string }) {
   const router = useRouter();
   const [error, setError] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+
   async function accept() {
-    if (isSubmitting) return;
-    setIsSubmitting(true);
-    setError("");
-    try {
-      const response = await fetch(`/api/invitations/${encodeURIComponent(code)}`, { method: "POST" });
-      const result = await response.json();
-      if (!response.ok) {
-        setError(result.error?.message ?? "초대 수락에 실패했습니다.");
-        return;
-      }
-      router.push("/study");
-      router.refresh();
-    } catch {
-      setError("초대 수락 중 문제가 발생했습니다.");
-    } finally {
-      setIsSubmitting(false);
-    }
+    setIsSaving(true);
+    const result = await postJson(`/api/invitations/${encodeURIComponent(code)}`, {});
+    if (result.error === null) return router.push("/study");
+    setIsSaving(false);
+    setError(result.error);
   }
+
   return (
     <div>
-      {error && <p className="mt-4 text-caption text-danger">{error}</p>}
-      <Button onClick={accept} className="mt-8" disabled={isSubmitting}>
-        {isSubmitting ? "가입 중..." : "초대 수락하고 가입하기"}
+      {error && (
+        <p role="alert" className="mb-3 text-caption text-danger">
+          {error}
+        </p>
+      )}
+      <Button variant="wide" onClick={accept} disabled={isSaving} className="w-full">
+        {isSaving ? "참여하는 중" : label}
       </Button>
     </div>
   );

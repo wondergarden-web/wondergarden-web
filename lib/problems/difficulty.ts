@@ -9,3 +9,11 @@ export const DIFFICULTIES: Record<ProblemPlatform, readonly string[]> = {
 export function isDifficultyForPlatform(platform: ProblemPlatform, difficulty: string) {
   return DIFFICULTIES[platform].includes(difficulty);
 }
+
+export function getDifficultyScore(platform: ProblemPlatform, difficulty: string) {
+  if (platform === "PROGRAMMERS") return Number(difficulty.replace("LV_", ""));
+  if (platform === "LEETCODE") return ({ EASY: 1, MEDIUM: 3, HARD: 5 } as Record<string, number>)[difficulty];
+  const [tier, rank] = difficulty.split("_");
+  const base: Record<string, number> = { BRONZE: 0, SILVER: 2, GOLD: 3, PLATINUM: 4, DIAMOND: 5, RUBY: 6 };
+  return base[tier] + (6 - Number(rank)) / 10;
+}
