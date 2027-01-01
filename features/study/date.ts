@@ -31,3 +31,23 @@ export function daysInMonth(date: string): number {
   const [year, month] = date.split("-").map(Number);
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
+
+/** 두 날짜 사이의 날 수. 같은 날이면 0입니다. */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
+}
+
+/** 월, 화, 수 */
+export function weekdayOf(date: string): string {
+  return "일월화수목금토"[new Date(date).getUTCDay()];
+}
+
+/** 1월 7일 */
+export function dayLabel(date: string): string {
+  return `${Number(date.slice(5, 7))}월 ${Number(date.slice(8))}일`;
+}
+
+/** 문제를 푼 날. 푼 날을 따로 적지 않았으면 기록한 날입니다. */
+export function solvedOn(record: { recordedAt: string; solvedDate?: string }): string {
+  return record.solvedDate ?? toKstDate(record.recordedAt);
+}

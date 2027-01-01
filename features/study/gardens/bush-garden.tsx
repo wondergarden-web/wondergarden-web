@@ -7,18 +7,29 @@ import { GardenMap } from "@/features/garden/garden-map";
 import { SeasonBar } from "@/features/garden/season-bar";
 import { useSeason } from "@/features/garden/use-season";
 import { MonthCalendar } from "../month-calendar";
+import { rankingHref, RankingLink } from "../ranking-link";
+import { RoomButtons } from "../room-buttons";
 import { TodoList } from "../todo-list";
 import { recordHref, type GardenProps } from "./garden-props";
 
 // 오른쪽 판과 아래 메뉴가 가리는 자리를 빼고 성을 놓습니다.
 function insets({ width }: { width: number }) {
   return width >= 740
-    ? { left: 10, right: width < 1000 ? 370 : width < 1264 ? 430 : 510, top: 130, bottom: 150 }
+    ? { left: 10, right: width < 1000 ? 370 : width < 1264 ? 430 : 510, top: 170, bottom: 110 }
     : { left: 0, right: 0, top: 60, bottom: 60 };
 }
 
-export function BushGarden({ month, today, members, me, progress }: GardenProps) {
-  const season = useSeason(members, today);
+export function BushGarden({
+  month,
+  today,
+  dayCount,
+  marks,
+  members,
+  me,
+  progress,
+  room,
+}: GardenProps) {
+  const season = useSeason(members, today, marks);
   const { remaining, todayDone, dailyGoal, weekDoneDays, retryCount } = progress;
   const stats = [
     ["오늘", `${todayDone}/${dailyGoal}`],
@@ -27,24 +38,27 @@ export function BushGarden({ month, today, members, me, progress }: GardenProps)
   ];
 
   return (
-    <main className="relative grid gap-5 px-4 pb-6 md:block md:h-(--page-height) md:min-h-[800px] md:overflow-hidden md:p-0">
+    <main className="relative grid gap-5 px-4 pb-6 md:block md:h-(--page-height) md:min-h-[860px] md:overflow-hidden md:p-0 md:[--panel:24rem] lg:[--panel:27.5rem] xl:[--panel:32rem]">
+      <AppNav current="정원" retryCount={retryCount} />
       <h1 className="relative z-1 mt-3 ml-2 w-fit bush-title md:absolute md:top-4 md:left-6 md:m-0 lg:left-13">
         {month}월의
         <br />
-        풀숲
+        산타 마을
       </h1>
       <section className="relative -mx-4 h-[600px] md:absolute md:inset-0 md:m-0 md:h-auto">
         <GardenMap
           design="bush"
           members={members}
           shares={season.shares}
-          title={`${month}월 ${Math.floor(season.day)}일의 풀숲`}
+          pulse={season.beat}
+          title={`${month}월 ${season.day}일의 산타 마을`}
           insets={insets}
           labelClass="text-[1.1875rem] surface rounded-md px-3.5 py-1 shadow-float"
+          hrefOf={rankingHref}
         />
       </section>
 
-      <aside className="relative md:absolute md:top-1 md:right-6 md:w-84 lg:right-11 lg:w-96 xl:w-112">
+      <aside className="relative md:absolute md:top-20 md:right-6 md:w-84 lg:right-11 lg:w-96 xl:w-112">
         <p className="flex items-center text-[1.5rem]">
           <span className="rounded-l-xl rounded-r bg-primary px-6 py-2 text-heading text-on-primary">
             이름
@@ -66,6 +80,7 @@ export function BushGarden({ month, today, members, me, progress }: GardenProps)
               </div>
             ))}
           </dl>
+          <RoomButtons room={room} isAdmin={me.isAdmin} />
           <section className="rounded-card surface px-4.5 pt-3 pb-4">
             <h2 className="text-[1.25rem] font-bold text-primary">오늘 할 일</h2>
             <TodoList progress={progress} />
@@ -77,21 +92,23 @@ export function BushGarden({ month, today, members, me, progress }: GardenProps)
             </Link>
           </section>
           <section className="rounded-card surface px-4.5 pt-3 pb-3">
-            <h2 className="mb-1 text-[1.25rem] font-bold text-primary">{month}월 인증</h2>
-            <MonthCalendar calendar={progress.calendar} />
+            <MonthCalendar
+              calendar={progress.calendar}
+              titleClass="text-[1.25rem] font-bold text-primary"
+              action={<RankingLink />}
+            />
           </section>
         </div>
       </aside>
 
-      <div className="flex flex-wrap items-center gap-x-7 gap-y-4 md:absolute md:bottom-8 md:left-6 lg:left-13">
-        <SeasonBar
-          season={season}
-          month={month}
-          today={today}
-          className="w-88 max-w-full rounded-control surface shadow-float"
-        />
-        <AppNav current="정원" isAdmin={me.isAdmin} retryCount={retryCount} />
-      </div>
+      <SeasonBar
+        season={season}
+        month={month}
+        today={today}
+        dayCount={dayCount}
+        marks={marks}
+        className="rounded-control surface shadow-float md:absolute md:bottom-8 md:left-[calc((100%-var(--panel))/2)] md:w-[calc((100%-var(--panel))*0.75)] md:-translate-x-1/2"
+      />
     </main>
   );
 }

@@ -61,6 +61,18 @@ function lchToRgb({ l, c, h }: Lch): Rgb {
   ];
 }
 
+/** 밝기와 선명함은 그대로 두고 색상만 돌립니다. */
+export function shiftHue(rgb: Rgb, degrees: number): Rgb {
+  const { l, c, h } = rgbToLch(rgb);
+  return lchToRgb({ l, c, h: h + (degrees * Math.PI) / 180 });
+}
+
+/** 색상환에서 두 색이 벌어진 각도(0~180) */
+export function hueGap(a: Rgb, b: Rgb): number {
+  const gap = rgbToLch(a).h - rgbToLch(b).h;
+  return (Math.abs(Math.atan2(Math.sin(gap), Math.cos(gap))) * 180) / Math.PI;
+}
+
 /** 하양처럼 색이 거의 없으면 색상 값이 뜻이 없으므로 상대의 색상을 따릅니다. */
 const GRAY = 0.03;
 

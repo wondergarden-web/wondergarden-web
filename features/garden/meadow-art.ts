@@ -182,11 +182,22 @@ function drawTree(context: Context, x: number, y: number, size: number, random: 
   context.fillStyle = bark;
   context.fill();
 
-  // 아래 넓은 잎 둘과 위 둥근 잎
+  // 아래 넓은 잎 둘과 위 둥근 잎. 나무마다 한쪽으로 조금씩 기울고 키가 다릅니다.
+  const lean = (random() - 0.5) * 0.24;
+  const tall = 0.94 + random() * 0.2;
+  const [left, right] = [0.38 + random() * 0.09, 0.38 + random() * 0.09];
   const crown = new Path2D();
-  addPuff(crown, x - size * 0.3, y - size * 0.72, size * 0.42, size * 0.34, 11, random);
-  addPuff(crown, x + size * 0.3, y - size * 0.72, size * 0.42, size * 0.34, 11, random);
-  addPuff(crown, x, y - size * 1.05, size * 0.5, size * 0.52, 13, random);
+  addPuff(crown, x - size * 0.3, y - size * 0.7, size * left, size * 0.34, 11, random);
+  addPuff(crown, x + size * 0.3, y - size * 0.76, size * right, size * 0.34, 11, random);
+  addPuff(
+    crown,
+    x + size * lean,
+    y - size * 1.05 * tall,
+    size * 0.5,
+    size * 0.5 * tall,
+    13,
+    random,
+  );
   const leaf = context.createLinearGradient(x - size * 0.3, y - size * 1.5, x + size * 0.2, y);
   leaf.addColorStop(0, toCss(mix(green, CREAM, 0.42)));
   leaf.addColorStop(0.5, toCss(green));
@@ -295,29 +306,84 @@ function drawSprout(context: Context, x: number, y: number, size: number, color:
 
 const FLOWERS: Rgb[] = [WHITE, WHITE, WHITE, [255, 226, 128], [246, 160, 140], [168, 180, 226]];
 
-// 나무와 덤불의 자리(0~1). 성이 놓이는 가운데를 비우고 가장자리에 둡니다.
-const TREES: [number, number, number][] = [
-  [0.06, 0.2, 1.15],
-  [0.945, 0.15, 0.9],
-  [0.022, 0.52, 0.75],
-  [0.975, 0.58, 0.72],
-  [0.045, 0.94, 1.05],
-  [0.955, 0.93, 1.1],
-];
-const SHRUBS: [number, number, number][] = [
-  [0.17, 0.15, 0.6],
-  [0.88, 0.24, 0.62],
-  [0.5, 0.53, 1.05],
-  [0.02, 0.71, 0.72],
-  [0.3, 0.92, 0.66],
-  [0.83, 0.97, 0.8],
-  [0.56, 0.34, 0.6],
-  [0.985, 0.38, 0.6],
-];
-const ROCKS: [number, number, number][] = [
-  [0.035, 0.24, 0.5],
-  [0.9, 0.96, 0.55],
-  [0.975, 0.45, 0.45],
+type Wood = [kind: "tree" | "shrub" | "rock", dx: number, dy: number, scale: number];
+
+/**
+ * 들판에 무리 지어 자라는 나무, 덤불, 바위. x와 y는 무리의 자리(0~1)이고,
+ * dx와 dy는 무리 안에서 나무 크기로 잰 거리라서 화면 비율이 바뀌어도 무리가 흩어지지 않습니다.
+ */
+const THICKETS: { x: number; y: number; woods: Wood[] }[] = [
+  {
+    x: 0.075,
+    y: 0.21,
+    woods: [
+      ["tree", 0.95, -0.42, 0.72],
+      ["tree", 0, 0, 1.2],
+      ["tree", -0.95, 0.22, 0.62],
+      ["shrub", 0.82, 0.16, 0.6],
+      ["rock", 1.5, 0.2, 0.34],
+    ],
+  },
+  {
+    x: 0.335,
+    y: 0.115,
+    woods: [
+      ["tree", 0, 0, 0.56],
+      ["shrub", 0.62, 0.1, 0.42],
+    ],
+  },
+  {
+    x: 0.925,
+    y: 0.2,
+    woods: [
+      ["tree", 0.72, -0.3, 0.98],
+      ["tree", -0.28, 0.12, 0.6],
+      ["shrub", 0.4, 0.3, 0.52],
+    ],
+  },
+  {
+    x: 0.012,
+    y: 0.6,
+    woods: [
+      ["tree", 0, 0, 0.86],
+      ["shrub", 0.7, 0.24, 0.5],
+    ],
+  },
+  {
+    x: 0.985,
+    y: 0.57,
+    woods: [
+      ["shrub", 0, 0, 0.72],
+      ["rock", -0.72, 0.14, 0.4],
+    ],
+  },
+  {
+    x: 0.13,
+    y: 0.95,
+    woods: [
+      ["shrub", -1.25, -0.1, 0.8],
+      ["tree", 0, 0, 0.78],
+      ["rock", 0.62, 0.1, 0.42],
+    ],
+  },
+  {
+    x: 0.43,
+    y: 0.93,
+    woods: [
+      ["tree", -0.85, -0.2, 0.66],
+      ["tree", 0, 0, 1.05],
+      ["shrub", 0.86, 0.14, 0.56],
+    ],
+  },
+  {
+    x: 0.935,
+    y: 0.93,
+    woods: [
+      ["tree", 0.95, -0.36, 0.76],
+      ["tree", 0, 0, 1.16],
+      ["shrub", -0.95, 0.14, 0.64],
+    ],
+  },
 ];
 
 type Size = { width: number; height: number };
@@ -380,19 +446,22 @@ export function drawMeadow(context: Context, size: Size) {
   }
 }
 
-/** 들판 가장자리의 나무, 덤불, 바위. 꽃이 번져도 앞에 남습니다. */
-export function drawWoods(context: Context, size: Size, part: "back" | "front") {
+/** 들판의 나무, 덤불, 바위. 정원의 덤불이 번지면 그 아래로 덮입니다. */
+export function drawWoods(context: Context, size: Size) {
   const { width, height } = size;
   const unit = unitOf(size);
-  const random = createRandom(part === "back" ? 8 : 9);
-  if (part === "back") {
-    for (const [x, y, scale] of SHRUBS) {
-      drawShrub(context, x * width, y * height, unit * scale * 0.72, random);
-    }
-    return;
-  }
-  for (const [x, y, scale] of ROCKS) drawRock(context, x * width, y * height, unit * scale * 0.72);
-  for (const [x, y, scale] of TREES) {
-    drawTree(context, x * width, y * height, unit * scale * 1.15, random);
+  const random = createRandom(8);
+  const spots = THICKETS.flatMap(({ x, y, woods }) =>
+    woods.map(([kind, dx, dy, scale]) => ({
+      kind,
+      x: x * width + dx * unit,
+      y: y * height + dy * unit,
+      scale: unit * scale,
+    })),
+  ).sort((a, b) => a.y - b.y);
+  for (const { kind, x, y, scale } of spots) {
+    if (kind === "tree") drawTree(context, x, y, scale * 1.15, random);
+    else if (kind === "shrub") drawShrub(context, x, y, scale * 0.72, random);
+    else drawRock(context, x, y, scale * 0.72);
   }
 }

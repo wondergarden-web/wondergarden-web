@@ -4,7 +4,7 @@
  */
 [data-design="base"] {
   & body {
-    background: var(--color-background) url("/designs/meadow.webp") center / cover fixed;
+    background: var(--color-background) url("/designs/meadow-plain.webp") center / cover fixed;
   }
 
   & .card {
@@ -22,21 +22,15 @@
     @media (width >= 56rem) {
       padding-inline: 3.375rem;
     }
+  }
 
-    & > .app-nav {
-      max-width: 23rem;
-      margin-top: auto;
-
-      /* 목록이 길어도 메뉴는 늘 화면 안에 둡니다. */
-      @media (width >= 56rem) {
-        position: sticky;
-        bottom: calc(var(--switch-height) + 1.75rem);
-      }
-    }
+  /* 디자인 메뉴의 테두리도 메뉴와 같은 색으로 합니다. */
+  & :is(.design-menu-button, .design-menu) {
+    --color-outline: var(--color-primary);
   }
 
   & .app-nav {
-    border: 2.5px solid var(--color-outline);
+    --nav-line: 2.5px solid var(--color-primary);
     border-radius: 1.375rem;
     box-shadow: var(--shadow-float);
     color: var(--ink);
@@ -74,7 +68,7 @@
 }
 
 /* 들꽃 위에 바로 놓인 문장도 읽히게 합니다. */
-[data-design="base"] :is(main > section > p, .workspace-side > p) {
+[data-design="base"] :is(main > section > p, .workspace-side > p, .on-field) {
   paint-order: stroke fill;
   -webkit-text-stroke: 5px rgb(255 251 232 / 0.85);
 }

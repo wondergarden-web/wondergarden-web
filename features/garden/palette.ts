@@ -1,3 +1,5 @@
+import { hexToRgb, mix, toCss } from "./color";
+import type { Emblem } from "./emblem";
 import type { Design } from "@/features/design/design";
 import { TERRITORY_COLORS } from "@/lib/territory/territory-colors";
 
@@ -8,39 +10,47 @@ export type FlowerColor = {
   deep: string;
   /** 덤불 사이에 섞이는 이웃 색 (숲 지도에서만) */
   mate?: string;
+  /** 넓은 꽃밭에서 그라데이션으로 넘어가는 두 끝의 색상 각도. 없으면 양옆으로 같습니다. */
+  swing?: [number, number];
   /** 성의 벽과 지붕. 없으면 꽃 색을 따라갑니다. */
   castle?: { color: string; deep: string };
   /** 풀 사이에 피는 작은 꽃이나 성의 깃발 */
   blossom?: string;
+  /** 이름 옆과 성에 그리는 문양 */
+  emblem?: Emblem;
+  /** 이름 옆 표시의 [바탕색, 문양색]. 없으면 deep 바탕에 흰 문양입니다. */
+  mark?: [string, string];
 };
 
 // 서버의 12색(TERRITORY_COLORS)과 같은 순서입니다.
-// 들판이 연두색이라 초록 계열 대신 멀리서도 구분되는 색을 씁니다. blossom은 깃발 색입니다.
+// 들판이 연두색이라 초록 계열 대신 멀리서도 구분되는 색을 씁니다. blossom은 성의 지붕과 깃발 색입니다.
 const FOREST: FlowerColor[] = [
-  { color: "#FAAAB0", deep: "#E8737F", mate: "#FCC3A4", blossom: "#E9505C" }, // 분홍빨강
+  { color: "#FAAAB0", deep: "#E8737F", mate: "#FCC3A4", blossom: "#D9485A", emblem: "heart" }, // 분홍빨강
   {
     color: "#FDFBF0",
     deep: "#D5DDBC",
     mate: "#EEF3DC",
     castle: { color: "#FFFDF8", deep: "#EFEEE6" },
     blossom: "#A9BDEB",
+    emblem: "club",
   }, // 하양
   {
     color: "#ABD0FA",
     deep: "#6A9DE6",
     mate: "#BCCBFC",
-    castle: { color: "#D3EBFA", deep: "#A6D2F0" },
-    blossom: "#6F7BE4",
+    castle: { color: "#B5DAF8", deep: "#6A9BD8" },
+    blossom: "#4F74DC",
+    emblem: "diamond",
   }, // 파랑
-  { color: "#D2BDF5", deep: "#9C80DC", mate: "#DFCBF7", blossom: "#8560D0" }, // 보라
-  { color: "#FEEB90", deep: "#EDC452", mate: "#FDD9A0", blossom: "#F4BE3C" }, // 노랑
-  { color: "#FDC79A", deep: "#EE9E62", mate: "#FBE0A2", blossom: "#E67E3E" }, // 주황
-  { color: "#ABE2DD", deep: "#66BDB9", mate: "#BFE9CB", blossom: "#3A9FA2" }, // 청록
-  { color: "#EBCDAC", deep: "#C69872", mate: "#F6DDB4", blossom: "#A97545" }, // 갈색
-  { color: "#BEC8F8", deep: "#8592E0", mate: "#CCCBFA", blossom: "#5D69CC" }, // 남보라
-  { color: "#FBBEDA", deep: "#E685B2", mate: "#E0C2F4", blossom: "#DB5795" }, // 분홍
-  { color: "#FED1C3", deep: "#F29E90", mate: "#FBC0CC", blossom: "#EA7C66" }, // 산호
-  { color: "#BCE9FA", deep: "#74C6E8", mate: "#BED2FA", blossom: "#3FA4D4" }, // 하늘
+  { color: "#D2BDF5", deep: "#9C80DC", mate: "#DFCBF7", blossom: "#7655C6", emblem: "spade" }, // 보라
+  { color: "#FEEB90", deep: "#EDC452", mate: "#FDD9A0", blossom: "#E89A28", emblem: "club" }, // 노랑
+  { color: "#FDC79A", deep: "#EE9E62", mate: "#FBE0A2", blossom: "#E67E3E", emblem: "heart" }, // 주황
+  { color: "#ABE2DD", deep: "#66BDB9", mate: "#BFE9CB", blossom: "#3A9FA2", emblem: "spade" }, // 청록
+  { color: "#EBCDAC", deep: "#C69872", mate: "#F6DDB4", blossom: "#A97545", emblem: "diamond" }, // 갈색
+  { color: "#BEC8F8", deep: "#8592E0", mate: "#CCCBFA", blossom: "#5D69CC", emblem: "club" }, // 남보라
+  { color: "#FBBEDA", deep: "#E685B2", mate: "#E0C2F4", blossom: "#DB5795", emblem: "heart" }, // 분홍
+  { color: "#FED1C3", deep: "#F29E90", mate: "#FBC0CC", blossom: "#EA7C66", emblem: "spade" }, // 산호
+  { color: "#BCE9FA", deep: "#74C6E8", mate: "#BED2FA", blossom: "#3FA4D4", emblem: "diamond" }, // 하늘
 ];
 
 const VIVID_HYDRANGEA: FlowerColor[] = [
@@ -58,32 +68,44 @@ const VIVID_HYDRANGEA: FlowerColor[] = [
   { color: "#E0A6DC", deep: "#AC5FB4" },
 ];
 
-// 풀색끼리는 비슷해서, 성 지붕과 작은 꽃 색으로 멤버를 구분합니다.
+// 단풍과 풀을 섞습니다. 풀색끼리는 비슷해서, 성 지붕과 작은 꽃 색으로 멤버를 구분합니다.
 const bush = (color: string, deep: string, roof: string, blossom: string): FlowerColor => ({
   color,
   deep,
   castle: { color: "#F4E8C4", deep: roof },
   blossom,
 });
+/** 단풍. 붉은색이 분홍이 아니라 주황과 노랑 쪽으로 물듭니다. */
+const maple = (...colors: Parameters<typeof bush>): FlowerColor => ({
+  ...bush(...colors),
+  swing: [-8, 40],
+});
 const BUSH: FlowerColor[] = [
-  bush("#A6D93A", "#4F9A1E", "#D8452F", "#FF5A3C"),
-  bush("#D6D83A", "#8E9414", "#C98A00", "#FFF3B0"),
+  maple("#F0633A", "#B3241C", "#A81E1E", "#FFD27A"),
+  maple("#F2C23A", "#B97A12", "#C98A00", "#FFF3B0"),
   bush("#62C987", "#18805A", "#0F8F97", "#8FF0F0"),
   bush("#8FBF55", "#4A6B1C", "#B0508C", "#FF9FD0"),
   bush("#B9E36B", "#6C9A2A", "#3F6FC4", "#9CC4FF"),
   bush("#7FD0A0", "#2E7D52", "#7A4FC0", "#CDB0FF"),
-  bush("#C7C94A", "#7C7A16", "#E0702A", "#FFB066"),
+  maple("#F29A3C", "#BF5A14", "#E0702A", "#FFE0A0"),
   bush("#4FB58F", "#126A5A", "#E8B21C", "#FFE680"),
-  bush("#9CCB3C", "#3F7F1A", "#C2386B", "#FF8FB0"),
+  maple("#DB4A4A", "#8E1B2E", "#C2386B", "#FFB9A0"),
   bush("#A8C98A", "#567A3A", "#2D5E8C", "#A8DCF0"),
-  bush("#E0E26A", "#A0A024", "#8C3A22", "#FF8A60"),
+  maple("#D98A56", "#8F4526", "#8C3A22", "#FFD9A0"),
   bush("#74B84A", "#2F6420", "#5B5048", "#FFFBE0"),
 ];
 
 export const FLOWER_COLORS: Record<Design, FlowerColor[]> = {
-  base: FOREST,
-  note: VIVID_HYDRANGEA,
-  bush: BUSH,
+  base: FOREST.map((color) => ({
+    ...color,
+    mark: [color.color, toCss(mix(hexToRgb(color.blossom ?? color.deep), [40, 28, 96], 0.22))],
+  })),
+  note: VIVID_HYDRANGEA.map((color, i) => ({ ...color, emblem: FOREST[i].emblem })),
+  bush: BUSH.map((color, i) => ({
+    ...color,
+    emblem: FOREST[i].emblem,
+    mark: [color.castle?.deep ?? color.deep, "#ffffff"],
+  })),
 };
 
 /**
