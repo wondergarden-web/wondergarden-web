@@ -7,18 +7,13 @@ const VIEWS: Record<string, { path: string; role?: "admin" }> = {
   "": { path: "/study" },
   admin: { path: "/study", role: "admin" },
   problems: { path: "/study/problems/today" },
-  "admin/problems": { path: "/study/problems/today", role: "admin" },
-  ranking: { path: "/study/ranking" },
-  notifications: { path: "/study/notifications" },
   retry: { path: "/study/recommendations" },
-  new: { path: "/onboarding/study", role: "admin" },
-  invite: { path: "/invite/preview" },
-  name: { path: "/onboarding/profile" },
   settings: { path: "/study/settings", role: "admin" },
-  rules: { path: "/study/rules" },
-  members: { path: "/study/members", role: "admin" },
   invitations: { path: "/study/invitations", role: "admin" },
-  "login-failed": { path: "/login?error=preview" },
+  members: { path: "/study/members" },
+  notifications: { path: "/study/notifications" },
+  rules: { path: "/study/rules" },
+  "problems/new": { path: "/study/problems/new" },
 };
 
 /**

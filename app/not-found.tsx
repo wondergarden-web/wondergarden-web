@@ -1,31 +1,22 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { AuthCard } from "@/components/auth/auth-card";
 import { buttonClass } from "@/components/ui/button";
 
-export const metadata: Metadata = { title: "페이지를 찾을 수 없음 | WonderGarden" };
-
-// 주소가 틀렸거나 지워진 화면으로 들어왔을 때 보여 줍니다.
 export default function NotFound() {
   return (
-    <AuthCard
-      title="여기에는 꽃이 피지 않았어요"
-      note={
-        <>
-          주소가 잘못되었거나 삭제된 페이지예요.
-          <br />
-          아래에서 다시 시작해 주세요.
-        </>
-      }
-    >
-      <div className="mt-7 grid gap-3">
-        <Link href="/" className={buttonClass("primary", "text-center")}>
-          처음 화면으로
-        </Link>
-        <Link href="/study" className={buttonClass("secondary", "text-center")}>
-          내 정원으로
-        </Link>
-      </div>
-    </AuthCard>
+    <main className="flex min-h-(--page-height) items-center justify-center px-6">
+      <section className="surface max-w-lg rounded-card border-(length:--outline-width) border-outline p-10 text-center">
+        <p className="text-caption font-bold text-primary">404</p>
+        <h1 className="mt-3 text-title">페이지를 찾을 수 없어요</h1>
+        <p className="mt-3 text-muted">주소가 바뀌었거나 존재하지 않는 페이지입니다.</p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Link href="/" className={buttonClass("primary")}>
+            홈으로 가기
+          </Link>
+          <Link href={"/preview" as never} className={buttonClass("secondary")}>
+            서비스 둘러보기
+          </Link>
+        </div>
+      </section>
+    </main>
   );
 }

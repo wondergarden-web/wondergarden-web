@@ -4,7 +4,6 @@ import { API_ERRORS } from "@/lib/api-error";
 import { TERRITORY_COLORS } from "@/lib/territory/territory-colors";
 import { cookies } from "next/headers";
 import { invitationRepository } from "@/lib/repositories/invitation-repository";
-import { studyRepository } from "@/lib/repositories/study-repository";
 import { studyMemberRepository } from "@/lib/repositories/study-member-repository";
 
 // 초대 코드 조회
@@ -25,8 +24,6 @@ export async function POST(_: Request, { params }: { params: Promise<{ inviteCod
   const existingMember = await studyMemberRepository.findActiveByGithubId(session.user.id);
   if (existingMember) return failure(API_ERRORS.ALREADY_REGISTERED, "이미 가입된 멤버입니다.");
   const members = await studyMemberRepository.findActiveByStudyId(invitation.studyId);
-  const study = await studyRepository.findById(invitation.studyId);
-  if (study?.maxMembers && members.length >= study.maxMembers) return failure(API_ERRORS.CONFLICT, "모집 인원이 모두 차서 참여할 수 없습니다.");
   const usedColors = new Set(members.map((member) => member.color));
   const color = TERRITORY_COLORS.find((candidate) => !usedColors.has(candidate));
   if (!color) return failure(API_ERRORS.NO_AVAILABLE_COLOR);

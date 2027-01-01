@@ -11,13 +11,11 @@ async function activeMember(studyId: string) {
   return { user: result.user, member: result.member };
 }
 
-export async function GET(request: Request, { params }: { params: Promise<{ studyId: string }> }) {
+export async function GET(_: Request, { params }: { params: Promise<{ studyId: string }> }) {
   const { studyId } = await params;
   const result = await activeMember(studyId);
   if ("error" in result) return result.error;
-  const date = new URL(request.url).searchParams.get("date");
-  const problems = await problemRepository.findByStudyId(studyId);
-  return success(date ? problems.filter((problem) => problem.date === date) : problems);
+  return success(await problemRepository.findByStudyId(studyId));
 }
 
 export async function POST(request: Request, { params }: { params: Promise<{ studyId: string }> }) {
@@ -25,7 +23,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ stu
   const result = await activeMember(studyId);
   if ("error" in result) return result.error;
   try {
-    const body = await request.json() as Partial<Problem> & { level?: number };
+    const body = await request.json() as Partial<Problem>;
     const problem = await registerProblem({ ...body, studyId, userId: result.user.id, userRole: result.member.role });
     return success(problem, { status: 201 });
   } catch (error) {
